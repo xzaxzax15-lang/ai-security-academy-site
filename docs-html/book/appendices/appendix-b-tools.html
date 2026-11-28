@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>الملحق B: دليل الأدوات المختصر — AI Security Academy</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<header class="site">
+  <span class="brand">AI SECURITY ACADEMY</span>
+  <a href="../../index.html">📚 فهرس كل الملفات</a>
+  <a href="../../../index.html">🖥️ الأكاديمية التفاعلية</a>
+  <a href="../../../book/appendices/appendix-b-tools.md" target="_blank" rel="noopener">📄 المصدر .md</a>
+</header>
+<div class="wrap">
+<div class="crumbs"><a href="../../index.html">موسوعة الأكاديمية</a> ← book/appendices/appendix-b-tools.md</div>
+<details class="toc" open><summary>محتويات الملف</summary><ul><li><a href="#sec-0">1. أدوات البناء والتدريب</a></li><li><a href="#sec-1">2. أدوات استدلال محلي</a></li><li><a href="#sec-2">3. أدوات أمن الذكاء الاصطناعي (هجومية تعليمية/تقييمية)</a></li><li><a href="#sec-3">4. قواعد الاستخدام الآمن</a></li></ul></details>
+<h1>الملحق B: دليل الأدوات المختصر</h1>
+<blockquote>دليل سريع لأدوات بناء واختبار أنظمة الذكاء الاصطناعي: <strong>وظيفتها، متى تستخدمها، وملاحظة التثبيت</strong>. التزم بالتوثيق الرسمي لكل أداة عند الحاجة للتفاصيل.  <strong>تنبيه مهم:</strong> مختبرات هذا المشروع (LAB-01..LAB-20) ونماذج <code>models/</code> تعمل بـ <strong>Python Standard Library فقط</strong> — لا تحتاج أي أداة من هذا الملحق. الأدوات أدناه للتوسع بعد إتمام المختبرات، وتُثبَّت في بيئة افتراضية (<code>scripts/setup-windows.ps1</code> أو <code>scripts/setup-kali.sh</code>).</blockquote>
+<h2 id="sec-0">1. أدوات البناء والتدريب</h2>
+<table class="kb-table"><thead><tr><th>الأداة</th><th>الوظيفة</th><th>متى تستخدمها</th><th>ملاحظة التثبيت</th></tr></thead><tbody>
+<tr><td>Python 3</td><td>لغة المشروع كلها</td><td>دائماً</td><td><code>python.org</code> أو <code>apt install python3</code></td></tr>
+<tr><td>PyTorch</td><td>مكتبة موترات وتدريب شبكات</td><td>عند التعمق في التدريب/التجارب العدائية الحقيقية</td><td><code>pip install torch</code> (حجم كبير؛ اختر نسخة CPU)</td></tr>
+<tr><td>Hugging Face (transformers/hub)</td><td>تحميل وتشغيل نماذج وبيانات</td><td>للعمل بنماذج جاهزة مفتوحة</td><td><code>pip install transformers</code></td></tr>
+<tr><td>PEFT</td><td>ضبط فعال (LoRA وأشباهها)</td><td>ضبط نموذج كبير بموارد صغيرة</td><td><code>pip install peft</code> (يتطلب torch)</td></tr>
+<tr><td>scikit-learn</td><td>خوارزميات تعلم آلة كلاسيكية</td><td>خطوط أساس وتصنيفات صغيرة</td><td><code>pip install scikit-learn</code></td></tr>
+<tr><td>Jupyter</td><td>دفاتر تفاعلية للتجارب</td><td>استكشاف وتوثيق تجربة</td><td><code>pip install notebook</code></td></tr>
+<tr><td>LangChain</td><td>إطار بناء تطبيقات/وكلاء LLM</td><td>نماذج أولية لأنظمة RAG/وكلاء</td><td><code>pip install langchain</code></td></tr>
+<tr><td>LlamaIndex</td><td>إطار استرجاع وفهرسة للمستندات</td><td>أنظمة RAG فوق مستنداتك</td><td><code>pip install llama-index</code></td></tr>
+<tr><td>ChromaDB</td><td>قاعدة بيانات متجهة محلية</td><td>تجارب RAG محلية</td><td><code>pip install chromadb</code></td></tr>
+<tr><td>FAISS</td><td>فهرسة متجهات سريعة (Meta)</td><td>بحث تشابه كبير الحجم</td><td><code>pip install faiss-cpu</code></td></tr>
+</tbody></table>
+<h2 id="sec-1">2. أدوات استدلال محلي</h2>
+<table class="kb-table"><thead><tr><th>الأداة</th><th>الوظيفة</th><th>متى تستخدمها</th><th>ملاحظة التثبيت</th></tr></thead><tbody>
+<tr><td>Ollama</td><td>تشغيل نماذج لغوية مفتوحة محلياً</td><td>تجربة LLM محلي بلا سحابة</td><td>حمّل المثبّت من ollama.com (واجهة REST على 127.0.0.1:11434)</td></tr>
+<tr><td>vLLM</td><td>خادم استدلال عالي الأداء</td><td>خدمة نماذج بأحمال حقيقية</td><td>يتطلب Linux/GPU غالباً: <code>pip install vllm</code></td></tr>
+</tbody></table>
+<h2 id="sec-2">3. أدوات أمن الذكاء الاصطناعي (هجومية تعليمية/تقييمية)</h2>
+<table class="kb-table"><thead><tr><th>الأداة</th><th>الوظيفة</th><th>متى تستخدمها</th><th>ملاحظة التثبيت</th></tr></thead><tbody>
+<tr><td>ART (Adversarial Robustness Toolbox)</td><td>مكتبة هجمات ودفاعات عدائية</td><td>تقييم متانة مصنفات</td><td><code>pip install adversarial-robustness-toolbox</code></td></tr>
+<tr><td>Foolbox</td><td>هجمات أمثلة عدائية على نماذج تصنيف</td><td>تجارب التهرّب على PyTorch وscikit-learn</td><td><code>pip install foolbox</code></td></tr>
+<tr><td>CleverHans</td><td>مكتبة هجمات عدائية كلاسيكية (FGSM وأخواتها)</td><td>الدراسة الأكاديمية للهجمات</td><td>صيانتها أقل نشاطاً؛ للأغراض التعليمية</td></tr>
+<tr><td>garak</td><td>ماسح ثغرات لنماذج LLM (probes)</td><td>تقييم آلي لنموذج/واجهة</td><td><code>pip install garak</code></td></tr>
+<tr><td>PyRIT</td><td>إطار Microsoft لاختبار مخاطر LLM آلياً</td><td>حملات تقييم منظمة متعددة المراحل</td><td><code>pip install pyrit</code> (واتبع توثيقها الرسمي)</td></tr>
+<tr><td>promptfoo</td><td>اختبار توجيهات ومقارنة نماذج بسناريوهات</td><td>اختبارات انحدار للتوجيهات</td><td><code>npm install -g promptfoo</code> أو npx</td></tr>
+<tr><td>Giskard</td><td>فحص جودة وثغرات نماذج/تطبيقات ML وLLM</td><td>تقييم شامل قبل النشر</td><td><code>pip install giskard</code></td></tr>
+</tbody></table>
+<h2 id="sec-3">4. قواعد الاستخدام الآمن</h2>
+<ol>
+<li><strong>البيئة أولاً:</strong> كل تثبيت داخل <code>.venv</code> — لا تثبيت عام على النظام.</li>
+<li><strong>الأهداف المصرحة فقط:</strong> أدوات مثل garak/PyRIT توجَّه نحو أنظمة تملكها أو مفوَّض بفحصها.</li>
+<li><strong>ابدأ بالمختبرات:</strong> المختبرات تعلمك المبادئ بلا أي تبعية؛ الأدوات تسرّع العمل بعد فهمك.</li>
+<li><strong>راجع التوثيق الرسمي:</strong> واجهات الأدوات تتغير بسرعة؛ هذا الملحق دليل قرار وليس مرجعاً كاملاً.</li>
+<li><strong>الإصدارات:</strong> ثبّت نسخاً محددة في مشاريعك الحقيقية (Pin versions) — راجع LAB-17 عن السبب.</li>
+</ol>
+<div class="nav"><a href="../../book/appendices/appendix-a-owasp-mapping.html">→ الملحق A: خريطة OWASP LLM Top 10 (2025) </a><a href="../../book/appendices/appendix-c-os-setup.html">الملحق C: قائمة تحقق الإعداد الكامل — Wi ←</a></div>
+</div>
+</body>
+</html>

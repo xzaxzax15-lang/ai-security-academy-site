@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>منهجية البحث والتوثيق — Research Methodology — AI Security Academy</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="site">
+  <span class="brand">AI SECURITY ACADEMY</span>
+  <a href="../index.html">📚 فهرس كل الملفات</a>
+  <a href="../../index.html">🖥️ الأكاديمية التفاعلية</a>
+  <a href="../../docs/research-methodology.md" target="_blank" rel="noopener">📄 المصدر .md</a>
+</header>
+<div class="wrap">
+<div class="crumbs"><a href="../index.html">دليل المشروع والمعايير</a> ← docs/research-methodology.md</div>
+<details class="toc" open><summary>محتويات الملف</summary><ul><li><a href="#sec-0">قواعد المصادر</a></li><li><a href="#sec-1">منهجية كتابة كل ثغرة</a></li><li><a href="#sec-2">قواعد اللغة</a></li></ul></details>
+<h1>منهجية البحث والتوثيق — Research Methodology</h1>
+<h2 id="sec-0">قواعد المصادر</h2>
+<ol>
+<li><strong>المصادر المعتمدة فقط</strong>: الأطر الرسمية (OWASP GenAI, MITRE ATLAS, NIST AI RMF, Google SAIF)، الكتب المحكّمة، الأوراق البحثية الكلاسيكية، التوثيق الرسمي للمكتبات. القائمة الكاملة في <code>REFERENCES.md</code>.</li>
+<li><strong>لا اختراع</strong>: لا اقتباسات مختلقة، لا CVEs مختلقة، لا إسناد حادثة أمنية لنموذج دون دليل منشور.</li>
+<li><strong>التاريخ</strong>: عند الشك في معلومة متغيرة (إصدارات، قوائم مخاطر) يُشار للتوثيق الرسمي الحالي.</li>
+<li><strong>التمييز الإلزامي</strong> في كل فصل ومختبر بين:</li>
+</ol>
+<ul>
+<li><strong>ثغرة مثبتة</strong>: موثقة في أطر/أبحاث معتمدة.</li>
+<li><strong>تقنية بحثية</strong>: أظهرت فعالية في أبحاث لكن واقعيتها تعتمد على الشروط.</li>
+<li><strong>تجربة تعليمية</strong>: محاكاة محلية على Toy Model — تشرح المفهوم ولا تعني أن كل نموذج حقيقي مصاب بها.</li>
+</ul>
+<h2 id="sec-1">منهجية كتابة كل ثغرة</h2>
+<ol>
+<li>التعريف والخلفية.</li>
+<li>البنية التقنية والسبب الجذري (Root Cause).</li>
+<li>نموذج التهديد (Threat Model).</li>
+<li>تجربة محلية آمنة بكود قابل للتشغيل.</li>
+<li>مؤشرات الرصد (Detection).</li>
+<li>الحماية (Mitigation) بحدود فعاليتها.</li>
+<li>إعادة الاختبار وقياس الفرق.</li>
+<li>مراجع.</li>
+</ol>
+<h2 id="sec-2">قواعد اللغة</h2>
+<ul>
+<li>العربية الفصحى للمحتوى، المصطلحات التقنية بالإنجليزية بين قوسين عند أول ظهور.</li>
+<li>الأكواد والأوامر بالإنجليزية وباتجاه LTR.</li>
+<li>كل مجلد له قاموس مصطلحات ومراجع خاصة به.</li>
+</ul>
+<div class="nav"><a href="../docs/project-plan.html">→ خطة المشروع — Project Plan</a><a href="../docs/safety-policy.html">سياسة الأمان — Safety Policy ←</a></div>
+</div>
+</body>
+</html>

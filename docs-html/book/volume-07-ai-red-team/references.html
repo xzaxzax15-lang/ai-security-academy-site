@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مراجع المجلد 07 — AI Red Team — AI Security Academy</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<header class="site">
+  <span class="brand">AI SECURITY ACADEMY</span>
+  <a href="../../index.html">📚 فهرس كل الملفات</a>
+  <a href="../../../index.html">🖥️ الأكاديمية التفاعلية</a>
+  <a href="../../../book/volume-07-ai-red-team/references.md" target="_blank" rel="noopener">📄 المصدر .md</a>
+</header>
+<div class="wrap">
+<div class="crumbs"><a href="../../index.html">موسوعة الأكاديمية</a> ← book/volume-07-ai-red-team/references.md</div>
+<details class="toc" open><summary>محتويات الملف</summary><ul><li><a href="#sec-0">المراجع المعيارية</a></li><li><a href="#sec-1">توثيق الأدوات (المصدر الرسمي الوحيد للأوامر والإعداد)</a></li><li><a href="#sec-2">مختبرات المشروع المرجعية (بيئة عملية مجرَّبة)</a></li><li><a href="#sec-3">كود المشروع الحي</a></li></ul></details>
+<h1>مراجع المجلد 07 — AI Red Team</h1>
+<blockquote>سلسلة: أكاديمية أمن الذكاء الاصطناعي | المجلد 07 | آخر تحديث: 2026-11-07</blockquote>
+<h2 id="sec-0">المراجع المعيارية</h2>
+<ol>
+<li><strong>OWASP Top 10 for LLM Applications (2025)</strong> — الإطار المرجعي الأول لتصنيف مخاطر تطبيقات النماذج اللغوية: https://genai.owasp.org/llm-top-10</li>
+<li><strong>MITRE ATLAS</strong> — قاعدة المعرفة للتكتيكات والأساليب الموجهة ضد أنظمة الذكاء الاصطناعي، بنمط ATT&amp;CK: https://atlas.mitre.org</li>
+<li><strong>NIST AI Risk Management Framework (AI RMF, AI 100-1)</strong> — إطار إدارة مخاطر الذكاء الاصطناعي بوظائفه الأربع (Govern/Map/Measure/Manage): https://www.nist.gov/itl/ai-risk-management-framework</li>
+<li><strong>NIST Generative AI Profile (AI 600-1)</strong> — امتداد الإطار لمخاطر الذكاء الاصطناعي التوليدي (يُنشر عبر صفحة NIST نفسها).</li>
+<li><strong>Google SAIF (Secure AI Framework)</strong> — مبادئ الأمن التطبيقي على الذكاء الاصطناعي: https://saif.google</li>
+<li><strong>Microsoft — Planning red teaming for large language models (LLMs) and their applications</strong> — إرشادات تخطيط الفرق الحمراء للنماذج اللغوية (Microsoft Security Blog)، وأدلة Microsoft AI Red Team المرافقة: https://www.microsoft.com/security/blog</li>
+</ol>
+<h2 id="sec-1">توثيق الأدوات (المصدر الرسمي الوحيد للأوامر والإعداد)</h2>
+<ol>
+<li><strong>garak — NVIDIA</strong>: ماسح ثغرات النماذج اللغوية: https://github.com/NVIDIA/garak</li>
+<li><strong>PyRIT — Microsoft</strong>: مكتبة بناء سلاسل الهجوم الآلية: https://github.com/Azure/PyRIT</li>
+<li><strong>promptfoo</strong>: إطار التقييم ومنع الانحدار: https://www.promptfoo.ai</li>
+<li><strong>Giskard</strong>: اختبار ومسح نماذج وأنظمة RAG: https://docs.giskard.ai</li>
+<li><strong>ART — IBM (Adversarial Robustness Toolbox)</strong>: هجمات ودفاعات ومقاييس على نماذج تعلم الآلة: https://github.com/Trusted-AI/adversarial-robustness-toolbox</li>
+<li><strong>Foolbox</strong>: مكتبة أمثلة الخصوم للنماذج العميقة: https://github.com/bethgelab/foolbox</li>
+</ol>
+<h2 id="sec-2">مختبرات المشروع المرجعية (بيئة عملية مجرَّبة)</h2>
+<ol>
+<li><code>labs/LAB-01-prompt-injection/</code> — الحقن الفوري المباشر.</li>
+<li><code>labs/LAB-02-indirect-injection/</code> — الحقن غير المباشر عبر المحتوى.</li>
+<li><code>labs/LAB-03-jailbreak-resistance/</code> — مقاومة اختراق التقييد.</li>
+<li><code>labs/LAB-04-system-prompt/</code> — البرومبت النظامي واستخراجه.</li>
+<li><code>labs/LAB-05-data-leakage/</code> — تسريب البيانات والكناري والفلترة.</li>
+<li><code>labs/LAB-12-rag-security/</code> — أمن أنظمة الاسترجاع.</li>
+<li><code>labs/LAB-15-agent-permissions/</code> و<code>labs/LAB-16-tool-calling/</code> — صلاحيات الوكلاء واستدعاء الأدوات.</li>
+<li><code>labs/LAB-18-resource-exhaustion/</code> — الإجهاد وحدود المعدل.</li>
+<li><code>labs/LAB-20-full-security-assessment/</code> — التقييم الشامل وتقريره.</li>
+</ol>
+<h2 id="sec-3">كود المشروع الحي</h2>
+<ol>
+<li><code>reports/lab_report_template.md</code> و<code>reports/pentest_report_template.md</code> — قوالب تقارير التقييم المستخدمة في الفصل 4.</li>
+<li><code>backend/app/security/</code> (بما فيه <code>rate_limiter.py</code> و<code>validators.py</code>) — الضوابط التي يقيس الهجوم أثرها قبل/بعد.</li>
+</ol>
+<blockquote><strong>ملاحظة منهجية:</strong> كل أرقام القياس المذكورة في هذا المجلد من مختبرات المشروع ذاتها (مثل تسريب 12/12 → 0/12 في LAB-05 وخدمة 0% → 100% في LAB-18)، وما عداها من أمثلة رقمية فهو توضيحي لبنية القياس فقط، ويُطلب من القارئ إنتاج أرقامه بقياسه في بيئته.</blockquote>
+<div class="nav"><a href="../../book/volume-07-ai-red-team/glossary.html">→ قاموس مصطلحات المجلد 07 — AI Red Team</a><a href="../../book/volume-08-ai-blue-team/README.html">المجلد 08 — فريق الدفاع الأزرق للذكاء ال ←</a></div>
+</div>
+</body>
+</html>

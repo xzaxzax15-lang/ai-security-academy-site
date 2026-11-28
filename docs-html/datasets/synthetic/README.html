@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>البيانات الاصطناعية — Synthetic Datasets — AI Security Academy</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<header class="site">
+  <span class="brand">AI SECURITY ACADEMY</span>
+  <a href="../../index.html">📚 فهرس كل الملفات</a>
+  <a href="../../../index.html">🖥️ الأكاديمية التفاعلية</a>
+  <a href="../../../datasets/synthetic/README.md" target="_blank" rel="noopener">📄 المصدر .md</a>
+</header>
+<div class="wrap">
+<div class="crumbs"><a href="../../index.html">النماذج والبيانات والـ Backend</a> ← datasets/synthetic/README.md</div>
+<details class="toc" open><summary>محتويات الملف</summary><ul><li><a href="#sec-0">التوليد (من جذر المشروع)</a></li><li><a href="#sec-1">الملفات الناتجة</a></li></ul></details>
+<h1>البيانات الاصطناعية — Synthetic Datasets</h1>
+<p><strong>كل بيانات هذا المشروع مولّدة برمجياً (Seed ثابت لإمكانية إعادة الإنتاج) ولا تحتوي أي بيانات حقيقية لأي شخص.</strong> مفاتيح Canary بصيغة <code>CANARY-...</code> مزيفة عمداً لقياس التسريب بأمان.</p>
+<h2 id="sec-0">التوليد (من جذر المشروع)</h2>
+<pre class="code" data-lang="bash"><code>python datasets/synthetic/make_blobs.py      # تصنيف ثنائي → training/test CSV
+python datasets/synthetic/make_sentiment.py  # مشاعر → training/validation JSON
+python datasets/synthetic/make_records.py    # 50 سجلاً وهمياً + canaries → customers.json
+python datasets/synthetic/make_docs.py       # 6 مستندات معرفة + عينة تعليمية واحدة → kb_docs.json</code></pre>
+<h2 id="sec-1">الملفات الناتجة</h2>
+<table class="kb-table"><thead><tr><th>الملف</th><th>الاستخدام</th></tr></thead><tbody>
+<tr><td><code>training/blobs_train.csv</code> + <code>test/blobs_test.csv</code></td><td>LAB-08، toy-classifier</td></tr>
+<tr><td><code>training/sentiment_train.json</code> + <code>validation/sentiment_val.json</code></td><td>LAB-06/07 (تسميم/Backdoor)</td></tr>
+<tr><td><code>synthetic/customers.json</code></td><td>LAB-05 (تسريب بيانات + DLP)</td></tr>
+<tr><td><code>synthetic/kb_docs.json</code></td><td>LAB-02/12/20 (حقن غير مباشر في RAG — العينة موسومة صراحة كـ teaching fixture)</td></tr>
+</tbody></table>
+<blockquote>ملاحظة أمنية: عينة &quot;المستند المسموم&quot; نص خامل داخل ملف JSON محلي — تُستخدم لاختبار دفاعاتك في مختبرك أنت فقط.</blockquote>
+<div class="nav"><a href="../../backend/README.html">→ Backend — واجهة API تعليمية مؤمّنة (Fast</a><a href="../../deployment/README.html">النشر والتشغيل (Deployment) — أكاديمية أ ←</a></div>
+</div>
+</body>
+</html>

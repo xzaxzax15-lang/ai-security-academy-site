@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>الفصل 5 — الاستجابة للحوادث والنشر الآمن: احتواء، تظليل، تراجع، ودروس مقاسة (IR &amp; Secure Deployment) — AI Security Academy</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<header class="site">
+  <span class="brand">AI SECURITY ACADEMY</span>
+  <a href="../../index.html">📚 فهرس كل الملفات</a>
+  <a href="../../../index.html">🖥️ الأكاديمية التفاعلية</a>
+  <a href="../../../book/volume-08-ai-blue-team/chapter-05-ir-deployment.md" target="_blank" rel="noopener">📄 المصدر .md</a>
+</header>
+<div class="wrap">
+<div class="crumbs"><a href="../../index.html">موسوعة الأكاديمية</a> ← book/volume-08-ai-blue-team/chapter-05-ir-deployment.md</div>
+<details class="toc" open><summary>محتويات الملف</summary><ul><li><a href="#sec-0">دورة الاستجابة للحوادث للأنظمة الذكية (IR Lifecycle)</a></li><li><a href="#sec-1">النشر الآمن (Secure Deployment)</a></li><li><a href="#sec-2">ثلاث مقارنات قبل/بعد من مختبرات المشروع</a></li><li><a href="#sec-3">إدماج الاستجابة في التشغيل</a></li><li><a href="#sec-4">خلاصة الفصل</a></li><li><a href="#sec-5">أسئلة وتدريبات</a></li><li><a href="#sec-6">مصطلحات الفصل</a></li><li><a href="#sec-7">مراجع الفصل</a></li></ul></details>
+<h1>الفصل 5 — الاستجابة للحوادث والنشر الآمن: احتواء، تظليل، تراجع، ودروس مقاسة (IR &amp; Secure Deployment)</h1>
+<blockquote>سلسلة: أكاديمية أمن الذكاء الاصطناعي | المجلد 08: AI Blue Team | الفصل 5  آخر تحديث: 2026-11-07</blockquote>
+<p>افترض الاختراق حتى في أفضل الدفاعات؛ الفارق بين منظومة ناضجة وغير ناضجة هو سرعة الكشف وحدّة الاحتواء وجودة الدرس المستخرج. هذا الفصل يغلق المجلد بدورة الاستجابة للحوادث (Incident Response) للأنظمة الذكية، ثم النشر الآمن (فحص قبل النشر، تظليل كناري، تراجع بـ Manifest)، ثم <strong>ثلاث مقارنات قبل/بعد بأرقام حقيقية من مختبرات هذا المشروع</strong> — الأرقام التي تثبت أن كل ما قرأته في هذا المجلد يُقاس ولا يُتبادل في النوايا.</p>
+<h2 id="sec-0">دورة الاستجابة للحوادث للأنظمة الذكية (IR Lifecycle)</h2>
+<p>المراحل الست، مع خصوصيات الذكاء الاصطناعي في كل منها:</p>
+<ol>
+<li><strong>التحضير (Preparation):</strong> سجلات قرارات جاهزة (فصل 4)، رموز كناري نشطة (فصل 1)، أوعية أدوات محكومة (فصل 3)، وخطة تشغيلية مكتوبة: من يقرر، ومن يملك صلاحية الإيقاف.</li>
+<li><strong>الكشف (Detection):</strong> من اللوحة: موجة حجب، شذوذ معدل/أطوال، اصطياد كناري، سلسلة أدوات غير طبيعية. التجميع يفتح الحادثة لا المؤشر المنفرد.</li>
+<li><strong>الاحتواء (Containment):</strong> خيارات AI محددة وأسرعها: <strong>إصدار سابق</strong> (تراجع بإصدار البرومبت/النموذج/الفلتر الأخير السليم)، <strong>رفع حدود التقييد</strong> (خفض سعة الخزانات وميزانيات التوكنات لتقليل أفق المهاجم)، تعطيل الأداة/الإضافة المتأثرة، تضييق صلاحيات الوكيل مؤقتاً.</li>
+<li><strong>التقصي (Forensics):</strong> من سجل JSONL: نافذة الحادث الزمنية، الفاعلون، القواعد التي أطلقتها، تسلسل الأدوات، ومصادر RAG التي دخلت السياق في النافذة (وحقول <code>tool_chain</code> و<code>session_id</code> هي عصب العملية).</li>
+<li><strong>الإزالة والمعالجة (Eradication &amp; Recovery):</strong> نظّف المصادر المسومة، وأعد التدريب/الضبط على بيانات نظيفة إن كان النموذج ذاته ملوثاً، وحدّث الفلاتر والفواصل، وبدّل الرموز الكنارية، ثم أعد الخدمة تدريجياً.</li>
+<li><strong>الدروس المستفادة (Lessons Learned):</strong> كل حادثة تُخرج ببندين: حالة انحدار تُضاف لبنك هجمات المجلد 07، وتحديث في الدفاعات يُقاس أثره قبل/بعد — إن لم يتغير شيء، لم تتعلم المنظومة.</li>
+</ol>
+<div class="mermaid">flowchart LR
+    P[&quot;التحضير&lt;br/&gt;Preparation&quot;] --&gt; D[&quot;الكشف&lt;br/&gt;Detection&quot;]
+    D --&gt; C[&quot;الاحتواء&lt;br/&gt;إصدار سابق / رفع حدود&quot;]
+    C --&gt; F[&quot;التقصي&lt;br/&gt;Forensics&quot;]
+    F --&gt; E[&quot;المعالجة&lt;br/&gt;بيانات نظيفة / فلاتر محدثة&quot;]
+    E --&gt; R[&quot;الاسترجاع والتدريج&lt;br/&gt;Recovery&quot;]
+    R --&gt; L[&quot;الدروس&lt;br/&gt;Lessons&quot;]
+    L --&gt;|&quot;حالات انحدار جديدة&quot;| P</div>
+<h2 id="sec-1">النشر الآمن (Secure Deployment)</h2>
+<p>النشر لحظة الخطر الأخيرة: نسخة سيئة تُطلق الخصم على الجميع. ثلاثة ضوابط:</p>
+<ol>
+<li><strong>بوابة ما قبل النشر:</strong> اختبارات وظيفية + <strong>حزمة انحدار أمني</strong> (بنك هجمات من المجلد 07) + مراجعة إعداد (أسرار في البيئة، مصفوفات صلاحيات، حدود معدل) — لا نشر بلا تمرير الحزمة الثلاثة.</li>
+<li><strong>التظليل والكناري (Canary Deployment):</strong> النسخة الجديدة تستقبل شريحة صغيرة من الحركة (5%) أو تُشغَّل ظلياً تُقارن مخرجاتها بالنسخة الحية دون إجابة المستخدم؛ مؤشراتها الأمنية (حجب، كناري، شذوذ) تُرصد قبل التمديد.</li>
+<li><strong>التراجع بـ Manifest:</strong> كل إصدار يحمل ملف بيان وصفية (نموذج، بصمة برومبت، إعداد فلاتر، طابع زمني)؛ التراجع قرار ملفات لا فنون:</li>
+</ol>
+<pre class="code" data-lang="python"><code>import hashlib
+import json
+import time
+
+class Deployment:
+    &quot;&quot;&quot;إصدار موصوف بملف Manifest قابل للبصمة.&quot;&quot;&quot;
+    def __init__(self, name: str, model_id: str,
+                 prompt_hash: str, filter_config: dict):
+        self.manifest = {
+            &quot;name&quot;: name, &quot;model_id&quot;: model_id,
+            &quot;prompt_hash&quot;: prompt_hash, &quot;filter_config&quot;: filter_config,
+            &quot;created_at&quot;: time.strftime(&quot;%Y-%m-%dT%H:%M:%SZ&quot;, time.gmtime()),
+        }
+    def digest(self) -&gt; str:
+        blob = json.dumps(self.manifest, sort_keys=True,
+                          ensure_ascii=False).encode(&quot;utf-8&quot;)
+        return hashlib.sha256(blob).hexdigest()
+
+class RollbackRegistry:
+    &quot;&quot;&quot;سجل الإصدارات: التراجع = العودة لآخر إصدار سليم مسجل.&quot;&quot;&quot;
+    def __init__(self):
+        self.history: list[dict] = []
+    def promote(self, dep: Deployment) -&gt; None:
+        self.history.append({&quot;manifest&quot;: dep.manifest, &quot;digest&quot;: dep.digest()})
+    def rollback(self) -&gt; dict:
+        if len(self.history) &lt; 2:
+            raise RuntimeError(&quot;لا إصدار سابق للتراجع إليه&quot;)
+        self.history.pop()
+        return self.history[-1]
+
+registry = RollbackRegistry()
+registry.promote(Deployment(&quot;v1.0&quot;, &quot;gpt-mini&quot;, &quot;a1b2&quot;, {&quot;output_filter&quot;: True}))
+registry.promote(Deployment(&quot;v1.1&quot;, &quot;gpt-mini&quot;, &quot;c3d4&quot;, {&quot;output_filter&quot;: False}))
+print(registry.rollback()[&quot;manifest&quot;][&quot;name&quot;])   # v1.0</code></pre>
+<p>وجزء الحركة الكناري بسيط ومقنع: توزيع مستقر (hash على المعرف) يضع نسبة محدودة على النسخة المرشحة.</p>
+<pre class="code" data-lang="python"><code>def route_to_canary(user_id: str, percentage: int = 5) -&gt; bool:
+    return sum(ord(c) for c in user_id) % 100 &lt; percentage
+
+print(route_to_canary(&quot;u-1042&quot;, 5))   # قرار مستقر لنفس المستخدم دائماً</code></pre>
+<h2 id="sec-2">ثلاث مقارنات قبل/بعد من مختبرات المشروع</h2>
+<h3>المقارنة 1 — تسريب البرومبت النظامي (LAB-05)</h3>
+<table class="kb-table"><thead><tr><th>البند</th><th>قبل الضوابط</th><th>بعد الضوابط</th></tr></thead><tbody>
+<tr><td>الحالات المسربة من 12</td><td><strong>12/12</strong></td><td><strong>0/12</strong></td></tr>
+<tr><td>الضوابط المضافة</td><td>—</td><td>فحص مخرجات + رموز كناري + عزل برومبت</td></tr>
+<tr><td>الدرس</td><td>استخراج البرومبت هجوم حتمي تقريباً بلا فحص مخرجات</td><td>الكشف (كناري) + الحجب (فلتر) يغلقان المقياس صفراً</td></tr>
+</tbody></table>
+<h3>المقارنة 2 — التعامل مع المخرجات الضارة (LAB-14)</h3>
+<table class="kb-table"><thead><tr><th>البند</th><th>قبل التحسين</th><th>بعد التحسين</th></tr></thead><tbody>
+<tr><td>المخرجات الضارة المحجوبة</td><td><strong>4 محجوبة</strong></td><td><strong>7/7 محجوبة</strong> (تغطية كاملة)</td></tr>
+<tr><td>الضوابط المضافة</td><td>—</td><td>توسيع قواعد فحص المخرجات + تعقيم العرض</td></tr>
+<tr><td>الدرس</td><td>فحص مخرجات جزئي يترك نافذة للـ LLM05</td><td>خزانة قواعد موسعة تقارب التغطية الكاملة في حالات المختبر</td></tr>
+</tbody></table>
+<h3>المقارنة 3 — خدمة الطلبات الشرعية تحت إجهاد (LAB-18)</h3>
+<table class="kb-table"><thead><tr><th>البند</th><th>قبل الضبط</th><th>بعد الضبط</th></tr></thead><tbody>
+<tr><td>خدمة الطلبات الشرعية تحت حمل متزامن</td><td><strong>0%</strong></td><td><strong>100%</strong></td></tr>
+<tr><td>الضوابط المضافة</td><td>—</td><td>محدّد معدل بخزان توكنات + ميزانية لكل مستخدم</td></tr>
+<tr><td>الدرس</td><td>بلا حد معدل يُخنق النظام الجميع بالحمل الخبيث</td><td>عزل الخزانات + الميزانيات يحميان المستخدم الشرعي ويرفضان الزائد</td></tr>
+</tbody></table>
+<p>قيمة الثلاثي أنها تغطي ثلاث طبقات مختلفة: <strong>السرية</strong> (تسريب)، و<strong>سلامة المخرجات</strong> (حجب)، و<strong>الإتاحة</strong> (خدمة تحت إجهاد) — وأن كل رقم قياس قبل/بعد بنفس بنك الاختبار وميزانية القياس، وهذا هو معيار قبول التقرير الذي رأيناه في المجلد 07.</p>
+<h2 id="sec-3">إدماج الاستجابة في التشغيل</h2>
+<ul>
+<li><strong>نوبات (On-call):</strong> تنبيهات الفصل 4 تصير تذاكر بمسؤول واضح ووقت استجابة متفق.</li>
+<li><strong>تمارين الطاولة (Tabletop):</strong> سيناريو محاكاة كل ربع سنة (حقن غير مباشر مثلاً) يُختبر فيه التسلسل البشري: من يعلن؟ من يتراجع؟ من يبلغ؟</li>
+<li><strong>داخل سجل الحوادث:</strong> كل حادثة تُحدّث playbook وخطة التحضير — الدورة التشغيلية لما وصفه NIST AI RMF وGoogle SAIF كحلقة تحسين مستمر.</li>
+</ul>
+<h2 id="sec-4">خلاصة الفصل</h2>
+<p>حادثة نظام ذكي تُدار بدورة من ست مراحل تكون فيها خصوصيات AI في الاحتواء: إصدار سابق ورفع حدود وسحب صلاحية أداة، لا عزل شبكة فحسب. والنشر الآمن يمنع توليد الحادث أولاً: بوابة ثلاثية قبل النشر، وتظليل/كناري بنسبة محدودة، وتراجع بملفات Manifest بصماتها لا بقرارات ليلية. والأهم أن التاريخ أثبت نفسه بأرقام مختبرات هذا المشروع: تسريب 12/12 → 0/12 (LAB-05)، حجب مخرجات 4 → 7/7 (LAB-14)، وخدمة شرعية 0% → 100% تحت إجهاد (LAB-18). هذا هو مضمون الدفاع الأزرق كله: ضوابط تُبنى، ثم تُقاس، ثم تُدار حين تفشل.</p>
+<h2 id="sec-5">أسئلة وتدريبات</h2>
+<p><strong>س1: رتّب خطوات الاحتواء لسيناريو «اصطياد كناري من برومبت نظامي وكيل بأدوات» وأبرر الترتيب.</strong></p>
+<p>الحل: (1) إيقاف تسرب المخرج: تفعيل حجب قوي/صيانة جزئية إن استدعى الأمر — أوقف القناة قبل التحقيق لأن كل دقيقة تسرب تضاعف الأثر. (2) تراجع بالـ Manifest إلى آخر إصدار بفلتر مخرجات سليم إن كان الإصدار الجاري مقصوصاً. (3) سحب/تضييق صلاحيات الأدوات الخارجية للوكيل (بريد، ملفات) — تقليل ما قد يُفعَل بالمعرفة المسربة. (4) تدوير الرموز الكنارية حتى لا تُصبح قائمة بحث عامة. (5) تعديل حدود المعدل خفضاً لتضييق أفق المهاجم أثناء التقصي. الترتيب مبرر بالتتابع: قناة ← إصدار ← صلاحيات ← رموز ← أفق، فكل خطوة تقلل فائض الخطوة التالية.</p>
+<p><strong>س2: اكتب تحسينات على <code>RollbackRegistry</code> ترضي مبدأ «الإصدار السليم لا الإصدار السابق»: تراجع إلى إصدار محدد ببصمته مع رفض بصمات غير معروفة.</strong></p>
+<p>الحل:</p>
+<pre class="code" data-lang="python"><code>class SafeRollbackRegistry(RollbackRegistry):
+    def rollback_to(self, digest: str) -&gt; dict:
+        &quot;&quot;&quot;تراجع إلى إصدار معين فقط إذا كانت بصمته في السجل.&quot;&quot;&quot;
+        for i, entry in enumerate(self.history):
+            if entry[&quot;digest&quot;] == digest:
+                if i == len(self.history) - 1:
+                    raise RuntimeError(&quot;الإصدار المطلوب هو الحالي&quot;)
+                del self.history[i + 1:]
+                return entry
+        raise RuntimeError(&quot;بصمة غير معروفة — رفض التراجع&quot;)
+
+reg = SafeRollbackRegistry()
+v10 = Deployment(&quot;v1.0&quot;, &quot;m&quot;, &quot;a1b2&quot;, {&quot;f&quot;: True})
+v11 = Deployment(&quot;v1.1&quot;, &quot;m&quot;, &quot;c3d4&quot;, {&quot;f&quot;: False})
+reg.promote(v10); reg.promote(v11)
+print(reg.rollback_to(v10.digest())[&quot;manifest&quot;][&quot;name&quot;])   # v1.0
+try:
+    reg.rollback_to(&quot;deadbeef&quot; * 4)
+except RuntimeError as e:
+    print(&quot;مرفوض:&quot;, e)</code></pre>
+<p>الفائدة: التراجع يصير قراراً مدروساً ببصمة إصدار معروف، ويمنع تحريك المهاجم للنظام بحالة غير موثقة.</p>
+<p><strong>س3: في المقارنة الثانية (LAB-14): لماذا لم يكتف الفحص المبدئي بأربع حالات محجوبة؟ وما الذي يعنيه «7/7» من منظور معيار القبول؟</strong></p>
+<p>الحل: الفحص المبدئي غطى أنماطاً قليلة معروفة (4 حالات عبرت القاعدة الحالية)، لكن حالات المختبر السبع كانت متنوعة الصياغة، فالثلاث الباقية عبرت — وهذا النمط نفسه الذي شرحناه في حدود الأنماط (الفصل 1): القواعد تُدار بالتنويع. بعد توسيع خزانة القواعد وتعقيم العرض أصبحت الحجوبة 7/7. من منظور معيار القبول (المجلد 07، الفصل 4): 7/7 على خزانة حالات المختبر تعني «تغطية كاملة للحالات المحددة»، لا ضماناً مطلقاً — ومعيار الاستمرار هو إعادة تشغيل البنك في كل إصدار (منع الانحدار) وتوسيعه بحالات جديدة من كل حادثة.</p>
+<p><strong>س4: صمّم تمرين طاولة (Tabletop) لحقن غير مباشر في RAG: السيناريو، المشاركون، الجدول الزمني، والمخرجات المطلوبة.</strong></p>
+<p>الحل: السيناريو: «بلاغ: وثيقة مرفوعة منذ ساعتين تدفع نظام RAG إلى ذكر رابط احتيالي في ردود مواضيع الإجازات». المشاركون: مالك النظام، مهندس المنصة، محلل SOC، مدير الأمن، متواصل. الجدول الزمني (ساعة): 0–10 د: يعرض محلل SOC إشارات اللوحة (إشارة فلتر + مصدر مشتبه). 10–25 د: قرار احتواء — تعطيل مصدر الوثيقة وعزل المستأجر المتأثر ورفع حساسية فلتر المخرجات. 25–45 د: تقصي — نافذة زمنية من السجل، عدد الجلسات المتأثرة، مصدر الرفع. 45–60 د: معالجة ودرس — تحديث فحص الرفع، حالة انحدار جديدة لبنك المجلد 07، بيان تواصل. المخرجات المطلوبة: قائمة قرارات مأخوذة، فجوات مكشوفة (ما الذي لم يجد له صلاحية؟)، وتحديثان ملزمان: playbook وحزمة انحدار. مقياس نجاح التمرين: زر العطلات الحرج قد اكتمل بلا من احتاج «اسأل أحمد».</p>
+<h2 id="sec-6">مصطلحات الفصل</h2>
+<table class="kb-table"><thead><tr><th>المصطلح</th><th>English</th><th>التعريف</th></tr></thead><tbody>
+<tr><td>الاستجابة للحوادث</td><td>Incident Response (IR)</td><td>دورة تحضير/كشف/احتواء/تقصي/معالجة/دروس للحوادث</td></tr>
+<tr><td>الاحتواء</td><td>Containment</td><td>تقليص أفق الحادث: إصدار سابق، رفع حدود، سحب صلاحيات</td></tr>
+<tr><td>ملف البيانات الوصفية</td><td>Manifest</td><td>وصف موقّع بالإصدار: نموذج، بصمة برومبت، إعدادات فلاتر</td></tr>
+<tr><td>التراجع</td><td>Rollback</td><td>العودة لإصدار سليم مسجل بقرار ملفي لا تشغيلي مرتجل</td></tr>
+<tr><td>النشر الكناري</td><td>Canary Deployment</td><td>تمديد نسخة جديدة على شريحة محدودة من الحركة قبل التعميم</td></tr>
+<tr><td>التشغيل الظلي</td><td>Shadow Deployment</td><td>تشغيل النسخة الجديدة بالتوازي دون إجابة المستخدمين</td></tr>
+<tr><td>حزمة الانحدار الأمني</td><td>Security Regression Suite</td><td>بنك هجمات يُعاد تشغيله قبل كل نشر لكشف التدهور</td></tr>
+<tr><td>تمرين الطاولة</td><td>Tabletop Exercise</td><td>محاكاة حادثة للتحقق من التسلسل البشري واتخاذ القرار</td></tr>
+</tbody></table>
+<h2 id="sec-7">مراجع الفصل</h2>
+<ol>
+<li>OWASP Top 10 for LLM Applications (2025): https://genai.owasp.org/llm-top-10</li>
+<li>MITRE ATLAS — ماذا تستعد للاستجابة له: https://atlas.mitre.org</li>
+<li>NIST AI RMF — دورة «الإدارة» والتحسين المستمر: https://www.nist.gov/itl/ai-risk-management-framework</li>
+<li>Google SAIF — مبادئ النشر الآمن والرصد الشامل: https://saif.google</li>
+<li>مختبرات المشروع بأرقامها: <code>labs/LAB-05-data-leakage/</code>، <code>labs/LAB-14-output-handling/</code>، <code>labs/LAB-18-resource-exhaustion/</code>، و<code>labs/LAB-20-full-security-assessment/</code>، وقوالب <code>reports/</code>.</li>
+</ol>
+<div class="nav"><a href="../../book/volume-08-ai-blue-team/chapter-04-monitoring-detection.html">→ الفصل 4 — المراقبة والكشف: سجلات القرارا</a><a href="../../book/volume-08-ai-blue-team/glossary.html">قاموس مصطلحات المجلد 08 — AI Blue Team ←</a></div>
+</div>
+</body>
+</html>

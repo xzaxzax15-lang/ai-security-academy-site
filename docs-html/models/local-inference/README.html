@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Local Inference — تشغيل نماذج حقيقية محلياً (اختياري) — AI Security Academy</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<header class="site">
+  <span class="brand">AI SECURITY ACADEMY</span>
+  <a href="../../index.html">📚 فهرس كل الملفات</a>
+  <a href="../../../index.html">🖥️ الأكاديمية التفاعلية</a>
+  <a href="../../../models/local-inference/README.md" target="_blank" rel="noopener">📄 المصدر .md</a>
+</header>
+<div class="wrap">
+<div class="crumbs"><a href="../../index.html">النماذج والبيانات والـ Backend</a> ← models/local-inference/README.md</div>
+<details class="toc" open><summary>محتويات الملف</summary><ul><li><a href="#sec-0">Windows 10/11</a></li><li><a href="#sec-1">Kali Linux</a></li><li><a href="#sec-2">قبل أي تنزيل</a></li></ul></details>
+<h1>Local Inference — تشغيل نماذج حقيقية محلياً (اختياري)</h1>
+<p>هذا المجلد توثيق فقط؛ الكود في <code>models/toy-llm/ollama_client.py</code>.</p>
+<h2 id="sec-0">Windows 10/11</h2>
+<ol>
+<li>نزّل Ollama من <code>https://ollama.com/download</code> وثبّته.</li>
+<li><code>ollama pull llama3.2</code> (نموذج 3B مناسب للأجهزة العادية).</li>
+<li>أضف للمتغيرات: <code>OLLAMA_BASE_URL=http://127.0.0.1:11434</code>.</li>
+<li>اختبار: <code>ollama run llama3.2 &quot;hello&quot;</code> ثم عبر Python: <code>python models/toy-llm/ollama_client.py</code>.</li>
+</ol>
+<h2 id="sec-1">Kali Linux</h2>
+<pre class="code" data-lang="bash"><code>curl -fsSL https://ollama.com/install.sh | sh
+ollama pull llama3.2
+ollama serve &amp;
+python models/toy-llm/ollama_client.py</code></pre>
+<h2 id="sec-2">قبل أي تنزيل</h2>
+<ul>
+<li>افحص <strong>الترخيص</strong> (مثلاً Meta Llama Community License) وشروط الاستخدام الرسمية.</li>
+<li>افحص <strong>متطلبات الذاكرة</strong> (VRAM/RAM) في بطاقة النموذج الرسمية.</li>
+<li>الأجهزة الضعيفة: ابدأ بنماذج 1B–3B أو استخدم Quantized builds الرسمية.</li>
+</ul>
+<blockquote>الربط مع المختبرات: بدّل <code>MockLLM</code> بـ <code>OllamaClient</code> (نفس الواجهة) في <code>app/secure.py</code> لتجربة الدفاعات ضد نموذج حقيقي — داخل بيئتك المحلية فقط.</blockquote>
+<div class="nav"><a href="../../models/evaluation/README.html">→ Evaluation Metrics — مقاييس التقييم (Pyt</a><a href="../../models/model_adapter/README.html">Model Adapter — جسر اختياري لنموذج حقيقي ←</a></div>
+</div>
+</body>
+</html>

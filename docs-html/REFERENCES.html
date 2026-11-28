@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>REFERENCES.md — سجل المصادر المعتمدة — AI Security Academy</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site">
+  <span class="brand">AI SECURITY ACADEMY</span>
+  <a href="index.html">📚 فهرس كل الملفات</a>
+  <a href="../index.html">🖥️ الأكاديمية التفاعلية</a>
+  <a href="../REFERENCES.md" target="_blank" rel="noopener">📄 المصدر .md</a>
+</header>
+<div class="wrap">
+<div class="crumbs"><a href="index.html">جذر المشروع</a> ← REFERENCES.md</div>
+<details class="toc" open><summary>محتويات الملف</summary><ul><li><a href="#sec-0">المعايير والأطر الرسمية</a></li><li><a href="#sec-1">كتب</a></li><li><a href="#sec-2">أوراق بحثية أساسية (كلاسيكيات المجال)</a></li><li><a href="#sec-3">أدوات مفتوحة المصدر</a></li></ul></details>
+<h1>REFERENCES.md — سجل المصادر المعتمدة</h1>
+<blockquote>قاعدة المشروع: لا يُستشهد بمصدر لم يُتحقق منه، ولا تُنسب الهجمات لنماذج معينة دون دليل منشور.</blockquote>
+<h2 id="sec-0">المعايير والأطر الرسمية</h2>
+<table class="kb-table"><thead><tr><th>المرجع</th><th>الاستخدام</th><th>الرابط</th></tr></thead><tbody>
+<tr><td>OWASP Top 10 for LLM Applications (2025)</td><td>مرجع مخاطر LLM الأساسي</td><td>https://genai.owasp.org/llm-top-10/</td></tr>
+<tr><td>OWASP Machine Learning Security Top 10</td><td>مخاطر أنظمة ML</td><td>https://owasp.org/www-project-machine-learning-security-top-10/</td></tr>
+<tr><td>MITRE ATLAS</td><td>تكتيكات وتقنيات الهجوم على AI</td><td>https://atlas.mitre.org/</td></tr>
+<tr><td>NIST AI RMF 1.0</td><td>إدارة مخاطر AI (Govern/Map/Measure/Manage)</td><td>https://www.nist.gov/itl/ai-risk-management-framework</td></tr>
+<tr><td>NIST Generative AI Profile (NIST AI 600-1)</td><td>مخاطر GenAI</td><td>https://www.nist.gov/itl/ai-risk-management-framework</td></tr>
+<tr><td>Google Secure AI Framework (SAIF)</td><td>هندسة حماية AI</td><td>https://saif.google/</td></tr>
+<tr><td>Microsoft AI Red Teaming Guidance</td><td>منهجية الاختبار</td><td>https://www.microsoft.com/en-us/security/blog/ai-red-team/</td></tr>
+</tbody></table>
+<h2 id="sec-1">كتب</h2>
+<ol>
+<li>Goodfellow, Bengio, Courville — <em>Deep Learning</em> (MIT Press, 2016) — https://www.deeplearningbook.org/</li>
+<li>Rana &amp; Chicone — <em>Generative AI Security</em> (Wiley, 2025)</li>
+<li>Edwards — <em>Adversarial Machine Learning</em> (Wiley, 2026)</li>
+<li>Farlow — <em>Practical AI Security</em> (No Starch Press, 2026)</li>
+</ol>
+<h2 id="sec-2">أوراق بحثية أساسية (كلاسيكيات المجال)</h2>
+<ul>
+<li>Turing (1950) — <em>Computing Machinery and Intelligence</em></li>
+<li>McCarthy et al. (1955) — <em>A Proposal for the Dartmouth Summer Research Project</em></li>
+<li>Krizhevsky, Sutskever, Hinton (2012) — <em>ImageNet Classification with Deep CNNs</em> (AlexNet)</li>
+<li>Hochreiter &amp; Schmidhuber (1997) — <em>Long Short-Term Memory</em></li>
+<li>Vaswani et al. (2017) — <em>Attention Is All You Need</em> (Transformers)</li>
+<li>Devlin et al. (2018) — <em>BERT</em></li>
+<li>Brown et al. (2020) — <em>Language Models are Few-Shot Learners</em> (GPT-3)</li>
+<li>Szegedy et al. (2013) — <em>Intriguing Properties of Neural Networks</em> (بداية Adversarial Examples)</li>
+<li>Goodfellow et al. (2014) — <em>Explaining and Harnessing Adversarial Examples</em> (FGSM)</li>
+<li>Madry et al. (2017) — <em>Towards Deep Learning Models Resistant to Adversarial Attacks</em> (PGD)</li>
+<li>Biggio et al. (2012) — <em>Poisoning Attacks Against Support Vector Machines</em></li>
+<li>Gu et al. (2017) — <em>BadNets</em> (Backdoors)</li>
+<li>Tramèr et al. (2016) — <em>Stealing Machine Learning Models</em> (Model Extraction)</li>
+<li>Shokri et al. (2017) — <em>Membership Inference Attacks</em></li>
+<li>Fredrikson et al. (2015) — <em>Model Inversion Attacks</em> (FaceRec)</li>
+<li>Greshake et al. (2023) — <em>Not what you&#x27;ve signed up for</em> (Indirect Prompt Injection)</li>
+</ul>
+<h2 id="sec-3">أدوات مفتوحة المصدر</h2>
+<table class="kb-table"><thead><tr><th>الأداة</th><th>الغرض</th><th>الرابط</th></tr></thead><tbody>
+<tr><td>PyRIT (Microsoft)</td><td>أتمتة اختبار المخاطر في GenAI</td><td>https://github.com/Azure/PyRIT</td></tr>
+<tr><td>garak (NVIDIA)</td><td>فحص ثغرات LLM</td><td>https://github.com/NVIDIA/garak</td></tr>
+<tr><td>promptfoo</td><td>اختبار برومبتات ومقارنة نماذج</td><td>https://github.com/promptfoo/promptfoo</td></tr>
+<tr><td>Giskard</td><td>فحص جودة وثغرات نماذج ML/LLM</td><td>https://github.com/Giskard-AI/giskard</td></tr>
+<tr><td>ART (IBM)</td><td>Adversarial Robustness Toolbox</td><td>https://github.com/Trusted-AI/adversarial-robustness-toolbox</td></tr>
+<tr><td>Foolbox</td><td>مكتبة هجمات عدائية</td><td>https://github.com/bethgelab/foolbox</td></tr>
+<tr><td>Ollama</td><td>تشغيل LLM محلياً</td><td>https://ollama.com</td></tr>
+<tr><td>Hugging Face Course</td><td>بناء وفهم النماذج</td><td>https://huggingface.co/learn</td></tr>
+<tr><td>PyTorch Docs</td><td>التوثيق الرسمي</td><td>https://pytorch.org/docs/</td></tr>
+</tbody></table>
+<blockquote>ملاحظة الأدوات المتقدمة (garak/PyRIT/Giskard/ART) غير مطلوبة لتشغيل مختبرات هذا المشروع — كل المختبرات تعمل بمكتبة Python القياسية. الأدوات مذكورة للتعلم والتوسعة.</blockquote>
+<div class="nav"><a href="README.html">→ AI Security Academy — أكاديمية أمن الذكا</a><a href="ROADMAP.html">ROADMAP — خطة المراحل ←</a></div>
+</div>
+</body>
+</html>

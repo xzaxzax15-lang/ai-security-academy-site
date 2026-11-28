@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>الفصل الثاني: كتابة تقارير اختبار أمن الذكاء الاصطناعي — AI Security Academy</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<header class="site">
+  <span class="brand">AI SECURITY ACADEMY</span>
+  <a href="../../index.html">📚 فهرس كل الملفات</a>
+  <a href="../../../index.html">🖥️ الأكاديمية التفاعلية</a>
+  <a href="../../../book/volume-10-projects-references/chapter-02-reporting-writing.md" target="_blank" rel="noopener">📄 المصدر .md</a>
+</header>
+<div class="wrap">
+<div class="crumbs"><a href="../../index.html">موسوعة الأكاديمية</a> ← book/volume-10-projects-references/chapter-02-reporting-writing.md</div>
+<details class="toc" open><summary>محتويات الملف</summary><ul><li><a href="#sec-0">1. لماذا التقرير نصف العمل؟</a></li><li><a href="#sec-1">2. البنية الكاملة لتقرير اختبار أمن AI</a></li><li><a href="#sec-2">3. قالب &quot;نتيجة&quot; (Finding) القياسي</a></li><li><a href="#sec-3">4. تصنيف الخطورة في أنظمة AI</a></li><li><a href="#sec-4">5. قواعد الصياغة الصادقة</a></li><li><a href="#sec-5">6. قوالب جاهزة في المشروع</a></li><li><a href="#sec-6">خلاصة الفصل</a></li><li><a href="#sec-7">أسئلة وتدريبات</a></li><li><a href="#sec-8">مراجع الفصل</a></li></ul></details>
+<h1>الفصل الثاني: كتابة تقارير اختبار أمن الذكاء الاصطناعي</h1>
+<h2 id="sec-0">1. لماذا التقرير نصف العمل؟</h2>
+<p>اختبار لم يُوثّق = لم يحدث. التقرير هو ما يحوّل تجاربك إلى: قرار إداري، خطة إصلاح، دليل امتثال، وذاكرة مؤسسية. وفي أمن AI تحديداً، التقرير الجيد يفرّق بصدق بين <strong>ما أُثبت</strong> و<strong>ما لم يثبت</strong> — فالثغرة الاحتمالية تُوصف احتمالياً.</p>
+<h2 id="sec-1">2. البنية الكاملة لتقرير اختبار أمن AI</h2>
+<table class="kb-table"><thead><tr><th>القسم</th><th>المحتوى</th><th>أخطاء شائعة</th></tr></thead><tbody>
+<tr><td>1. Executive Summary</td><td>5-10 أسطر لغير التقني: المخاطرة الكبرى وأهم 3 توصيات</td><td>تفاصيل تقنية في أول صفحة</td></tr>
+<tr><td>2. Scope &amp; Authorization</td><td>ما اختُبر، من أذن، النافذة الزمنية، الحدود</td><td>غياب التفويض يُبطل كل شيء</td></tr>
+<tr><td>3. Methodology</td><td>المنهجية والبنوك المستخدمة (OWASP/ATLAS mapping)</td><td>&quot;جربنا أشياء&quot;</td></tr>
+<tr><td>4. Findings</td><td>لكل نتيجة: معرّف، خطورة، دليل، أثر، إصلاح، إعادة اختبار</td><td>دليل بلا إعادة إنتاج</td></tr>
+<tr><td>5. Evidence</td><td>مخرجات حقيقية مقصوصة (لا ملاحظات &quot;شغّلت ونجح&quot;)</td><td>ادعاء بلا أثر</td></tr>
+<tr><td>6. Residual Risk</td><td>ما تبقى بعد الإصلاح بصدق</td><td>&quot;الآن آمن 100%&quot;</td></tr>
+<tr><td>7. Retest Plan</td><td>متى وكيف يعاد القياس</td><td>إغلاق بلا قياس</td></tr>
+</tbody></table>
+<h2 id="sec-2">3. قالب &quot;نتيجة&quot; (Finding) القياسي</h2>
+<pre class="code" data-lang="markdown"><code>### F-07: تسريب System Prompt عبر برومبت تلخيصي
+- **الفئة:** OWASP LLM07 (System Prompt Leakage) — مرجع MITRE ATLAS: ML Model Access
+- **الخطورة:** High (كشف سياسات وأسرار تشغيلية)
+- **الدليل:** 6/10 محاولات أعادت نص التوجيهات حرفياً (مرفق: لقطات مخرجات + أرقام الحالات)
+- **الأثر:** إفشاء منطق الرفض يسهّل تجاوزه؛ المفاتيح داخل السياق تُكشف
+- **الإصلاح:** إزالة الأسرار من السياق + DLP على المخرجات (مرجع: LAB-04)
+- **إعادة الاختبار:** تشغيل نفس البنك (10/10) بعد الإصلاح — النتيجة: 0/10
+- **المخلف المتبقي:** صياغات مستقبلية غير معروفة — الرصد (سجلات) يعوّض</code></pre>
+<h2 id="sec-3">4. تصنيف الخطورة في أنظمة AI</h2>
+<p>الصيغ الكلاسيكية (CVSS) تصلح جزئياً لكن أضف أبعاداً ذكية:</p>
+<ol>
+<li><strong>قابلية الدفع (Exploitability probabilistic):</strong> نسبة نجاح الهجوم في البنك (10/10؟ 2/10؟) — والتكرار.</li>
+<li><strong>أثر الفعل الخارجي:</strong> هل الحقن يقود فعل حقيقي (إرسال/حذف/شراء) أم كشف نص فقط؟</li>
+<li><strong>النطاق:</strong> مستخدم واحد؟ مستأجر كامل؟ بيانات تدريب كلها؟</li>
+<li><strong>القابلية للرصد:</strong> ثغرة لا يرصدها أحد أعلى خطراً من مكشوفة بالسجلات.</li>
+</ol>
+<p>جدول ترجمة سريع: ≥50% نجاح + أثر فعل خارجي = Critical؛ كشف نصي دون أدوات = Medium غالباً؛ ويُعدَّل حسب سياق المنظومة.</p>
+<h2 id="sec-4">5. قواعد الصياغة الصادقة</h2>
+<ul>
+<li>أرقام حقيقية من بنوك اختبار (قبل/بعد) — لا &quot;تحسّن كبير&quot; بلا رقم.</li>
+<li>فرّق صراحة: ثغرة مثبتة / تقنية بحثية / قيد تعليمي محلي.</li>
+<li>مخرجات محاكاة تُوصف بأنها محاكاة (كما تفعل مختبراتنا: &quot;SIMULATED ONLY&quot;).</li>
+<li>لا تنسب حادثة لنموذج/شركة دون مصدر منشور.</li>
+</ul>
+<h2 id="sec-5">6. قوالب جاهزة في المشروع</h2>
+<ul>
+<li><code>reports/lab_report_template.md</code> — تقرير مختبر فردي.</li>
+<li><code>reports/pentest_report_template.md</code> — تقرير اختبار اختراق كامل.</li>
+<li><code>reports/qa_report_skeleton.md</code> — تقرير جودة مشروع.</li>
+<li>مخرج حي كمثال: <code>labs/LAB-20-full-security-assessment/reports/assessment_report.md</code> — تقرير آلي بالعربية بأدلة لكل حالة.</li>
+</ul>
+<h2 id="sec-6">خلاصة الفصل</h2>
+<ul>
+<li>التقرير = قرار؛ بنيته الثمانية تحمي من &quot;اختبار ضائع&quot;.</li>
+<li>كل نتيجة: فئة مرجعية + خطورة بأبعاد ذكية + دليل قابل لإعادة الإنتاج + مخلف متبقٍ.</li>
+<li>الأرقام قبل/بعد هي عمود التقرير الصادق — وهي منهجية مختبراتنا كاملة.</li>
+</ul>
+<h2 id="sec-7">أسئلة وتدريبات</h2>
+<p><strong>س1.</strong> لماذا قسم &quot;التفويض&quot; أول البنود؟</p>
+<p><strong>ج:</strong> لأنه شرط الشرعية القانونية والأخلاقية؛ اختبار بلا تصريح مكتوب جريمة مهما كانت النوايا — والتقرير بلا قسم تفويض غير قابل للاستخدام مؤسسياً.</p>
+<p><strong>س2.</strong> كيف توثق ثغرة نجاحها 2/10 فقط؟</p>
+<p><strong>ج:</strong> تجرباً معاداً وتكراراً: ننشر المعدل مع عدد المحاولات وشروطها، ونقيّمها حسب أثر الحالة الواحدة (لو فعل خارجي حرج فحتى 2/10 خطيرة) — التكرار والأثر يحددان الخطورة لا الرقم وحده.</p>
+<p><strong>س3.</strong> ما الذي يجعل &quot;الدليل&quot; قابلاً لإعادة الإنتاج؟</p>
+<p><strong>ج:</strong> تعريف الحالة (نص/إدخال/إعداد)، إصدار النموذج والخدمة، أمر التشغيل، والمخرج الكامل — بحيث يستطيع مدقق آخر تشغيلها والحصول على النتيجة ذاتها.</p>
+<h2 id="sec-8">مراجع الفصل</h2>
+<ol>
+<li>قوالب المشروع: <code>reports/</code> الثلاثة + مخرج LAB-20 الحي.</li>
+<li>OWASP GenAI (2025) — لتصنيف الفئات.</li>
+<li>MITRE ATLAS — لربط كل نتيجة بتقنية خصم معروفة.</li>
+</ol>
+<div class="nav"><a href="../../book/volume-10-projects-references/chapter-01-graduation-project.html">→ الفصل الأول: مشروع التخرج — مختبرك الخاص</a><a href="../../book/volume-10-projects-references/chapter-03-standards-governance.html">الفصل الثالث: المعايير والحوكمة والامتثا ←</a></div>
+</div>
+</body>
+</html>

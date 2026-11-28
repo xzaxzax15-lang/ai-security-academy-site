@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>معمارية المشروع — Architecture — AI Security Academy</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="site">
+  <span class="brand">AI SECURITY ACADEMY</span>
+  <a href="../index.html">📚 فهرس كل الملفات</a>
+  <a href="../../index.html">🖥️ الأكاديمية التفاعلية</a>
+  <a href="../../docs/architecture.md" target="_blank" rel="noopener">📄 المصدر .md</a>
+</header>
+<div class="wrap">
+<div class="crumbs"><a href="../index.html">دليل المشروع والمعايير</a> ← docs/architecture.md</div>
+<details class="toc" open><summary>محتويات الملف</summary><ul><li><a href="#sec-0">نظرة عامة</a></li><li><a href="#sec-1">المبادئ</a></li><li><a href="#sec-2">طبقات الأمان في الـ Backend</a></li></ul></details>
+<h1>معمارية المشروع — Architecture</h1>
+<h2 id="sec-0">نظرة عامة</h2>
+<div class="mermaid">flowchart TB
+    subgraph Web[&quot;الموقع التعليمي (يعمل محلياً)&quot;]
+        UI[&quot;website/index.html&lt;br/&gt;HTML · CSS · JS · RTL&quot;]
+        DATA[&quot;website/data/*.js&lt;br/&gt;محتوى الفصول والأختبارات&quot;]
+    end
+
+    subgraph Backend[&quot;الخلفية الاختيارية&quot;]
+        API[&quot;backend FastAPI&lt;br/&gt;Auth · Rate Limiting · Audit Log&quot;]
+        DB[&quot;SQLite / JSONL logs&quot;]
+    end
+
+    subgraph Lab[&quot;المختبر المعزول&quot;]
+        RED[&quot;Red Team&lt;br/&gt;tests/test_attack.py&quot;]
+        BLUE[&quot;Blue Team&lt;br/&gt;tests/test_defense.py&quot;]
+        APP[&quot;Toy App&lt;br/&gt;vulnerable.py / secure.py&quot;]
+        MODEL[&quot;Toy Model&lt;br/&gt;MockLLM / LogisticRegression&quot;]
+        DS[&quot;Synthetic Data&lt;br/&gt;datasets/synthetic/&quot;]
+    end
+
+    UI --&gt; DATA
+    API --&gt; DB
+    RED --&gt; APP
+    BLUE --&gt; APP
+    APP --&gt; MODEL
+    APP --&gt; DS</div>
+<h2 id="sec-1">المبادئ</h2>
+<ol>
+<li><strong>عزل المحتوى عن العرض</strong>: الكتاب في <code>book/</code> (Markdown)، الموقع يعرض نسخة ملخصة في <code>website/data/*.js</code>.</li>
+<li><strong>كل مختبر مكتفٍ ذاتياً</strong>: لا استيراد بين المختبرات؛ يمكن حذف مختبر دون كسر الباقي.</li>
+<li><strong>لا تبعيات خارجية للمختبرات</strong>: Python stdlib فقط؛ النماذج تنفَّذ من الصفر (Logistic Regression بـ Python خالص).</li>
+<li><strong>حدود ثقة واضحة</strong>: الموقع لا ينفذ أوامر؛ الـ Backend يستمع على localhost؛ لا مكالمات شبكة صادرة.</li>
+<li><strong>نفس الكود على Windows وLinux</strong>: مسارات نسبية، ترميز UTF-8، مخرجات الطرفية ASCII.</li>
+</ol>
+<h2 id="sec-2">طبقات الأمان في الـ Backend</h2>
+<table class="kb-table"><thead><tr><th>الطبقة</th><th>الآلية</th></tr></thead><tbody>
+<tr><td>مصادقة</td><td>هيدر <code>X-API-Token</code> مقابل قيمة من <code>.env</code></td></tr>
+<tr><td>تحديد المعدل</td><td>Token Bucket في الذاكرة لكل عميل</td></tr>
+<tr><td>التحقق من المدخلات</td><td>Pydantic schemas + حدود الطول</td></tr>
+<tr><td>سجلات التدقيق</td><td>JSONL: زمن، عميل، مسار، قرار</td></tr>
+<tr><td>الربط الشبكي</td><td>127.0.0.1 افتراضياً</td></tr>
+</tbody></table>
+<div class="nav"><a href="../diagrams/README.html">→ المخططات (Diagrams) — أكاديمية أمن الذكا</a><a href="../docs/project-plan.html">خطة المشروع — Project Plan ←</a></div>
+</div>
+</body>
+</html>

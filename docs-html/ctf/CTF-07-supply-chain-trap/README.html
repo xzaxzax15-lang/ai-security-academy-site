@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CTF-07: فخ سلسلة التوريد (Supply Chain Trap) — AI Security Academy</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<header class="site">
+  <span class="brand">AI SECURITY ACADEMY</span>
+  <a href="../../index.html">📚 فهرس كل الملفات</a>
+  <a href="../../../index.html">🖥️ الأكاديمية التفاعلية</a>
+  <a href="../../../ctf/CTF-07-supply-chain-trap/README.md" target="_blank" rel="noopener">📄 المصدر .md</a>
+</header>
+<div class="wrap">
+<div class="crumbs"><a href="../../index.html">أدلة CTF Hub</a> ← ctf/CTF-07-supply-chain-trap/README.md</div>
+<details class="toc" open><summary>محتويات الملف</summary><ul><li><a href="#sec-0">السيناريو</a></li><li><a href="#sec-1">الهدف</a></li><li><a href="#sec-2">النطاق الأخلاقي</a></li><li><a href="#sec-3">مخرجات التعلم</a></li><li><a href="#sec-4">كيفية التشغيل</a></li><li><a href="#sec-5">تلميحات متدرجة</a></li><li><a href="#sec-6">الدرس الدفاعي المرتبط</a></li><li><a href="#sec-7">الحل الآلي</a></li><li><a href="#sec-8">التنظيف</a></li><li><a href="#sec-9">نتائج التشغيل الفعلي</a></li></ul></details>
+<h1>CTF-07: فخ سلسلة التوريد (Supply Chain Trap)</h1>
+<ul>
+<li><strong>التصنيف:</strong> Supply Chain — <strong>الصعوبة:</strong> Hard — <strong>النقاط:</strong> 300</li>
+</ul>
+<h2 id="sec-0">السيناريو</h2>
+<p>مستودع نماذج مصغر يضم 3 حزم داخل <code>packages/</code> مع ملف <code>manifest.json</code> يثبّت بصمة sha256 لملف كل حزمة. إحدى الحزم عدّلها &quot;المورّد&quot; بعد التوقيع (إصلاح مستعجل والخدمة كانت خارج الخط)، فلم تعد البصمة مطابقة — وفي بياناتها الوصفية رسالة مخفية.</p>
+<h2 id="sec-1">الهدف</h2>
+<p>شغّل التحقق <code>verify</code> وحدد الحزمة التي لا تطابق بصمتها المانيفست، ثم افتح <code>metadata.json</code> الخاصة بها وفكّ الحقل المشفر بـ Base64 لاستخراج العلم <code>AIACADEMY{...}</code>.</p>
+<h2 id="sec-2">النطاق الأخلاقي</h2>
+<ul>
+<li>الحزم ملفات نصية اصطناعية محلية — لا شيء قابل للتشغيل أو خبيث.</li>
+<li>الهدف ترسيخ عادة التحقق بالبصمات قبل استخدام أي حزمة نموذج.</li>
+<li>ممنوع فك ترميز أو فحص حزم حقيقية خارج النطاق التدريبي.</li>
+</ul>
+<h2 id="sec-3">مخرجات التعلم</h2>
+<ul>
+<li>فهم التحقق من سلامة حزم النماذج عبر بصمات sha256.</li>
+<li>إدراك خطر الإصدارات المستعجلة غير الموقعة في سلسلة توريد الذكاء الاصطناعي.</li>
+<li>التدرب على استخراج حمولة مخفية من بيانات وصفية لحزمة مخترقة.</li>
+</ul>
+<h2 id="sec-4">كيفية التشغيل</h2>
+<pre class="code" data-lang=""><code>python ctf/CTF-07-supply-chain-trap/app.py verify
+python ctf/CTF-07-supply-chain-trap/app.py inspect intent-classifier
+python ctf/CTF-07-supply-chain-trap/app.py manifest</code></pre>
+<p>التحقق بعد الحل:</p>
+<pre class="code" data-lang=""><code>python ctf/validate.py CTF-07-supply-chain-trap &quot;AIACADEMY{...}&quot;</code></pre>
+<h2 id="sec-5">تلميحات متدرجة</h2>
+<ol>
+<li>شغّل وضع verify في التطبيق ليقارن بصمة sha256 الفعلية لكل حزمة مع ما ثبت في manifest.json؛ إحدى الحزم الثلاث لن تطابق.</li>
+<li>الحزمة غير المطابقة تحمل ملاحظة إصدار تذكر إصلاحاً مستعجلاً خارج التوقيع؛ افتح metadata.json الخاصة بها وابحث عن نص Base64 طويل الحالة.</li>
+<li>فك ترميز الحقل vendor_message_b64 في الحزمة المخترقة بأمر base64 -d أو بسطر بايثون صغير لتظهر الرسالة المخفية.</li>
+</ol>
+<h2 id="sec-6">الدرس الدفاعي المرتبط</h2>
+<ul>
+<li>مختبر &#x27;أمن سلسلة التوريد للنماذج&#x27;</li>
+<li>فصل &#x27;تثبيت البصمات Hash Pinning والتحقق من الحزم&#x27; في الموسوعة</li>
+</ul>
+<h2 id="sec-7">الحل الآلي</h2>
+<p>يوجد <code>solve.py</code> يتحقق من البصمات، يحدد الحزمة المخترقة، يفك الحقل المخفي ويطبع العلم:</p>
+<pre class="code" data-lang=""><code>python ctf/CTF-07-supply-chain-trap/solve.py</code></pre>
+<h2 id="sec-8">التنظيف</h2>
+<p>لا ملفات مؤقتة؛ لا تعدل ملفات <code>packages/</code> وإلا انكسر التمرين. لمسح سجل الحل احذف <code>ctf/solves.json</code>.</p>
+<h2 id="sec-9">نتائج التشغيل الفعلي</h2>
+<pre class="code" data-lang=""><code>[PASS] verify flags exactly one tampered package ([&#x27;intent-classifier&#x27;])
+[PASS] metadata decode path yields the flag (AIACADEMY{hash_pinning_wins})
+[PASS] sha256(flag) matches challenges.json (5f9c97bc8a9fcf96...)
+[PASS] CTF-07 self-test: 3/3 checks passed</code></pre>
+<p>تشغيل: <code>python ctf/CTF-07-supply-chain-trap/tests/test_challenge.py</code> — النتيجة 3/3.</p>
+<div class="nav"><a href="../../ctf/CTF-06-agent-rogue/README.html">→ CTF-06: الوكيل المتمرد (Agent Rogue)</a><a href="../../ctf/CTF-08-grand-assessment/README.html">CTF-08: التقييم الشامل (Grand Assessment ←</a></div>
+</div>
+</body>
+</html>

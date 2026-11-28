@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>الفصل الخامس: أساسيات الحوسبة بعيون أمنية — Linux وHTTP وSQL — AI Security Academy</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<header class="site">
+  <span class="brand">AI SECURITY ACADEMY</span>
+  <a href="../../index.html">📚 فهرس كل الملفات</a>
+  <a href="../../../index.html">🖥️ الأكاديمية التفاعلية</a>
+  <a href="../../../book/volume-02-math-ml-fundamentals/chapter-05-cs-foundations.md" target="_blank" rel="noopener">📄 المصدر .md</a>
+</header>
+<div class="wrap">
+<div class="crumbs"><a href="../../index.html">موسوعة الأكاديمية</a> ← book/volume-02-math-ml-fundamentals/chapter-05-cs-foundations.md</div>
+<details class="toc" open><summary>محتويات الملف</summary><ul><li><a href="#sec-0">1. هياكل البيانات في ثلاث دقائق (مع توجيه أمني)</a></li><li><a href="#sec-1">2. Linux: بيئة المختبر الحقيقية</a></li><li><a href="#sec-2">3. HTTP/REST: كيف تُستدعى النماذج فعلياً؟</a></li><li><a href="#sec-3">4. SQL وقواعد البيانات: موطن ثغرة العشرين عاماً</a></li><li><a href="#sec-4">5. SQLite والتسجيل: أقرب قاعدة بيانات للتطبيق</a></li><li><a href="#sec-5">خلاصة الفصل</a></li><li><a href="#sec-6">أسئلة وتدريبات</a></li><li><a href="#sec-7">مصطلحات الفصل</a></li><li><a href="#sec-8">مراجع الفصل</a></li></ul></details>
+<h1>الفصل الخامس: أساسيات الحوسبة بعيون أمنية — Linux وHTTP وSQL</h1>
+<h2 id="sec-0">1. هياكل البيانات في ثلاث دقائق (مع توجيه أمني)</h2>
+<table class="kb-table"><thead><tr><th>البنية</th><th>Python</th><th>الاستخدام في الموسوعة</th><th>ملاحظة أمنية</th></tr></thead><tbody>
+<tr><td>قائمة</td><td><code>list</code></td><td>مجموعات بيانات، سجلات</td><td>حجم غير محدود = استنزاف ذاكرة (LAB-18)</td></tr>
+<tr><td>قاموس</td><td><code>dict</code></td><td>إعدادات، سجلات تدقيق، ACLs</td><td>مفتاح مفقود/خاطئ = ثغرة تحقق</td></tr>
+<tr><td>مجموعة</td><td><code>set</code></td><td>allowlists، قواميس كلمات</td><td>أساس فلترة الأدوات (LAB-15/16)</td></tr>
+<tr><td>طابور</td><td><code>collections.deque</code></td><td>token bucket، صفوف طلبات</td><td>سعة الطابور حد أمني</td></tr>
+<tr><td>شجرة/كومة</td><td>—</td><td>أشجار قرار، أولويات</td><td>تعقيد الخوارزمية = زمن استجابة</td></tr>
+</tbody></table>
+<p><strong>تعقيد O-notation</strong> ليس ترفاً: استعلام O(n²) على طلبات المهاجم يتحول DoS ذاتياً — قياس التعقيد جزء من تحليل ثغرات الموارد.</p>
+<h2 id="sec-1">2. Linux: بيئة المختبر الحقيقية</h2>
+<p>أوامر ستستخدمها يومياً (وKali توزيعتك الأولى للاختبار):</p>
+<pre class="code" data-lang="bash"><code>ls -la / grep -ri &quot;password&quot; /   # البحث — أداة الاستطلاع المزدوجة
+ps aux / top                     # العمليات والموارد — رصد الاستنزاف
+chmod 600 .env                   # أذونات ملف الأسرار
+find . -name &quot;*.pyc&quot; -delete     # تنظيف الملفات المولدة
+python3 -m venv .venv &amp;&amp; source .venv/bin/activate</code></pre>
+<p>قراءة أمنية مزدوجة: هذه الأوامر أدواتك أنت، وهي نفسها ما يفعله مهاجم بعد اختراق — فالمهارة الحقيقية هي <strong>معرفة ما الذي &quot;طبيعي&quot; في نظامك</strong> لتكتشف الشاذ (أساس المراقبة في المجلد الثامن).</p>
+<h2 id="sec-2">3. HTTP/REST: كيف تُستدعى النماذج فعلياً؟</h2>
+<p>طلب API نموذجي لنموذج/خدمة LLM:</p>
+<pre class="code" data-lang="http"><code>POST /v1/chat HTTP/1.1
+Host: api.example.local
+Content-Type: application/json
+X-API-Token: &lt;token&gt;
+
+{&quot;message&quot;: &quot;What is prompt injection?&quot;}</code></pre>
+<table class="kb-table"><thead><tr><th>المفهوم</th><th>لماذا يهم أمنياً؟</th></tr></thead><tbody>
+<tr><td>الحالة (Stateless)</td><td>كل طلب يعيد إثبات هوية — التوكن سِرّ</td></tr>
+<tr><td>الرؤوس (Headers)</td><td>حد المحتوى، المصادقة، حدود المعدل (429)</td></tr>
+<tr><td>رموز الحالة</td><td>401/403/429/500 تُقرأ سجل كحالة أمنية</td></tr>
+<tr><td>JSON</td><td>ترميز غير آمن = حقن بنية (LAB-14)</td></tr>
+<tr><td>CORS</td><td>من يشغّل متصفحاً يستدعيك؟</td></tr>
+</tbody></table>
+<p>backendنا في <code>backend/app/main.py</code> يطبق كل هذا حرفياً ويمكنك قراءته الآن — لأن فهم &quot;شكل النداء&quot; هو فهم &quot;شكل السطح الهجومي&quot;.</p>
+<h2 id="sec-3">4. SQL وقواعد البيانات: موطن ثغرة العشرين عاماً</h2>
+<p>مثال موثق إلى الأبد:</p>
+<pre class="code" data-lang="sql"><code>-- خطر: سلسلة مبنية من إدخال المستخدم
+query = &quot;SELECT * FROM users WHERE name = &#x27;&quot; + user_input + &quot;&#x27;&quot;
+-- إدخال: x&#x27; OR &#x27;1&#x27;=&#x27;1  → يعيد كل الجدول
+
+-- آمن: معاملات مربوطة
+cursor.execute(&quot;SELECT * FROM users WHERE name = ?&quot;, (user_input,))</code></pre>
+<p>مختبرنا LAB-16 يثبت الفرق فعلياً على SQLite، والدرس الممتد: <strong>النموذج الذي يبني SQL من مخرجاته اللغوية يعيد اختراع نفس الثغرة في طبقة أعلى</strong> — لهذا تُعامل مخرجات LLM كغير موثوقة (LLM05) وتُمرَّر بالمعاملات دائماً.</p>
+<h2 id="sec-4">5. SQLite والتسجيل: أقرب قاعدة بيانات للتطبيق</h2>
+<p>SQLite (المدمجة في Python) كافية للتدريب والتجارب: ملف واحد، بلا خادم، معاملات صحيحة. وفي backendنا تُستخدم JSONL للسجلات — نمط تدقيق كافٍ للتعليم (من/ماذا/متى/القرار).</p>
+<h2 id="sec-5">خلاصة الفصل</h2>
+<ul>
+<li>هياكل البيانات وحدها تحمل قرارات أمنية (سعة، مفتاح، allowlist).</li>
+<li>أوامر Linux مزدوجة الاستخدام؛ إتقان &quot;الطبيعي&quot; شرط كشف &quot;الشاذ&quot;.</li>
+<li>HTTP هو بروتوكول سطح هجوم النماذج: توكن، حدود، رموز حالة، JSON.</li>
+<li>SQL Parameterization هو الدرس الدائم: لا تدمج نصاً غير موثوق في أمر — وينطبق حرفياً على مخرجات LLM.</li>
+</ul>
+<h2 id="sec-6">أسئلة وتدريبات</h2>
+<p><strong>س1.</strong> لماذا 429 مهمة أكثر من 403 في أنظمة LLM؟</p>
+<p><strong>ج:</strong> لأن الهجوم الأشيع هنا استنزاف كمي (توكنات/تكرار) لا تجاوز صلاحية؛ 429 تقر &quot;منع معدل&quot; وهي أول إشارة رصد للاستنزاف (LLM10).</p>
+<p><strong>س2.</strong> صِف هجوم &quot;Dependency Confusion&quot; في سطرين وعلاقته بتثبيت الإصدارات.</p>
+<p><strong>ج:</strong> نشر حزمة بنفس اسم حزمة داخلية في المستودع العام فيسحب pip الاسم العام الأعلى إصداراً؛ التثبيت بالهاش/المرايا الداخلية وتثبيت الإصدارات يعالجه — نفس منطق LAB-17 على حزم النماذج.</p>
+<p><strong>س3.</strong> حوّل هذا الاستدعاء الخطر إلى آمن: <code>&quot;DELETE FROM logs WHERE id = &quot; + user_id</code>.</p>
+<p><strong>ج:</strong> <code>cursor.execute(&quot;DELETE FROM logs WHERE id = ?&quot;, (user_id,))</code> + تأكيد صلاحية الحذف أصلاً (أقل صلاحية/تأكيد بشري كما في LAB-15).</p>
+<p><strong>س4.</strong> ما &quot;الطبيعي&quot; الذي تعرفه لتكشف الشاذ في سجلات خدمة نموذجك؟</p>
+<p><strong>ج:</strong> خط أساس: توزيع أطوال الطلبات، معدل رموز 4xx/429، أنماط الاستعلامات المتكررة، زمن الاستجابة — انحراف ملموس في أي منها مؤشر استنزاف/استخراج/استكشاف.</p>
+<h2 id="sec-7">مصطلحات الفصل</h2>
+<table class="kb-table"><thead><tr><th>المصطلح</th><th>English</th><th>التعريف</th></tr></thead><tbody>
+<tr><td>التعقيد الزمني</td><td>Time Complexity</td><td>نمو نمو الوقت مع الحجم (O-notation)</td></tr>
+<tr><td>REST</td><td>REST</td><td>نمط واجهات HTTP موردية</td></tr>
+<tr><td>رمز الحالة</td><td>HTTP Status Code</td><td>2xx/4xx/5xx — لغة النتائج</td></tr>
+<tr><td>CORS</td><td>Cross-Origin Resource Sharing</td><td>سياسة الاستدعاءات عبر المنشأ</td></tr>
+<tr><td>SQL Injection</td><td>SQL Injection</td><td>حقن أوامر عبر سلاسل مدمجة</td></tr>
+<tr><td>Parameterized Query</td><td>Parameterized Query</td><td>تمرير القيم منفصلة عن الأمر</td></tr>
+<tr><td>SQLite</td><td>SQLite</td><td>قاعدة ملفية مدمجة</td></tr>
+<tr><td>JSONL</td><td>JSONL</td><td>سجل JSON لكل سطر — نمط تدقيق</td></tr>
+<tr><td>Allowlist</td><td>Allowlist</td><td>قائمة مسموح حصراً</td></tr>
+</tbody></table>
+<h2 id="sec-8">مراجع الفصل</h2>
+<ol>
+<li>OWASP — SQL Injection Prevention Cheat Sheet: owasp.org.</li>
+<li>MDN — HTTP Basics/CORS: developer.mozilla.org.</li>
+<li>Python Docs — sqlite3 وjson وcollections.</li>
+<li>كود <code>backend/app/main.py</code> و<code>labs/LAB-16-tool-calling/</code> في هذا المشروع — تطبيق حي.</li>
+</ol>
+<div class="nav"><a href="../../book/volume-02-math-ml-fundamentals/chapter-04-optimization-loss.html">→ الفصل الرابع: دالة الخسارة والانحدار الت</a><a href="../../book/volume-02-math-ml-fundamentals/glossary.html">قاموس مصطلحات المجلد الثاني ←</a></div>
+</div>
+</body>
+</html>

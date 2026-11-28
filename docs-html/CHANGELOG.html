@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CHANGELOG — AI Security Academy</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site">
+  <span class="brand">AI SECURITY ACADEMY</span>
+  <a href="index.html">📚 فهرس كل الملفات</a>
+  <a href="../index.html">🖥️ الأكاديمية التفاعلية</a>
+  <a href="../CHANGELOG.md" target="_blank" rel="noopener">📄 المصدر .md</a>
+</header>
+<div class="wrap">
+<div class="crumbs"><a href="index.html">جذر المشروع</a> ← CHANGELOG.md</div>
+<details class="toc" open><summary>محتويات الملف</summary><ul><li><a href="#sec-0">[2.5.0] — 2026-11-29</a></li><li><a href="#sec-1">[2.4.1] — 2026-11-15</a></li><li><a href="#sec-2">[2.4.0] — 2026-11-15</a></li><li><a href="#sec-3">[2.3.0] — 2026-11-07 (تحديث 2026-11-13: كل ملفات .md داخل الموقع)</a></li><li><a href="#sec-4">[2.2.0] — 2026-11-07</a></li><li><a href="#sec-5">[2.1.0] — 2026-11-07</a></li><li><a href="#sec-6">[2.0.0] — 2026-11-07</a></li><li><a href="#sec-7">[1.0.0] — 2026-11-07</a></li><li><a href="#sec-8">[0.1.0] — 2026-11-06</a></li></ul></details>
+<h1>CHANGELOG</h1>
+<h2 id="sec-0">[2.5.0] — 2026-11-29</h2>
+<h3>Added — غرف TryHackMe + دليل منصات الاختراق الـ53</h3>
+<ul>
+<li><strong>🎯 دليل منصات وأدوات الاختراق المصرح</strong> (<code>#/pentest-platforms</code>, <code>website/data/platforms50.js</code>): <strong>53 مدخلاً</strong> في 7 تصنيفات (منصات تدريب، أمن AI، تطبيقات ضعيفة محلياً، Bug Bounty مصرح، سكربتات وأدوات كبيرة/متوسطة/صغيرة، منظمات ومعايير) — لكل مدخل: مستوى، حجم، تسعير، رابط رسمي، شرح عربي، <strong>خطوات البدء المرقمة</strong>، وتتبع حالة (لم يبدأ/قائمة/جارٍ/مكتمل) محفوظ في LMS + فلاتر وبحث.</li>
+<li><strong>🚪 غرف TryHackMe</strong> (<code>#/thm-rooms</code>, <code>website/data/thm.js</code>): 15 غرفة كلاسيكية مشهورة (Tutorial، Linux Fundamentals، Vulnversity، Basic Pentesting، Kenobi، Blue، Ice، Steel Mountain، Overpass + غرف AI Security الرسمية) — كل غرفة: مستوى، لماذا هذه الغرفة، رابط THM (unverified)، رابط حلول فيديو (قنوات رسمية John Hammond/TCM)، <strong>خطوات التنفيذ الثمانية</strong> + <strong>5 مسارات رسمية</strong> + مستودعات كتابات GitHub + <strong>سياسة حلول صادقة</strong> (جرّب أولاً، بعض الغرف تحظر النشر، لا تنشر أعلاماً).</li>
+<li><strong>إصلاح جوهري في مرآة docs-html</strong>: مسارات style.css/الروابط كانت خاطئة بعمق واحد في الصفحات الفرعية (سبب &quot;الملفات غير الملونة&quot;) — عمق محسوب من مسار المشروع + روابط العودة للأكاديمية صحيحة + تنظيف المجلد قبل البناء (195 صفحة نظيفة).</li>
+<li>استبعاد مجلد المستخدم الخارجي <code>LLM AI Security Fundamentals/</code> من المرآة (مادته الخاصة بثلاثة ملفات بتلف ترميز).</li>
+</ul>
+<h3>Fixed</h3>
+<ul>
+<li>docs-html: مسارات style.css وindex.html وأزرار العودة أصبحت صحيحة من أي عمق (verify: ../../style.css من labs/LAB-01/README.html).</li>
+</ul>
+<h3>Verified</h3>
+<ul>
+<li><code>test_book_site.py</code> 8/8 + فحص متصفح فعلي: منصات (54 بطاقة/212 زر حالة/فلاتر تعمل) وغرف THM (26 بطاقة/5 مسارات/سياسة الحلول ظاهرة) — <code>reports/V25_QA_REPORT.md</code>.</li>
+</ul>
+<h2 id="sec-1">[2.4.1] — 2026-11-15</h2>
+<h3>Added — النشر: GitHub خاص + استضافة حية</h3>
+<ul>
+<li><strong>مستودع GitHub خاص</strong>: https://github.com/xzaxzax15-lang/ai-security-academy — المشروع كامل مرفوع (تحقق: API 200) عبر <code>scripts/github_publish.py</code> (بيانات Windows Credential Manager؛ gh CLI غير مثبت).</li>
+<li><strong>استضافة حية مجانية</strong>: https://xzaxzax15-lang.github.io/ai-security-academy-site/ — مستودع نشر عام منفصل يحتوي <code>website/</code> فقط (بلا أكواد مختبرات، بلا مفاتيح حلول، بلا أسرار) — Pages status=built عبر API.</li>
+<li><strong><code>scripts/publish_site.py</code></strong>: يحاول Pages على المستودع الخاص أولاً (يتطلب Pro — خطأ 422 موثق) ثم يسقط تلقائياً للمرآة العامة.</li>
+<li><strong><code>HOSTING.md</code></strong>: دليل النشر — الروابط الحية، أوامر التحديث بأمرين، ملاحظة الخصوصية وخيارات الخاص الكامل، ورابطا تنزيل Ollama/pandoc.</li>
+</ul>
+<h3>Known (بصدق)</h3>
+<ul>
+<li>أول تحميل من شبكة هذا الجهاز لـ github.io انتهى مهلة (قيود إقليمية محتملة) — Pages منشور بتأكيد API؛ جرب من متصفحك/هاتفك، وإن استمر البطء: Cloudflare Pages موثق بالخطوات في HOSTING.md.</li>
+</ul>
+<h2 id="sec-2">[2.4.0] — 2026-11-15</h2>
+<h3>Added — خريطة الأيام + مرآة HTML + دليل المشروع</h3>
+<ul>
+<li><strong>🗺️ خريطة الأيام</strong> (<code>#/roadmap</code>): 49 يوماً مرتبة (39 درساً + 10 بوابات) مولدة من المنهج عبر <code>scripts/build_day_plan.py</code> → <code>website/data/dayplan.js</code> — كل يوم مربوط بروابط قراءته (HTML)، فيديوهاته، مختبره بأمر تشغيله، تحديه CTF، اختباره، ومشروعه — بعلامات ✓/✗ من تقدم المتعلم الحقيقي + زر &quot;أول يوم غير مكتمل&quot;.</li>
+<li><strong>مرآة HTML لكل ملفات المشروع</strong>: <code>scripts/build_html_docs.py</code> يولد <strong>193 صفحة .html</strong> (عدّاد ديناميكي + تنظيف قبل البناء + استبعاد المجلد الخارجي للمستخدم) في <code>website/docs-html/</code> بنفس مسارات المشروع + فهرس مجمّع + style.css مشترك + فهرس داخلي لكل صفحة + سابق/تالي + قسم &quot;ما تحتاجه من خارج المشروع&quot; بروابطه الرسمية (Ollama/Python/Git/VS Code/pandoc).</li>
+<li><strong>🧭 دليل المشروع الكامل</strong> (<code>#/guide</code>): من وين تبدأ (4 خطوات)، اللغات المبنى بها المشروع (Python/HTML-CSS-JS/Markdown/Bash-PowerShell/SQL/Docker) وأين ولماذا، بنية المجلدات الـ13، جداول تشغيل Windows/Kali، وقائمة النواقص الثمانية بروابطها وحالتها.</li>
+<li><code>tests/test_v24.py</code>: 12/12 (49 يوماً متسلسلة، كل يوم مربوط، المرآة 204 صفحة، الدليل مكتمل).</li>
+</ul>
+<h3>Verified</h3>
+<ul>
+<li>انحدار كامل أخضر + فحص متصفح فعلي للخريطة (49 بطاقة/70 رابط HTML/26 فيديو) والدليل (7 لغات/13 مجلداً/8 نواقص) وصفحة مرآة LAB-01 — <code>reports/V24_QA_REPORT.md</code>.</li>
+</ul>
+<h2 id="sec-3">[2.3.0] — 2026-11-07 (تحديث 2026-11-13: كل ملفات .md داخل الموقع)</h2>
+<h3>Added — قارئ الكتاب داخل الموقع</h3>
+<ul>
+<li><strong>Book Reader كامل</strong>: نص الموسوعة (85 ملفاً: 10 مجلدات + مقدمات + ملاحق) محول داخل الموقع عبر <code>scripts/build_book_site.py</code> — صفحة <code>#/book</code> (فهرس) و<code>#/read/&lt;volume&gt;/&lt;file&gt;</code> (قراءة) مع تنقل سابق/تالي، أزرار حجم خط محفوظة، دعم Mermaid (CDN مع سقوط نصي)، وأنماط طباعة.</li>
+<li><strong>طي الشريط الجانبي</strong>: زر ⇥/⇤ في الهيدر مع حفظ التفضيل، وطي تلقائي للنوافذ الأصغر من 1100px.</li>
+<li><strong>23 مصدر فيديو</strong> (من 9): قنوات ومقررات رسمية (freeCodeCamp، CS50 AI، كارباثي، IBM، NetworkChuck، MIT 6.S191، PyTorch Tutorials، OWASP GenAI learning...) — كلها unverified صادقة — مع <code>related_lessons</code> صريحة ومحرك دروس يعرض فيديو كل درس أولاً.</li>
+</ul>
+<h3>Added (2026-11-13) — كل ملفات .md داخل الموقع</h3>
+<ul>
+<li><strong>8 مجموعات إضافية</strong> (117 ملفاً): أدلة المختبرات (41)، أدلة CTF (9)، أدلة المشاريع (10)، الخطط التشغيلية (2)، قوالب التقارير (10)، النماذج والبيانات (8)، بنك الاختبارات (11)، دليل المشروع (26).</li>
+<li><strong>الإجمالي داخل الموقع: 202 ملفاً</strong> — مستثنى عمداً <code>answer_key.md</code> (أعلام CTF نصية).</li>
+<li><strong>فهرس محتويات داخل كل ملف</strong> (من عناوين h2) + مطابقة مسارات متسامحة للمجموعات + روابط مصدر صحيحة.</li>
+</ul>
+<h3>Fixed</h3>
+<ul>
+<li>commands.js/videos.js: فواصل بعد الإدراج + <code>];</code> مكررة (node --check).</li>
+<li>test_v21: تحديث التوقعات لمنهج 10 مراحل ونوع بوابة commands.</li>
+<li>book.js: مطابقة لاحقة متسامحة لمسارات المجموعات + توحيد file بعد المطابقة + srcBase لروابط المصدر.</li>
+</ul>
+<h3>Verified</h3>
+<ul>
+<li><code>tests/test_book_site.py</code> 8/8 + انحدار كامل أخضر + فحص بصري (قارئ الفصل، الطي، فهرس الكتاب، دليل مختبر من المجموعات) — <code>reports/V23_QA_REPORT.md</code>.</li>
+</ul>
+<h2 id="sec-4">[2.2.0] — 2026-11-07</h2>
+<h3>Added — الفريق الأحمر والأزرق التكيفي</h3>
+<ul>
+<li><strong>Command Mastery</strong>: 38 أمراً حقيقياً (11 مجالاً) بقالب تدريب كامل (وظيفة/خيارات/مثال/ناتج/تفسير/خطأ/إصلاح/تمرين/سؤال) + تتبع تنفيذ +5XP وربطه ببوابات المراحل.</li>
+<li><strong>AI Security Prompt Engineering</strong>: 12 نوع برومبت اختبار (استطلاع/معمارية/نمذجة/حقن مباشر وغير مباشر/تجاوز/RAG/وكلاء/تسريب/حواجز/تحقق دفاع/تقارير) بقوالب ROLE/SCOPE/CONSTRAINTS/EVIDENCE المنظمة — فحص آلي يمنع قالباً بلا نطاق — + Prompt Builder تفاعلي + جدول الفروق بين الأنواع.</li>
+<li><strong>المنهج 10 مراحل</strong> (من 6): إضافة مراحل البيئة والشبكات والبرمجة/API — مع الحفاظ على معرفات الدروس وتقدم المتعلم + بوابات <code>commands</code> جديدة.</li>
+<li><strong>Model Adapter</strong>: جسر اختياري لنموذج حقيقي محلي (Ollama/localhost فقط) مع فشل رشيق وحدود موثقة.</li>
+</ul>
+<h3>Fixed</h3>
+<ul>
+<li>build_v22_curriculum.py (ترتيب التعريفات)؛ commands.js (فاصلة و<code>];</code> مكررة)؛ test_v21 (تحديث التوقعات لـ10 مراحل + نوع commands).</li>
+</ul>
+<h3>Verified</h3>
+<ul>
+<li>انحدار كامل أخضر: smoke 46/46 + KB 6/6 + v2 17/17 + v21 14/14 + v22 9/9 + backend 11/11 + CTF 8/8 + adapter 2/2 + المشاريع السبعة ALL-PASS — <code>reports/V22_QA_REPORT.md</code>.</li>
+</ul>
+<h2 id="sec-5">[2.1.0] — 2026-11-07</h2>
+<h3>Added — محرك التعلم الاحترافي</h3>
+<ul>
+<li><strong>نسخة احتياطية كاملة</strong> قبل أي تعديل: <code>_backups/v2.0-backup-2026-11-07.zip</code>.</li>
+<li><strong>منهج احترافي متدرج</strong> (<code>data/curriculum/stages.json</code>): 6 مراحل مغلقة بمعايير عبور آلية، 34 درساً بالقالب الموحد (20 مكوناً) يربط أصولاً موجودة فقط.</li>
+<li><strong>Daily Study Engine</strong> (<code>js/daily.js</code>): درس اليوم تلقائياً + 10 خطوات قابلة للتتبع (+XP) + تكيف (فشل &lt;70% → يوم مراجعة إجباري) + أيام راحة بلا معاقبة + إعدادات مدة.</li>
+<li><strong>اختبارات قبلية للمراحل</strong> (6×5 أسئلة) تصحح داخل الصفحة.</li>
+<li><strong>7 مشاريع متدرجة</strong> (<code>projects/P01..P07</code>): نسخة weak/defended لكل منها + اختبارات آلية كلها ناجحة (P05: ASR 67%→0%، P07: 75%→0%) + README عربي بنتائج حقيقية.</li>
+<li><strong>موارد GitHub</strong>: 10 مستودعات رسمية مرتبطة بالدروس — unverified معلن + &quot;الترخيص: check repo&quot;.</li>
+<li><strong>مكتبة مختبرات مصنفة</strong> (A-F) + صفحة مشروع التخرج بمعايير الخبير.</li>
+<li>5 صفحات جديدة: خطة اليوم، مسارات الاحتراف، المشاريع، موارد GitHub، مكتبة المختبرات، مشروع التخرج.</li>
+</ul>
+<h3>Fixed</h3>
+<ul>
+<li>روابط <code>../../book/</code> في صفحات v2.0 والمنهج كانت تتجاوز جذر المشروع → <code>../book/</code>.</li>
+<li>lms.js: تعريض addXp/save العامة؛ daily.js: مساعدات $/rerender محلية.</li>
+<li>P02: إعادة تصميم قاعدة كشف الكناري (تسريب ذاتي سابق)؛ P04: توسيع شرط كشف الحذف؛ P07: رمز خروج صحيح؛ P01: نطاق عدادات الاختبار.</li>
+</ul>
+<h3>Verified</h3>
+<ul>
+<li>انحدار كامل أخضر: smoke 46/46 + KB 6/6 + v2 17/17 + backend 11/11 + CTF 8/8 + v21 14/14 + المشاريع السبعة ALL-PASS — <code>reports/V21_QA_REPORT.md</code>.</li>
+</ul>
+<h2 id="sec-6">[2.0.0] — 2026-11-07</h2>
+<h3>Added — منصة التعلم التفاعلية</h3>
+<ul>
+<li><strong>قاعدة معرفة الثغرات</strong>: 20 ثغرة بربط مصنّف بالأطر (OWASP 2025/ATLAS/ML Top 10) — بلا CVE مختلقة — + مولد بيانات الموقع + محقق <code>tests/test_kb.py</code> (6/6).</li>
+<li><strong>مركز الفيديو ثنائي اللغة</strong>: 9 قيود بذور رسمية بحالة <code>unverified</code> صادقة + تسجيل يدوي + فلاتر + سياسة &quot;الإنجليزي بملخص عربي عند غياب عربي جيد&quot;.</li>
+<li><strong>دليل المنصات الخارجية</strong>: 12 منصة (TryHackMe/HTB/OWASP/PortSwigger...) بروابط رسمية وحالة تعلم شخصية — بلا أتمتة حسابات.</li>
+<li><strong>Challenge Mapper</strong>: صفحة كل ثغرة تعرض مختبراتها وCTF وفيديوها ومنصاتها وحمايتها آلياً.</li>
+<li><strong>CTF Hub</strong>: 8 تحديات أصلية محلية (stdlib) بأعلام <code>AIACADEMY{}</code> مخزنة هاشاً فقط + تلميحات متدرجة + حلول مشروحة + <code>validate.py</code> — 25/25 فحص + 41 بنيوياً.</li>
+<li><strong>My Learning Journey (js/lms.js)</strong>: XP/6 مستويات/15 شارة/streak بلا معاقبة/جلسات دراسة/تصدير-استيراد — تخزين محلي أحادي المستخدم.</li>
+<li><strong>المراجعة المتباعدة</strong>: 60 بطاقة بفواصل 1/2/4/7/14/30 يوم قابلة للتخصيص.</li>
+<li><strong>تقويم الدراسة</strong>: خريطة حرارية 8 أسابيع + أهداف يومية.</li>
+<li><strong>تقييم المهارات</strong>: 4 مستويات بأدلة كمية + تقرير فجوات — لا مستوى بالقراءة وحدها.</li>
+<li><strong>دمج الموقع</strong>: 9 صفحات v2 في قائمة &quot;منصة التعلم v2&quot; + شريط XP + بحث الثغرات — بلا كسر أي رابط v1.</li>
+</ul>
+<h3>Fixed أثناء تطوير v2</h3>
+<ul>
+<li>lms.js: استبدال <code>$$</code> بـ <code>$$2</code> (ReferenceError في صفحة الثغرات).</li>
+<li>test_v2.py: فصل صحيح Python(JSON)/Node(JS) بدل exec خاطئ.</li>
+<li>فحص الأعلام: regex يسمح بعناصر الصيغة ويمنع الأعلام الحقيقية.</li>
+<li>path-04: تصحيح مرجع درس غير موجود.</li>
+</ul>
+<h3>Verified</h3>
+<ul>
+<li>انحدار v1 كامل أخضر (smoke 46/46، backend 11/11) + v2 (KB 6/6، data 17/17، CTF 8/8) — <code>reports/V2_QA_REPORT.md</code>.</li>
+</ul>
+<h2 id="sec-7">[1.0.0] — 2026-11-07</h2>
+<h3>Added (الإصدار الكامل الأول)</h3>
+<ul>
+<li>الموسوعة كاملة: المجلدات 01–10 (86 ملف Markdown، ~74,000 كلمة) + front-matter + appendices.</li>
+<li>20 مختبراً عملياً مكتملًا: 41/41 مجموعة اختبار ناجحة بتشغيل مباشر (attack+defense لكل مختبر).</li>
+<li>الموقع التعليمي RTL كامل الميزات — تحقق برمجي (node) + فحص بصري بالمتصفح.</li>
+<li>Backend FastAPI مؤمَّن — 11/11 اختبار ناجح.</li>
+<li>النماذج (toy-classifier/toy-llm/metrics) والبيانات الاصطناعية — مشغلة وموثقة.</li>
+<li>البنية المساندة: سكربتات Windows/Kali، 50 سؤالاً، 106 مصطلحات، 8 رسوم Mermaid، قوالب تقارير، playbooks، Docker.</li>
+<li>الاختبار الشامل الهيكلي: <code>tests/smoke_test.py</code> → 46/46 PASS.</li>
+<li>تقرير ضمان الجودة: <code>reports/FINAL_QA_REPORT.md</code> (كل الأرقام من تشغيل فعلي).</li>
+</ul>
+<h3>Fixed أثناء QA</h3>
+<ul>
+<li>metrics.py: تصحيح توقع AUC خاطئ في self-test.</li>
+<li>LAB-02: تصحيح تسمية [FAIL] المضللة للاستعلامات غير المُشغِّلة.</li>
+<li>LAB-07: إضافة غلاف app/vulnerable.py القياسي (كانت بنيته المقصودة مختلفة).</li>
+</ul>
+<h3>Known limits (معلنة)</h3>
+<ul>
+<li>الحجم ≈ 300-370 صفحة مكافئة — التوسعة نحو 1000 صفحة في ROADMAP v1.x.</li>
+<li>تصدير PDF يتطلب pandoc + XeLaTeX + خط عربي (تعليمات في book/exports/).</li>
+</ul>
+<h2 id="sec-8">[0.1.0] — 2026-11-06</h2>
+<h3>Added</h3>
+<ul>
+<li>هيكل المشروع الكامل (book / website / labs / models / datasets / backend / scripts / docs / reports / tests / deployment).</li>
+<li>الملفات الإدارية والتوثيق التأسيسي.</li>
+</ul>
+<div class="nav"><a href="glossary/README.html">→ مجلد القاموس — أكاديمية أمن الذكاء الاصط</a><a href="CONTRIBUTING.html">دليل المساهمة (CONTRIBUTING) — أكاديمية  ←</a></div>
+</div>
+</body>
+</html>

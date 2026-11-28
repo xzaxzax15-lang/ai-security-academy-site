@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Toy Classifier — مصنّف تجريبي تعليمي (Python خالص) — AI Security Academy</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<header class="site">
+  <span class="brand">AI SECURITY ACADEMY</span>
+  <a href="../../index.html">📚 فهرس كل الملفات</a>
+  <a href="../../../index.html">🖥️ الأكاديمية التفاعلية</a>
+  <a href="../../../models/toy-classifier/README.md" target="_blank" rel="noopener">📄 المصدر .md</a>
+</header>
+<div class="wrap">
+<div class="crumbs"><a href="../../index.html">النماذج والبيانات والـ Backend</a> ← models/toy-classifier/README.md</div>
+<details class="toc" open><summary>محتويات الملف</summary><ul><li><a href="#sec-0">الملفات</a></li><li><a href="#sec-1">التشغيل (من جذر المشروع)</a></li><li><a href="#sec-2">نتائج التشغيل الفعلي</a></li><li><a href="#sec-3">العلاقة بالمختبرات</a></li></ul></details>
+<h1>Toy Classifier — مصنّف تجريبي تعليمي (Python خالص)</h1>
+<p>انحدار لوجستي (Logistic Regression) مبني من الصفر بمكتبة Python القياسية فقط — بلا تبعيات. يستخدمه الكتاب (المجلد 09) والمختبرات LAB-06/07/08/10 كنموذج ضحية تعليمي.</p>
+<h2 id="sec-0">الملفات</h2>
+<table class="kb-table"><thead><tr><th>الملف</th><th>الوظيفة</th></tr></thead><tbody>
+<tr><td><code>logistic_regression.py</code></td><td>الصنف نفسه: تدريب Batch GD + L2 + حفظ/تحميل JSON</td></tr>
+<tr><td><code>train.py</code></td><td>توليد بيانات اصطناعية (عناقيد ثنائية)، تدريب، مقاييس، حفظ <code>model.json</code> + <code>metrics.json</code></td></tr>
+<tr><td><code>predict.py</code></td><td>CLI للتنبؤ: <code>python models/toy-classifier/predict.py 2.1 1.8</code></td></tr>
+<tr><td><code>adversarial_demo.py</code></td><td>عرض FGSM تعليمي على النموذج غير المحمي</td></tr>
+</tbody></table>
+<h2 id="sec-1">التشغيل (من جذر المشروع)</h2>
+<pre class="code" data-lang="bash"><code>python models/toy-classifier/train.py
+python models/toy-classifier/predict.py 2.1 1.8
+python models/toy-classifier/adversarial_demo.py</code></pre>
+<h2 id="sec-2">نتائج التشغيل الفعلي</h2>
+<p>راجع <code>metrics.json</code> بعد التشغيل — تُحدَّث في كل مرة.</p>
+<h2 id="sec-3">العلاقة بالمختبرات</h2>
+<ul>
+<li>LAB-06: تسميم بيانات التدريب والحماية (نفس بنية النموذج).</li>
+<li>LAB-07: زرع Backdoor بكلمة محفزة نادرة وكشفها.</li>
+<li>LAB-08: FGSM الكامل مع دفاع Adversarial Training.</li>
+<li>LAB-10: Membership Inference ضد نموذج مُتقن للتدريب (Overfitted).</li>
+</ul>
+<div class="nav"><a href="../../models/model_adapter/README.html">→ Model Adapter — جسر اختياري لنموذج حقيقي</a><a href="../../models/toy-llm/README.html">Toy LLM — بديل محلي تعليمي للنماذج اللغو ←</a></div>
+</div>
+</body>
+</html>

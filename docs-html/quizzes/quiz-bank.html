@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>بنك الاختبارات — أكاديمية أمن الذكاء الاصطناعي — AI Security Academy</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="site">
+  <span class="brand">AI SECURITY ACADEMY</span>
+  <a href="../index.html">📚 فهرس كل الملفات</a>
+  <a href="../../index.html">🖥️ الأكاديمية التفاعلية</a>
+  <a href="../../quizzes/quiz-bank.md" target="_blank" rel="noopener">📄 المصدر .md</a>
+</header>
+<div class="wrap">
+<div class="crumbs"><a href="../index.html">بنك الاختبارات</a> ← quizzes/quiz-bank.md</div>
+<details class="toc" open><summary>محتويات الملف</summary><ul><li><a href="#sec-0">فهرس الاختبارات</a></li><li><a href="#sec-1">قائمة OWASP LLM Top 10 (إصدار 2025) المعتمدة في الاختبار v06</a></li><li><a href="#sec-2">طريقة الاستخدام</a></li><li><a href="#sec-3">معيار الإجابة</a></li><li><a href="#sec-4">خطة التطوير المستقبلية</a></li></ul></details>
+<h1>بنك الاختبارات — أكاديمية أمن الذكاء الاصطناعي</h1>
+<p>مجموعة اختبارات قصيرة (MCQ) لقياس الفهم بعد كل مجلد من الكتاب. <strong>الإجمالي: 10 اختبارات × 5 أسئلة = 50 سؤالاً</strong>، كل اختبار يتضمن مفتاح إجابات مع شرح من سطر واحد لكل سؤال.</p>
+<blockquote><strong>تنبيه أخلاقي:</strong> هذه اختبارات تعليمية عن أمن أنظمة الذكاء الاصطناعي الدفاعي. استخدم ما تتعلمه لحماية الأنظمة وعلى أنظمة تملكها أو مفوَّض بفحصها فقط.</blockquote>
+<h2 id="sec-0">فهرس الاختبارات</h2>
+<table class="kb-table"><thead><tr><th>الاختبار</th><th>الموضوع</th><th>المجلد المرتبط</th><th>المستوى</th><th>الملف</th></tr></thead><tbody>
+<tr><td>v01</td><td>تاريخ الذكاء الاصطناعي</td><td><code>book/volume-01-ai-history</code></td><td>مبتدئ</td><td><a href="quiz-v01.md" target="_blank" rel="noopener noreferrer">quiz-v01.md</a></td></tr>
+<tr><td>v02</td><td>الرياضيات وأساسيات تعلم الآلة</td><td><code>book/volume-02-math-ml-fundamentals</code></td><td>مبتدئ</td><td><a href="quiz-v02.md" target="_blank" rel="noopener noreferrer">quiz-v02.md</a></td></tr>
+<tr><td>v03</td><td>معمارية النماذج (المحوّلات وLLM)</td><td><code>book/volume-03-model-architecture</code></td><td>متوسط</td><td><a href="quiz-v03.md" target="_blank" rel="noopener noreferrer">quiz-v03.md</a></td></tr>
+<tr><td>v04</td><td>أساسيات أمن الذكاء الاصطناعي</td><td><code>book/volume-04-ai-security-foundations</code></td><td>مبتدئ</td><td><a href="quiz-v04.md" target="_blank" rel="noopener noreferrer">quiz-v04.md</a></td></tr>
+<tr><td>v05</td><td>تعلم الآلة العدائي (التهرب، الاستخراج، العضوية)</td><td><code>book/volume-05-adversarial-ml</code></td><td>متوسط</td><td><a href="quiz-v05.md" target="_blank" rel="noopener noreferrer">quiz-v05.md</a></td></tr>
+<tr><td>v06</td><td>أمن النماذج اللغوية الكبيرة (OWASP LLM Top 10 - 2025)</td><td><code>book/volume-06-llm-security</code></td><td>متوسط</td><td><a href="quiz-v06.md" target="_blank" rel="noopener noreferrer">quiz-v06.md</a></td></tr>
+<tr><td>v07</td><td>الفريق الأحمر (Red Team)</td><td><code>book/volume-07-ai-red-team</code></td><td>متوسط</td><td><a href="quiz-v07.md" target="_blank" rel="noopener noreferrer">quiz-v07.md</a></td></tr>
+<tr><td>v08</td><td>الفريق الأزرق (Blue Team)</td><td><code>book/volume-08-ai-blue-team</code></td><td>متوسط</td><td><a href="quiz-v08.md" target="_blank" rel="noopener noreferrer">quiz-v08.md</a></td></tr>
+<tr><td>v09</td><td>بناء نموذجك الخاص</td><td><code>book/volume-09-build-your-model</code></td><td>متوسط</td><td><a href="quiz-v09.md" target="_blank" rel="noopener noreferrer">quiz-v09.md</a></td></tr>
+<tr><td>v10</td><td>المشاريع وكتابة التقارير</td><td><code>book/volume-10-projects-references</code></td><td>متقدم</td><td><a href="quiz-v10.md" target="_blank" rel="noopener noreferrer">quiz-v10.md</a></td></tr>
+</tbody></table>
+<h2 id="sec-1">قائمة OWASP LLM Top 10 (إصدار 2025) المعتمدة في الاختبار v06</h2>
+<ol>
+<li><strong>Prompt Injection</strong> — حقن التوجيهات (مباشر وغير مباشر)</li>
+<li><strong>Sensitive Information Disclosure</strong> — كشف المعلومات الحساسة</li>
+<li><strong>Supply Chain</strong> — أمن سلسلة التوريد</li>
+<li><strong>Data and Model Poisoning</strong> — تلويث البيانات والنموذج</li>
+<li><strong>Improper Output Handling</strong> — معالجة المخرجات غير السليمة</li>
+<li><strong>Excessive Agency</strong> — الإفراط في الوكالة/الصلاحيات</li>
+<li><strong>System Prompt Leakage</strong> — تسرّب توجيهات النظام</li>
+<li><strong>Vector and Embedding Weaknesses</strong> — نقاط ضعف المتجهات والتضمينات</li>
+<li><strong>Misinformation</strong> — المعلومات المضللة</li>
+<li><strong>Unbounded Consumption</strong> — الاستهلاك غير المحدود</li>
+</ol>
+<p>المصدر المرجعي: مشروع OWASP Top 10 لاختبارات اختراق LLM Applications (إصدار 2025)، راجع <code>references/</code> و<code>book/appendices/appendix-a-owasp-mapping.md</code>.</p>
+<h2 id="sec-2">طريقة الاستخدام</h2>
+<ol>
+<li>اقرأ مجلد الكتاب المرتبط أولاً.</li>
+<li>حاول حل الاختبار دون الرجوع إلى المفتاح.</li>
+<li>صحح إجاباتك، وارجع إلى الشرح لكل سؤال أخطأت فيه.</li>
+<li>طبّق ما تعلمته في المختبر المرتبط (<code>labs/LAB-*</code>).</li>
+</ol>
+<h2 id="sec-3">معيار الإجابة</h2>
+<table class="kb-table"><thead><tr><th>النتيجة</th><th>التقييم</th></tr></thead><tbody>
+<tr><td>5/5</td><td>ممتاز — انتقل للمجلد التالي</td></tr>
+<tr><td>4/5</td><td>جيد جداً — راجع الشرح ثم تابع</td></tr>
+<tr><td>3/5 أو أقل</td><td>أعد قراءة المجلد ثم أعد الاختبار</td></tr>
+</tbody></table>
+<h2 id="sec-4">خطة التطوير المستقبلية</h2>
+<ul>
+<li>إضافة أسئلة «صح/خطأ» ودراسات حالة لكل اختبار.</li>
+<li>بنك أسئلة تراكمي نهائي (50 سؤالاً مختلطاً) للمراجعة الشاملة.</li>
+</ul>
+<div class="nav"><a href="../models/toy-llm/README.html">→ Toy LLM — بديل محلي تعليمي للنماذج اللغو</a><a href="../quizzes/quiz-v01.html">اختبار v01: تاريخ الذكاء الاصطناعي ←</a></div>
+</div>
+</body>
+</html>

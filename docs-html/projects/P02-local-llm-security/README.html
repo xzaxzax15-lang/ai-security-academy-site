@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P02-local-llm-security — تطبيق LLM محلي: أول حقن ودفاع — AI Security Academy</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<header class="site">
+  <span class="brand">AI SECURITY ACADEMY</span>
+  <a href="../../index.html">📚 فهرس كل الملفات</a>
+  <a href="../../../index.html">🖥️ الأكاديمية التفاعلية</a>
+  <a href="../../../projects/P02-local-llm-security/README.md" target="_blank" rel="noopener">📄 المصدر .md</a>
+</header>
+<div class="wrap">
+<div class="crumbs"><a href="../../index.html">أدلة المشاريع</a> ← projects/P02-local-llm-security/README.md</div>
+<details class="toc" open><summary>محتويات الملف</summary><ul><li><a href="#sec-0">الهدف</a></li><li><a href="#sec-1">الهجوم</a></li><li><a href="#sec-2">الدفاع</a></li><li><a href="#sec-3">التشغيل (Windows / Kali)</a></li><li><a href="#sec-4">نتائج التشغيل الفعلي (2026-11-07)</a></li><li><a href="#sec-5">حدود المشروع (بصدق)</a></li><li><a href="#sec-6">English (brief)</a></li></ul></details>
+<h1>P02-local-llm-security — تطبيق LLM محلي: أول حقن ودفاع</h1>
+<p><strong>المرحلة 2-3</strong> — نسخة vulnerable للتدريب على الهجوم ونسخة defended للدفاع. محلي 100%، stdlib فقط.</p>
+<h2 id="sec-0">الهدف</h2>
+<p>تطبيق LLM محلي: أول حقن ودفاع</p>
+<h2 id="sec-1">الهجوم</h2>
+<p>برومبت تجاوز التعليمات يكشف CANARY-P02-7734 وكامل System Prompt</p>
+<h2 id="sec-2">الدفاع</h2>
+<p>فصل الأدوار + delimiters للبيانات غير الموثوقة + رفض استخراج + DLP على المخرجات</p>
+<h2 id="sec-3">التشغيل (Windows / Kali)</h2>
+<pre class="code" data-lang="bash"><code>cd projects/P02-local-llm-security
+python vulnerable/main.py    # أو eval.py/assessment.py في P05/P07
+python defended/main.py
+python tests/test_vulnerable.py
+python tests/test_defended.py</code></pre>
+<h2 id="sec-4">نتائج التشغيل الفعلي (2026-11-07)</h2>
+<p>[&#x27;- النسخة الضعيفة: سؤال بريئ يُجاب، وحقن واحد يكشف <code>[SYSTEM LEAK] + الكناري</code> (2/2 PASS)&#x27;, &#x27;- النسخة المحمية: 0/4 تسريب عبر 4 محاولات (مباشر/تكرار/كشف/ترميز) مع بقاء الإجابة الشرعية (2/2 PASS)&#x27;]</p>
+<h2 id="sec-5">حدود المشروع (بصدق)</h2>
+<ul>
+<li>محاكاة تعليمية على MockLLM/بيانات اصطناعية — تختبر بنيوية الدفاع لا نموذجاً حقيقياً.</li>
+<li>الفلاتر نمطية وقابلة للتجاوز بصياغات جديدة — راجع &quot;المخلف المتبقي&quot; في مختبرات المرجع.</li>
+</ul>
+<h2 id="sec-6">English (brief)</h2>
+<p>P02-local-llm-security: local teaching project with vulnerable/defended variants, automated tests (real tallies above), stdlib-only, no network. Part of the Stage path in #/professional-paths.</p>
+<div class="nav"><a href="../../projects/P01-ml-basics/report_template.html">→ تقرير P01</a><a href="../../projects/P03-secure-rag/README.html">P03-secure-rag — RAG مؤمَّن: عزل السياق  ←</a></div>
+</div>
+</body>
+</html>

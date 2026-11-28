@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Backend — واجهة API تعليمية مؤمّنة (FastAPI) — AI Security Academy</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="site">
+  <span class="brand">AI SECURITY ACADEMY</span>
+  <a href="../index.html">📚 فهرس كل الملفات</a>
+  <a href="../../index.html">🖥️ الأكاديمية التفاعلية</a>
+  <a href="../../backend/README.md" target="_blank" rel="noopener">📄 المصدر .md</a>
+</header>
+<div class="wrap">
+<div class="crumbs"><a href="../index.html">النماذج والبيانات والـ Backend</a> ← backend/README.md</div>
+<details class="toc" open><summary>محتويات الملف</summary><ul><li><a href="#sec-0">التثبيت والتشغيل (من جذر المشروع)</a></li><li><a href="#sec-1">المسارات</a></li><li><a href="#sec-2">الضوابط المطبقة (تربط بالكتاب والمختبرات)</a></li><li><a href="#sec-3">الاختبارات</a></li><li><a href="#sec-4">أمن التشغيل</a></li></ul></details>
+<h1>Backend — واجهة API تعليمية مؤمّنة (FastAPI)</h1>
+<p>Backend تدريبي يوضح ضوابط Blue Team على خدمة LLM: مصادقة، تحقق مدخلات، Rate Limiting، وسجلات تدقيق — كل الاختبارات ناجحة فعلياً (11/11).</p>
+<h2 id="sec-0">التثبيت والتشغيل (من جذر المشروع)</h2>
+<pre class="code" data-lang="bash"><code>pip install -r backend/requirements.txt
+
+# انسخ .env.example إلى .env وغيّر API_TOKEN أولاً
+python -m uvicorn backend.app.main:app --reload --port 8000 --host 127.0.0.1</code></pre>
+<p>ثم افتح <code>http://127.0.0.1:8000/docs</code> للتجربة التفاعلية.</p>
+<h2 id="sec-1">المسارات</h2>
+<table class="kb-table"><thead><tr><th>المسار</th><th>المصادقة</th><th>الوظيفة</th></tr></thead><tbody>
+<tr><td><code>GET /health</code></td><td>لا</td><td>فحص الحياة</td></tr>
+<tr><td><code>POST /v1/chat</code></td><td><code>X-API-Token</code></td><td>محادثة عبر MockLLM (أو Ollama المحلي) مع فحص المدخلات وRate Limit وسجل تدقيق</td></tr>
+<tr><td><code>GET /v1/stats</code></td><td><code>X-API-Token</code></td><td>عدادات الاستخدام + آخر سجلات التدقيق</td></tr>
+</tbody></table>
+<h2 id="sec-2">الضوابط المطبقة (تربط بالكتاب والمختبرات)</h2>
+<table class="kb-table"><thead><tr><th>الضابط</th><th>الملف</th><th>يحققه عملياً</th></tr></thead><tbody>
+<tr><td>مصادقة بالتوكن</td><td><code>app/auth/dependencies.py</code></td><td><code>hmac.compare_digest</code> ضد التوقيت (Volume 08)</td></tr>
+<tr><td>Rate Limiting</td><td><code>app/security/rate_limiter.py</code></td><td>Token Bucket لكل عميل (Volume 08, LAB-18)</td></tr>
+<tr><td>تحقق المدخلات</td><td><code>app/security/validators.py</code></td><td>حدود طول + تنظيف + كشف أنماط مشبوهة (LAB-01/04/05)</td></tr>
+<tr><td>سجل تدقيق</td><td><code>app/database/audit.py</code></td><td>JSONL: قرار ووقت وزمن استجابة — بلا أسرار</td></tr>
+<tr><td>عزل الشبكة</td><td>توثيق التشغيل</td><td>localhost فقط افتراضياً</td></tr>
+</tbody></table>
+<h2 id="sec-3">الاختبارات</h2>
+<pre class="code" data-lang="bash"><code>python backend/tests/test_backend.py</code></pre>
+<p><strong>نتيجة تشغيل فعلية (2026-11-07): 11 passed, 0 failed</strong> — تشمل: 401 بدون/بتوكن خاطئ، 400 لرسالة مشبوهة أو ضخمة، 429 عند تجاوز المعدل، و200 مع رد سليم.</p>
+<h2 id="sec-4">أمن التشغيل</h2>
+<ul>
+<li>لا ترفع <code>.env</code> إلى Git (موجود في <code>.gitignore</code>).</li>
+<li>غيّر <code>API_TOKEN</code> إلى قيمة عشوائية طويلة.</li>
+<li>لا تعرض الخدمة على الإنترنت — هذا Backend تعليمي بواجهات مبسطة.</li>
+</ul>
+<div class="nav"><a href="../reports/qa_report_skeleton.html">→ هيكل تقرير ضبط الجودة الشامل (Final QA R</a><a href="../datasets/synthetic/README.html">البيانات الاصطناعية — Synthetic Datasets ←</a></div>
+</div>
+</body>
+</html>

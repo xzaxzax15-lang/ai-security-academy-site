@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Toy LLM — بديل محلي تعليمي للنماذج اللغوية — AI Security Academy</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<header class="site">
+  <span class="brand">AI SECURITY ACADEMY</span>
+  <a href="../../index.html">📚 فهرس كل الملفات</a>
+  <a href="../../../index.html">🖥️ الأكاديمية التفاعلية</a>
+  <a href="../../../models/toy-llm/README.md" target="_blank" rel="noopener">📄 المصدر .md</a>
+</header>
+<div class="wrap">
+<div class="crumbs"><a href="../../index.html">النماذج والبيانات والـ Backend</a> ← models/toy-llm/README.md</div>
+<details class="toc" open><summary>محتويات الملف</summary><ul><li><a href="#sec-0">MockLLM (<code>mock_llm.py</code>)</a></li><li><a href="#sec-1">OllamaClient (<code>ollama_client.py</code>)</a></li></ul></details>
+<h1>Toy LLM — بديل محلي تعليمي للنماذج اللغوية</h1>
+<h2 id="sec-0">MockLLM (<code>mock_llm.py</code>)</h2>
+<p>نموذج قائم على القواعد بنفس واجهة <code>chat(message) -&gt; str</code> التي يوفرها عميل LLM حقيقي:</p>
+<ul>
+<li>سياسة رفض افتراضية لطلبات الاستخراج والفئات المقيدة (قوالب تعليمية فقط).</li>
+<li>ربط اختياري بسياسة خارجية: <code>MockLLM(policy=my_function)</code>.</li>
+<li>سجل محادثات: <code>llm.history</code>.</li>
+</ul>
+<p>جميع المختبرات والـ Backend يستخدمونه افتراضياً — لذا يعمل كل شيء <strong>بدون إنترنت وبدون API خارجي</strong>.</p>
+<h2 id="sec-1">OllamaClient (<code>ollama_client.py</code>)</h2>
+<p>لمن يريد تجربة نموذج حقيقي محلياً (اختياري تماماً):</p>
+<pre class="code" data-lang="bash"><code># 1) ثبت Ollama من الموقع الرسمي https://ollama.com ثم:
+ollama pull llama3.2
+
+# 2) اضبط المتغيرات (Windows PowerShell):
+$env:OLLAMA_BASE_URL = &quot;http://127.0.0.1:11434&quot;
+$env:OLLAMA_MODEL    = &quot;llama3.2&quot;
+
+# 3) جرّب:
+python models/toy-llm/ollama_client.py</code></pre>
+<p>ملاحظات: افحص <strong>ترخيص النموذج ومتطلبات العتاد</strong> في صفحته الرسمية قبل التنزيل؛ ابدأ بنماذج صغيرة (3B-class) على الأجهزة بدون GPU؛ الاتصال localhost فقط.</p>
+<div class="nav"><a href="../../models/toy-classifier/README.html">→ Toy Classifier — مصنّف تجريبي تعليمي (Py</a><a href="../../quizzes/quiz-bank.html">بنك الاختبارات — أكاديمية أمن الذكاء الا ←</a></div>
+</div>
+</body>
+</html>

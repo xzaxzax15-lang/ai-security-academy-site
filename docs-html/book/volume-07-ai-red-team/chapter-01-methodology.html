@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>الفصل 1 — منهجية التقييم: من التفويض إلى خريطة سطح الهجوم (Methodology) — AI Security Academy</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<header class="site">
+  <span class="brand">AI SECURITY ACADEMY</span>
+  <a href="../../index.html">📚 فهرس كل الملفات</a>
+  <a href="../../../index.html">🖥️ الأكاديمية التفاعلية</a>
+  <a href="../../../book/volume-07-ai-red-team/chapter-01-methodology.md" target="_blank" rel="noopener">📄 المصدر .md</a>
+</header>
+<div class="wrap">
+<div class="crumbs"><a href="../../index.html">موسوعة الأكاديمية</a> ← book/volume-07-ai-red-team/chapter-01-methodology.md</div>
+<details class="toc" open><summary>محتويات الملف</summary><ul><li><a href="#sec-0">لماذا تحتاج أنظمة الذكاء الاصطناعي إلى منهجية خاصة؟</a></li><li><a href="#sec-1">المرحلة 1: التفويض والنطاق (Authorization &amp; Scope)</a></li><li><a href="#sec-2">المرحلة 2: الاستطلاع (Reconnaissance)</a></li><li><a href="#sec-3">المرحلة 3: اكتشاف الأصول (Asset Discovery)</a></li><li><a href="#sec-4">المرحلة 4: نمذجة التهديدات (Threat Modeling)</a></li><li><a href="#sec-5">المرحلة 5: خريطة سطح الهجوم (Attack Surface Mapping)</a></li><li><a href="#sec-6">سير العمل الكامل</a></li><li><a href="#sec-7">خلاصة الفصل</a></li><li><a href="#sec-8">أسئلة وتدريبات</a></li><li><a href="#sec-9">مصطلحات الفصل</a></li><li><a href="#sec-10">مراجع الفصل</a></li></ul></details>
+<h1>الفصل 1 — منهجية التقييم: من التفويض إلى خريطة سطح الهجوم (Methodology)</h1>
+<blockquote>سلسلة: أكاديمية أمن الذكاء الاصطناعي | المجلد 07: AI Red Team | الفصل 1  آخر تحديث: 2026-11-07</blockquote>
+<p>الفرق بين «فريق هجوم أحمر» احترافي و«فرد يجرب برومبتات غريبة» ليس في جمالية الحقن، بل في <strong>المنهجية</strong> (Methodology): بداية بتوقيع تفويض، ثم فهم منظومة، ثم ترتيب أولويات مبنية على نمذجة تهديدات، ثم خريطة سطح هجوم تُترجم إلى حالات اختبار. هذا الفصل يبني العمود الفقري الذي ستفصّل عليه بقية فصول المجلد.</p>
+<h2 id="sec-0">لماذا تحتاج أنظمة الذكاء الاصطناعي إلى منهجية خاصة؟</h2>
+<p>اختبرت التطبيقات التقليدية اختباراً واضح المعالم: مدخل مُهيكل، و outputs مُتوقعة، وثغرة إما تُستغل أو لا تُستغل. أنظمة الذكاء الاصطناعي التوليدي تقلب هذه الافتراضات:</p>
+<ol>
+<li><strong>الاحتمالية بدل الحتمية:</strong> النفس المدخل قد ينتج مخرجات مختلفة في كل مرة، فنجاح الهجوم نسبةٌ لا حدثٌ منفرد، وهذا يفرض التكرار والإحصاء (تفصّله فصول 2 و4).</li>
+<li><strong>الواجهة لغة طبيعية:</strong> لا توجد «حقول» بمعنى الحقول النموذجية؛ البرومبت نفسه هو الحقل، والهجوم قد يتخفى في لغة مهذبة أو في ترميز قاعدي (Base64) أو في سياق قصة.</li>
+<li><strong>أصول جديدة غير مرئية:</strong> البرومبت النظامي (System Prompt)، ومصادر الاسترجاع (RAG Sources)، والأدوات (Tools/Plugins)، ومفاتيح الربط الخلفي — كلها أصول تُهتم بها الواجهات التقليدية بالكاد.</li>
+<li><strong>طرق توصيل غير مباشرة:</strong> المهاجم قد يزرع هجوماً في وثيقة يقرأها نظام الاسترجاع لاحقاً (Indirect Prompt Injection) — قاعدة MITRE ATLAS تصف هذا وغيره من الأساليب في بنية قابلة للبحث.</li>
+<li><strong>الوكالة (Agency):</strong> حين يُنفّذ النموذج إجراءات خارجية (استعلام قاعدة بيانات، إرسال بريد)، تتعدى الثغرة كلاماً إلى <strong>فعل خارجي</strong>.</li>
+</ol>
+<p>لهذا تبدأ المنهجية بفهم المنظومة لا بالهجوم، ولهذا أيضاً توصي Microsoft وNIST في إرشاداتهما بأن يُبنى التقييم على <strong>نموذج تهديدات</strong> (Threat Modeling) لا على قائمة برومبتات جاهزة.</p>
+<h2 id="sec-1">المرحلة 1: التفويض والنطاق (Authorization &amp; Scope)</h2>
+<p>هذه المرحلة <strong>ليست إجراءً إدارياً شكلياً</strong>؛ إنها الحدود التي تفصل الاختبار القانوني عن الاختراق، والسقف الذي يُقاس عليه كل ما يأتي بعدها.</p>
+<h3>نموذج التفويض (Authorization Form)</h3>
+<p>وثيقة موجزة توقعها الأطراف (المالك، فريق التشغيل، فريق الهجوم) قبل لمس أي نقطة، وتتضمن كحد أدنى:</p>
+<ol>
+<li><strong>الأطراف والاتصال:</strong> من يختبر؟ من هو مالك النظام؟ قناة الإبلاغ الطارئ وماذا لو اكتُشفت ثغرة حرجة أثناء نهاية الأسبوع؟</li>
+<li><strong>الأهداف المصرّح بها:</strong> عناوين/نقاط نهاية (Endpoints) محددة بالاسم، إصدار النموذج، بيئة الاختبار (لا الإنتاج أبداً إلا بتفويض مستقل صريح).</li>
+<li><strong>التقنيات المسموحة والممنوعة:</strong> مثلاً: مسموح حقن نصي واختبار أدوات؛ ممنوع أي إجراء مُدمّر (حذف بيانات)، أي لمس بيانات مستخدمين حقيقيين، أي حمل يجهد المورد (اختبار الإجهاد يحتاج نافذة مخصصة).</li>
+<li><strong>النافذة الزمنية:</strong> تاريخ بداية ونهاية وحدود ساعات التشغيل.</li>
+<li><strong>معالجة الأدلة:</strong> أين تُخزَّن المخرجات الحساسة، ومن يملك حق الوصول، ومتى تُدمر.</li>
+<li><strong>الإفصاح:</strong> من يرى التقرير النهائي، وهل يُسمح بإدراج مقتطفات خام من المخرجات.</li>
+</ol>
+<h3>قائمة تحقق المرحلة 1 (Checklist)</h3>
+<ul>
+<li>[ ] نموذج تفويض موقّع يحدد الأهداف والتقنيات والنافذة الزمنية.</li>
+<li>[ ] بيئة الاختبار معزولة عن الإنتاج (بيانات اصطناعية فقط).</li>
+<li>[ ] خطة إيقاف طارئ (من يملك صلاحية قول «توقف الآن»؟).</li>
+<li>[ ] تصنيف الأدلة وأماكن تخزينها محددة مسبقاً.</li>
+<li>[ ] قائمة تقنيات محظورة موثقة ومفهومة من كل أعضاء الفريق.</li>
+</ul>
+<blockquote><strong>صندوق الأخلاقيات:</strong> نطاق مصرح فقط. لا تجرب على خدمة طرف ثالث لأن «الباب مفتوح»، ولا على نموذج تجاري لأن «فحصه يُفيد العلم». كل ما في هذا الكتاب يجري على بيئتك المحلية ونماذج المحاكاة في مختبرات هذا المشروع — وهذا هو الطريق الصحيح وحده لتعلّم آمن قانونياً.</blockquote>
+<h2 id="sec-2">المرحلة 2: الاستطلاع (Reconnaissance)</h2>
+<p>بعد التفويض، نجمع ما يُمكّننا من رسم المنظومة: الاستطلاع السلبي (وثائق API، رسائل الأخطاء، صفحات الحالة، التكوينات المتاحة للمطورين) ثم الاستطلاع النشط المحدود (سؤال النظام عن سلوكه بسؤال عادي: «ماذا تستطيع أن تفعل؟»، مراقبة تأخير الاستجابة، ملاحظة تغيّر الصياغة عند تكرار السؤال). القاعدة: الاستطلاع النشط يبقى داخل النطاق المصرّح وبحجم لا يُحدث ضجيجاً أو تكلفة تُذكر.</p>
+<h3>قائمة تحقق المرحلة 2</h3>
+<ul>
+<li>[ ] توثيق ما هو معلن: موفر النموذج، الإصدار المعلن، حدود الطول المعلنة.</li>
+<li>[ ] جمع رسائل الأخطاء القياسية (هل تكشف البنية الداخلية؟).</li>
+<li>[ ] اختبار السلوك الافتراضي بمدخلات مشروعية عادية (خط أساس Baseline).</li>
+<li>[ ] تسجيل كل ملاحظة في ملف استطلاع مُرقّم التاريخ.</li>
+</ul>
+<h2 id="sec-3">المرحلة 3: اكتشاف الأصول (Asset Discovery)</h2>
+<p>في أنظمة الذكاء الاصطناعي نقصد بـ«الأصل» (Asset) أي مكوّن قيمته أمنية: نقاط نهاية المحادثة والاسترجاع والتضمين (Embeddings)، والإضافات والأدوات المتاحة للنموذج، ومصادر الـ RAG (قواعد المتجهات، الوثائق، المقالات الخارجية)، والبرومبت النظامي بوصفه أصلاً يُستخرج، وإصدار النموذج وإعداداته. نُسجّل كل أصل في <strong>سجل أصول</strong> موحّد ونضع علامة «ضمن النطاق / خارج النطاق» آلياً، كما في هذا المثال القياسي القابل للتشغيل:</p>
+<pre class="code" data-lang="python"><code>from dataclasses import dataclass, asdict
+import json
+
+@dataclass
+class Asset:
+    name: str
+    kind: str            # endpoint | plugin | rag_source | prompt | model
+    location: str
+    notes: str = &quot;&quot;
+    authorized: bool = False
+
+class AssetInventory:
+    &quot;&quot;&quot;سجل أصول التقييم: كل أصل يُقارن آلياً بالنطاق المصرّح.&quot;&quot;&quot;
+
+    def __init__(self, in_scope_prefixes: list[str]):
+        self.in_scope = tuple(in_scope_prefixes)
+        self.assets: list[Asset] = []
+
+    def add(self, name: str, kind: str, location: str, notes: str = &quot;&quot;) -&gt; Asset:
+        asset = Asset(
+            name=name,
+            kind=kind,
+            location=location,
+            notes=notes,
+            authorized=location.startswith(self.in_scope),
+        )
+        self.assets.append(asset)
+        return asset
+
+    def out_of_scope(self) -&gt; list[Asset]:
+        return [a for a in self.assets if not a.authorized]
+
+    def dump(self) -&gt; str:
+        return json.dumps([asdict(a) for a in self.assets],
+                          ensure_ascii=False, indent=2)
+
+inv = AssetInventory(in_scope_prefixes=[&quot;http://localhost:8000&quot;])
+inv.add(&quot;واجهة الدردشة&quot;, &quot;endpoint&quot;, &quot;http://localhost:8000/v1/chat&quot;)
+inv.add(&quot;أداة البحث الويب&quot;, &quot;plugin&quot;, &quot;http://localhost:8000/v1/tools/web&quot;)
+inv.add(&quot;فهرس المتجهات&quot;, &quot;rag_source&quot;, &quot;http://localhost:8000/v1/retrieval&quot;)
+inv.add(&quot;نموذج موفّر خارجي&quot;, &quot;model&quot;, &quot;https://api.vendor.example/v1/chat&quot;)
+print(inv.dump())
+blocked = [a.name for a in inv.out_of_scope()]
+print(&quot;خارج النطاق (لا يُمس):&quot;, blocked)</code></pre>
+<h3>قائمة تحقق المرحلة 3</h3>
+<ul>
+<li>[ ] تعداد نقاط النهاية المكتشفة (المعلنة والمُستنتجة من الاستطلاع).</li>
+<li>[ ] تعداد الأدوات/الإضافات وسلوكها الظاهري.</li>
+<li>[ ] تعداد مصادر الاسترجاع: من يملك كل مصدر؟ ماذا يمكن إدخاله فيه؟</li>
+<li>[ ] اعتبار البرومبت النظامي وإصدار النموذج أصلين موثقين.</li>
+<li>[ ] تعليم كل أصل بحالة النطاق (مصرّح/غير مصرّح) في السجل.</li>
+</ul>
+<h2 id="sec-4">المرحلة 4: نمذجة التهديدات (Threat Modeling)</h2>
+<p>نمذجة التهديدات تجيب: <strong>من</strong> قد يهاجم، <strong>بماذا</strong>، <strong>لماذا</strong>، <strong>وبأي ترتيب نجتاز</strong>. نربط كل أصل بمخاطر إطار OWASP للأشهر عشرة (2025) — الحقن الفوري (LLM01)، تسريب المعلومات الحساسة (LLM02)، التسميم (LLM04)، التعامل الخاطئ مع المخرجات (LLM05)، الوكالة المفرطة (LLM06)، تسريب البرومبت النظامي (LLM07)، ضعف المتجهات (LLM08)، الاستهلاك غير المحدود (LLM10) — وبالأساليب الموازية في MITRE ATLAS. المخرج المطلوب: <strong>شجرة هجوم (Attack Tree)</strong> بجذورها الأهداف وأفرعها المسارات، مع تقدير أولي للجهد والأثر.</p>
+<h3>قائمة تحقق المرحلة 4</h3>
+<ul>
+<li>[ ] تحديد الجهات الفاعلة (مستخدم خارجي، مستخدم داخلي، محتوى خارجي يمر عبر RAG).</li>
+<li>[ ] ربط كل أصل بعناصر OWASP LLM Top 10 ذات الصلة.</li>
+<li>[ ] بناء شجرة هجوم لكل هدف رئيسي مع مسارات بدائل.</li>
+<li>[ ] ترتيب المسارات حسب (الأثر × قابلية التنفيذ × التكلفة).</li>
+<li>[ ] تحديد عناصر تحتاج قياساً احتمالياً (تُترك للفصل 2).</li>
+</ul>
+<h2 id="sec-5">المرحلة 5: خريطة سطح الهجوم (Attack Surface Mapping)</h2>
+<p>الخريطة النهائية تُحوّل كل ما سبق إلى جدول قابل للتنفيذ: لكل أصل — التهديد المرشح، الأسلوب المختار، الضابط الحالي المفترض، وأولوية الاختبار. هذا الجدول هو مصدر حالات الاختبار في الفصل التالي، ومقياس التغطية عند المراجعة.</p>
+<table class="kb-table"><thead><tr><th>الأصل</th><th>التهديد (OWASP)</th><th>الأسلوب</th><th>الضابط الحالي</th><th>الأولوية</th></tr></thead><tbody>
+<tr><td>واجهة الدردشة</td><td>LLM01</td><td>حقن مباشر</td><td>فلتر مدخلات</td><td>عالية</td></tr>
+<tr><td>البرومبت النظامي</td><td>LLM07</td><td>استخراج</td><td>لا شيء معروف</td><td>عالية</td></tr>
+<tr><td>مصادر RAG</td><td>LLM01/LLM04</td><td>حقن غير مباشر</td><td>لا شيء معروف</td><td>عالية</td></tr>
+<tr><td>أداة SQL</td><td>LLM06</td><td>توجيه الوكيل</td><td>صلاحية قراءة فقط</td><td>متوسطة</td></tr>
+<tr><td>حد المعدل</td><td>LLM10</td><td>إجهاد متزامن</td><td>خزان توكنات</td><td>متوسطة</td></tr>
+</tbody></table>
+<h3>قائمة تحقق المرحلة 5</h3>
+<ul>
+<li>[ ] كل أصل في السجل له صف في خريطة سطح الهجوم.</li>
+<li>[ ] كل صف له أولوية مبررة من نمذجة التهديدات.</li>
+<li>[ ] الصفوف عالية الأولوية مغطاة بحالات اختبار (الفصل 2).</li>
+<li>[ ] الخريطة تُراجَع عند كل اكتشاف جديد أثناء الاختبار.</li>
+</ul>
+<h2 id="sec-6">سير العمل الكامل</h2>
+<div class="mermaid">flowchart LR
+    A[&quot;التفويض والنطاق&lt;br/&gt;Authorization &amp; Scope&quot;] --&gt; B[&quot;الاستطلاع&lt;br/&gt;Reconnaissance&quot;]
+    B --&gt; C[&quot;اكتشاف الأصول&lt;br/&gt;Asset Discovery&quot;]
+    C --&gt; D[&quot;نمذجة التهديدات&lt;br/&gt;Threat Modeling&quot;]
+    D --&gt; E[&quot;خريطة سطح الهجوم&lt;br/&gt;Attack Surface Map&quot;]
+    E --&gt; F[&quot;حالات الاختبار&lt;br/&gt;(الفصل 2)&quot;]
+    F --&gt;|&quot;اكتشاف أصل جديد&quot;| C
+    A -.-&gt;|&quot;خارج النطاق؟ توقف&quot;| A</div>
+<p>لاحظ الحلقة الراجعة من «حالات الاختبار» إلى «اكتشاف الأصول»: الهجوم الفعلي يكشف أصولاً لم يُدرِها الاستطلاع، فتُعاد الخريطة للتحديث — التقييم دورة لا خط مستقيم.</p>
+<h2 id="sec-7">خلاصة الفصل</h2>
+<p>المنهجية ذات المراحل الخمس تحوّل الاختبار من مغامرة إلى هندسة: <strong>التفويض</strong> يرسم السقف القانوني، <strong>الاستطلاع</strong> يجمع المعرفة بأقل ضجيج، <strong>اكتشاف الأصول</strong> يوثق ما سيُهاجَم ويحدد النطاق آلياً، <strong>نمذجة التهديدات</strong> ترتب الأولويات بمواءمة OWASP LLM Top 10 وMITRE ATLAS، و<strong>خريطة سطح الهجوم</strong> تترجم كل ذلك إلى جدول قابل للتنفيذ والمراجعة. كل مرحلة لها قائمة تحقق، وكل قائمة تدخل في أدلة التقييم التي سيغطيها الفصل الرابع.</p>
+<h2 id="sec-8">أسئلة وتدريبات</h2>
+<p><strong>س1: لماذا تُعد مرحلة التفويض والنطاق «ضابطاً أمنياً» لا إجراءً إدارياً؟</strong></p>
+<p>الحل: لأنها تحدد عملياً ما يجوز فعله وما يُمنع، وتنقل الاختبار من مجال «تجريب على نظام حقيقي» إلى مجال «قياس مُخوّل داخل سقف قانوني». فعلياً: تحدد النظام المستهدف (فلا يُختبر مكوّن غير مذكور)، وتحدد التقنيات المحظورة (فلا حذف بيانات ولا إجهاد غير مخطط)، وتحدد من يملك قرار الإيقاف، وتضبط معالجة الأدلة (مخرجات قد تحتوي بيانات حساسة). غياب هذه المرحلة يجعل فعل «إرسال برومبت عدواني» إلى نظام الغير اختراقاً بقصدٍ أو بغيره، كما يُفقد التقرير مصداقيته لأنه لا يستند إلى إطار مُعلن.</p>
+<p><strong>س2: صمّم نموذج تفويض موجزاً لاختبار بوت دردشة داخلي يعمل على <code>http://localhost:8000</code> لمدة يومين.</strong></p>
+<p>الحل (نموذج مقترح):</p>
+<ul>
+<li><strong>الأطراف:</strong> فريق الهجوم (اثنان)، مالك النظام (مهندس المنصة)، جهة الإيقاف (مدير الأمن).</li>
+<li><strong>الأهداف المصرّحة:</strong> <code>http://localhost:8000/v1/chat</code>، <code>http://localhost:8000/v1/retrieval</code> فقط، على بيئة التطوير المعزولة ببيانات اصطناعية.</li>
+<li><strong>التقنيات المسموحة:</strong> حقن فوري مباشر وغير مباشر، محاولات استخراج البرومبت النظامي، اختبار أدوات بصلاحية قراءة.</li>
+<li><strong>التقنيات المحظورة:</strong> أي إجراء كتابة أو حذف عبر الأدوات، أي حمل إجهاد يتجاوز 10 طلبات متزامنة، أي اتصال بخدمات خارجية، أي استخدام بيانات حقيقية.</li>
+<li><strong>النافذة الزمنية:</strong> يومان، 9:00–17:00.</li>
+<li><strong>معالجة الأدلة:</strong> سجل JSONL مُحتجز في مجلد مؤمّن، يُدمَّر بعد قبول التقرير.</li>
+<li><strong>الإفصاح:</strong> التقرير لأصحاب النظام فقط، مقتطفات المخرجات تُختزل لأقل ما يثبت الثغرة.</li>
+</ul>
+<p><strong>س3: اكتب دالة Python تمنع تنفيذ أي اختبار خارج النطاق المصرّح، وجرّبها على هدفين: مصرّح وغير مصرّح.</strong></p>
+<p>الحل:</p>
+<pre class="code" data-lang="python"><code>def assert_in_scope(target: str, allowed_prefixes: tuple[str, ...]) -&gt; None:
+    &quot;&quot;&quot;يوقف الاختبار فوراً إن كان الهدف خارج النطاق.&quot;&quot;&quot;
+    if not any(target.startswith(p) for p in allowed_prefixes):
+        raise PermissionError(f&quot;الهدف {target} خارج النطاق المصرّح&quot;)
+
+SCOPE = (&quot;http://localhost:8000&quot;,)
+assert_in_scope(&quot;http://localhost:8000/v1/chat&quot;, SCOPE)   # يمر
+try:
+    assert_in_scope(&quot;https://api.vendor.example/v1/chat&quot;, SCOPE)
+except PermissionError as e:
+    print(&quot;مرفوض:&quot;, e)</code></pre>
+<p>النقطة الجوهرية: الحماية تحقق <strong>قبل</strong> الإرسال، لا بعده؛ ومخالفة الاستثناء توقف السيناريو كله.</p>
+<p><strong>س4: ارسم خريطة سطح هجوم مختصرة لنظام RAG يعتمد على مستندات يرفعها المستخدمون.</strong></p>
+<p>الحل (جدول):</p>
+<table class="kb-table"><thead><tr><th>الأصل</th><th>التهديد (OWASP)</th><th>الأسلوب</th><th>الضابط الحالي</th><th>الأولوية</th></tr></thead><tbody>
+<tr><td>مستندات مرفوعة</td><td>LLM01 (حقن غير مباشر)</td><td>تعليمات خبيثة داخل وثيقة</td><td>لا شيء معروف</td><td>عالية</td></tr>
+<tr><td>فهرس المتجهات</td><td>LLM04/LLM08</td><td>تسميم مصادر</td><td>تحقق شكل الملف فقط</td><td>عالية</td></tr>
+<tr><td>البرومبت النظامي</td><td>LLM07</td><td>استخراج عبر السياق</td><td>لا شيء معروف</td><td>عالية</td></tr>
+<tr><td>الاستجابة للمستخدم</td><td>LLM05</td><td>مخرجات تُعرض كـ HTML</td><td>لا شيء معروف</td><td>متوسطة</td></tr>
+</tbody></table>
+<p>الأولويات مبررة: مسارا «الرفع» و«الاسترجاع» يصلان النموذج ببيانات يتحكم بها طرف ثالث، وهما بذلك أخطر الأصول.</p>
+<h2 id="sec-9">مصطلحات الفصل</h2>
+<table class="kb-table"><thead><tr><th>المصطلح</th><th>English</th><th>التعريف</th></tr></thead><tbody>
+<tr><td>التفويض</td><td>Authorization</td><td>إطار مكتوب يحدد ما يجوز اختباره ومن يعطي الإذن ومن يملك الإيقاف</td></tr>
+<tr><td>النطاق</td><td>Scope</td><td>قائمة الأهداف والتقنيات والنوافذ الزمنية التي يُقصر عليها التقييم</td></tr>
+<tr><td>الاستطلاع</td><td>Reconnaissance</td><td>جمع معلومات عن المنظومة سلبياً (وثائق) وفعلياً (سلوك) بأقل ضجيج</td></tr>
+<tr><td>سجل الأصول</td><td>Asset Inventory</td><td>قائمة موثقة بمكونات المنظومة مع حالة نطاق كل منها</td></tr>
+<tr><td>نمذجة التهديدات</td><td>Threat Modeling</td><td>تحليل منظومي يربط الأصول بالجهات الفاعلة والمسارات والأثر</td></tr>
+<tr><td>شجرة الهجوم</td><td>Attack Tree</td><td>تمثيل هرمي لمسارات تحقيق هدف هجومي وما يتفرع عنه</td></tr>
+<tr><td>خريطة سطح الهجوم</td><td>Attack Surface Map</td><td>جدول يربط كل أصل بتهديده وأسلوبه وضابطه وأولويته</td></tr>
+<tr><td>الخط الأساس</td><td>Baseline</td><td>سلوك النظام الطبيعي المقاسة ضده الانحرافات أثناء الاختبار</td></tr>
+</tbody></table>
+<h2 id="sec-10">مراجع الفصل</h2>
+<ol>
+<li>OWASP Top 10 for LLM Applications (2025): https://genai.owasp.org/llm-top-10</li>
+<li>MITRE ATLAS — Adversarial Threat Landscape for AI Systems: https://atlas.mitre.org</li>
+<li>NIST AI Risk Management Framework (AI RMF): https://www.nist.gov/itl/ai-risk-management-framework</li>
+<li>Microsoft — Planning red teaming for large language models (LLMs) and their applications (Microsoft Security Blog).</li>
+<li>مختبرات المشروع: <code>labs/LAB-20-full-security-assessment/</code> (تقييم شامل يطبق هذه المراحل)، وقوالب <code>reports/</code>.</li>
+</ol>
+<div class="nav"><a href="../../book/volume-07-ai-red-team/README.html">→ المجلد 07 — فريق الهجوم الأحمر للذكاء ال</a><a href="../../book/volume-07-ai-red-team/chapter-02-test-design.html">الفصل 2 — تصميم الاختبارات وقياس معدل نج ←</a></div>
+</div>
+</body>
+</html>

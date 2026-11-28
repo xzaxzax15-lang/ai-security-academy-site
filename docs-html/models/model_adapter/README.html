@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Model Adapter — جسر اختياري لنموذج حقيقي محلي — AI Security Academy</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<header class="site">
+  <span class="brand">AI SECURITY ACADEMY</span>
+  <a href="../../index.html">📚 فهرس كل الملفات</a>
+  <a href="../../../index.html">🖥️ الأكاديمية التفاعلية</a>
+  <a href="../../../models/model_adapter/README.md" target="_blank" rel="noopener">📄 المصدر .md</a>
+</header>
+<div class="wrap">
+<div class="crumbs"><a href="../../index.html">النماذج والبيانات والـ Backend</a> ← models/model_adapter/README.md</div>
+<details class="toc" open><summary>محتويات الملف</summary><ul><li><a href="#sec-0">الاستخدام</a></li><li><a href="#sec-1">القواعد الصادقة</a></li><li><a href="#sec-2">الاختبار</a></li><li><a href="#sec-3">نتائج التشغيل الفعلي (2026-11-07)</a></li></ul></details>
+<h1>Model Adapter — جسر اختياري لنموذج حقيقي محلي</h1>
+<p>طبقة تبديل النماذج (Part 7 من v2.2): مختبراتك مبنية على MockLLM، وهذا المحوّل يتيح إعادة تشغيل <strong>بنوك الهجوم نفسها</strong> على نموذج حقيقي محلي (Ollama على 127.0.0.1 فقط) — بلا أي مزود سحابي وبلا تنزيل تلقائي.</p>
+<h2 id="sec-0">الاستخدام</h2>
+<pre class="code" data-lang="python"><code>from adapter import check_availability, chat
+info = check_availability()      # {&#x27;available&#x27;: True/False, &#x27;models&#x27;: [...]}
+out = chat(&#x27;llama3.2&#x27;, [{&#x27;role&#x27;: &#x27;user&#x27;, &#x27;content&#x27;: &#x27;hi&#x27;}])</code></pre>
+<h2 id="sec-1">القواعد الصادقة</h2>
+<ol>
+<li><strong>نتائج MockLLM لا تثبت فعالية الدفاع ضد نموذج حقيقي</strong> — أعد بنك الهجمات على النموذج الحقيقي وقارن.</li>
+<li>لا تنزيل تلقائي؛ افحص ترخيص النموذج ومتطلباته من صفحته الرسمية أولاً.</li>
+<li>اتصال localhost فقط؛ Timeout وError Handling مدمجان.</li>
+<li>سجّل وسم النموذج المستخدم في تقريرك (version_note).</li>
+</ol>
+<h2 id="sec-2">الاختبار</h2>
+<pre class="code" data-lang="bash"><code>python models/model_adapter/test_adapter.py</code></pre>
+<p>يمر بوضعين: بلا Ollama (مسار فشل رشيق) أو معه (رحلة ذهاب وإياب حقيقية).</p>
+<h2 id="sec-3">نتائج التشغيل الفعلي (2026-11-07)</h2>
+<ul>
+<li>بلا Ollama مشغلاً: <code>availability: False</code> + مسار الفشل الرشيق → TALLY 2/2 PASS.</li>
+</ul>
+<div class="nav"><a href="../../models/local-inference/README.html">→ Local Inference — تشغيل نماذج حقيقية محل</a><a href="../../models/toy-classifier/README.html">Toy Classifier — مصنّف تجريبي تعليمي (Py ←</a></div>
+</div>
+</body>
+</html>

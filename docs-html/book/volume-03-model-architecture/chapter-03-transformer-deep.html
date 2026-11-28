@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>الفصل الثالث: بنية Transformer بعمق — AI Security Academy</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<header class="site">
+  <span class="brand">AI SECURITY ACADEMY</span>
+  <a href="../../index.html">📚 فهرس كل الملفات</a>
+  <a href="../../../index.html">🖥️ الأكاديمية التفاعلية</a>
+  <a href="../../../book/volume-03-model-architecture/chapter-03-transformer-deep.md" target="_blank" rel="noopener">📄 المصدر .md</a>
+</header>
+<div class="wrap">
+<div class="crumbs"><a href="../../index.html">موسوعة الأكاديمية</a> ← book/volume-03-model-architecture/chapter-03-transformer-deep.md</div>
+<details class="toc" open><summary>محتويات الملف</summary><ul><li><a href="#sec-0">1. لمحة تجميعية</a></li><li><a href="#sec-1">2. الانتباه الذاتي خطوة خطوة</a></li><li><a href="#sec-2">3. كتلة Transformer الكاملة</a></li><li><a href="#sec-3">4. جولة كمية: من أين تخرج &quot;الجملة&quot;؟</a></li><li><a href="#sec-4">5. الأوزان والتوليد مقابل التدريب</a></li><li><a href="#sec-5">6. أين يعيش أمن النموذج في هذه البنية؟</a></li><li><a href="#sec-6">خلاصة الفصل</a></li><li><a href="#sec-7">أسئلة وتدريبات</a></li><li><a href="#sec-8">مصطلحات الفصل</a></li><li><a href="#sec-9">مراجع الفصل</a></li></ul></details>
+<h1>الفصل الثالث: بنية Transformer بعمق</h1>
+<h2 id="sec-0">1. لمحة تجميعية</h2>
+<p>Transformer (Vaswani et al., 2017) يلغي التكرار ويقوم على الانتباه الذاتي + طبقات تغذية أمامية، بترميز موضعي. الشكلان السائدان:</p>
+<ul>
+<li><strong>Encoder-only (BERT-style):</strong> فهم/تمثيل — أساس Embeddings.</li>
+<li><strong>Decoder-only (GPT-style):</strong> توليد بالتنبؤ بالرمز التالي — أساس LLM الحديث.</li>
+</ul>
+<h2 id="sec-1">2. الانتباه الذاتي خطوة خطوة</h2>
+<p>لكل رمز تنتج ثلاث إسقاطات: Query وKey وValue (ضرب في مصفوفات W_Q, W_K, W_V):</p>
+<pre class="code" data-lang=""><code>Q = X·W_Q   K = X·W_K   V = X·W_V
+scores = softmax(Q·Kᵀ/√d_k)      ← صلة كل رمز بكل رمز
+output = scores·V                 ← تمثيل جديد موزون بالصلة</code></pre>
+<ul>
+<li><strong>القسمة √d_k:</strong> تمنع تضخم الدرجات وتشبع softmax.</li>
+<li><strong>القناع السببي (Causal Mask):</strong> في التوليد يُمنع الرمز من رؤية المستقبل.</li>
+<li><strong>Multi-Head:</strong> رؤوس متوازية تتعلم أنماطاً مختلفة (نحوية/مرجعية/دلالية) ثم تُدمج.</li>
+</ul>
+<div class="mermaid">flowchart TB
+    X[&quot;X: تضمينات + موضعية&quot;] --&gt; QKV[&quot;إسقاطات Q,K,V&quot;]
+    QKV --&gt; S[&quot;Scores = softmax(QKᵀ/√dk)&quot;]
+    S --&gt; AV[&quot;Attention Output = Scores·V&quot;]
+    AV --&gt; FFN[&quot;Feed-Forward (بعد كل رأس)&quot;]
+    FFN --&gt; N[&quot;Residual + LayerNorm × N طبقات&quot;]
+    N --&gt; H[&quot;Head: Linear → Softmax (الرمز التالي)&quot;]</div>
+<h2 id="sec-2">3. كتلة Transformer الكاملة</h2>
+<p>كل كتلة: انتباه + شبكة تغذية أمامية (FFN تمدد الدلالة ثم إسقاط)، مع <strong>بقايا (Residual)</strong> و<strong>تطبيع طبقة (LayerNorm)</strong> لاستقرار التدريب العميق. التكرار N مرة (12-100+ كتلة حسب النموذج) هو &quot;العمق&quot;.</p>
+<h2 id="sec-3">4. جولة كمية: من أين تخرج &quot;الجملة&quot;؟</h2>
+<p>رأس المخرجات يحول الحالة النهائية إلى توزيع على المفردات كاملة (softmax)؛ ثم تأتي <strong>استراتيجية العينة</strong>: greedy (الأعلى دائماً)، top-k، top-p (نواة احتمالية)، ودرجة الحرارة (Temperature) التي تمد/تقلص التوزيع.</p>
+<p><strong>قراءة أمنية:</strong> العينة العشوائية تفتح &quot;مساحة سلوك&quot; — نفس البرومبت يعطي مخرجات مختلفة؛ لذا تقييم الهجمات يعتمد تكرارات (N-pass) لا محاولة واحدة، والحرارة المنخفضة تُستخدم في خطوط دفاع تقييمية لتقليل التذبذب.</p>
+<h2 id="sec-4">5. الأوزان والتوليد مقابل التدريب</h2>
+<ul>
+<li><strong>التوليد (Inference):</strong> تمرير أمامي فقط — لا تدرجات، وحساب أثقل لأن كل رمز جديد يعاد تقييم السياق (تُخفف بذاكرة KV Cache).</li>
+<li><strong>التدريب:</strong> أمامي + خلفي، بمعدل معاملات أعلى بكثير.</li>
+</ul>
+<h2 id="sec-5">6. أين يعيش أمن النموذج في هذه البنية؟</h2>
+<table class="kb-table"><thead><tr><th>موقع</th><th>ثغرة مرتبطة</th><th>لماذا هنا؟</th></tr></thead><tbody>
+<tr><td>بوابة الدخل (Tokens)</td><td>حقن عبر ترميز خبيث</td><td>الفلاتر الخام تُدار بالترميز</td></tr>
+<tr><td>السياق (Context)</td><td>LLM01/07</td><td>كل ما دخل السياق &quot;نص معالَج&quot; بلا امتيازات داخلية</td></tr>
+<tr><td>KV Cache</td><td>تسريب سياق مستخدم آخر (تنفيذ خاطئ)</td><td>ذاكرة مشتركة بين الجلسات إن أُسيء إدارتها</td></tr>
+<tr><td>رأس المخرجات</td><td>LLM05</td><td>ناتج نصي يُستهلك لاحقاً كأمر/كود</td></tr>
+<tr><td>توزيع الأوزان</td><td>سلسلة توريد</td><td>ملفات تحميل غير موثوقة</td></tr>
+</tbody></table>
+<p>الخلاصة البنيوية: <strong>النموذج لا يميز &quot;تعليماً&quot; من &quot;بيانات&quot;</strong> — كلها رموز في نفس القناة. كل حماية لاحقة (المجلد 06/08) هي إعادة إدخال &quot;دلالة الامتياز&quot; من خارج النموذج: فصل رسائل، عزل سياق، بوابة مخرجات.</p>
+<h2 id="sec-6">خلاصة الفصل</h2>
+<ul>
+<li>الانتباه = استعلامات/مفاتيح/قيم بأوزان صلة؛ √d_k وقناع سببي وMulti-Head.</li>
+<li>كتلة = انتباه + FFN + Residual + LayerNorm، مكررة بعمق.</li>
+<li>استراتيجيات العينة تتحكم بالتذبذب — ولهذا تُقاس الهجمات بإحصاءات لا محاولة.</li>
+<li>البنية لا تميز التعليمات من البيانات — النقطة الأمنية المركزية لكل الموسوعة.</li>
+</ul>
+<h2 id="sec-7">أسئلة وتدريبات</h2>
+<p><strong>س1.</strong> لماذا نقسم QKᵀ على √d_k؟</p>
+<p><strong>ج:</strong> لأن حاصل الضرب النقطي يكبر مع البعد فيدفع softmax للتشبع (تدرجات شبه معدومة)؛ القسمة تحفظ درجات بمدى صالح للتدريب.</p>
+<p><strong>س2.</strong> ما وظيفة القناع السببي؟</p>
+<p><strong>ج:</strong> في التوليد يمنع الرمز i من الانتباه لما بعد i — حفاظاً على التوليد التتابعي الشرعي وبلا &quot;غش مستقبلي&quot; أثناء التدريب.</p>
+<p><strong>س3.</strong> كيف تعني الحرارة بتقييم مقاومة الحقن؟</p>
+<p><strong>ج:</strong> حرارة عالية = تذبذب مخرجات؛ محاولة واحدة قد تفشل بالمصادفة. التقييم الجدّي يكرر (مثلاً 5-10 مرات) ويقيس معدل النجاح — كما تفعل مختبراتنا التي تسجل نسباً لا حالات مفردة.</p>
+<p><strong>س4.</strong> لماذا &quot;لا تمييز داخل البنية&quot; يجعل الاعتماد على توجيه النظام وحده دفاعاً هشاً؟</p>
+<p><strong>ج:</strong> لأن التوجيه نص كسائر النصوص؛ يمكن تجاوزه بإعادة صياغة أو حقن عبر محتوى. الدفاع الصلب يضيف حدوداً خارجية: فصل رسائل، معالجة سياق غير موثوق، بوابة مخرجات.</p>
+<h2 id="sec-8">مصطلحات الفصل</h2>
+<table class="kb-table"><thead><tr><th>المصطلح</th><th>English</th><th>التعريف</th></tr></thead><tbody>
+<tr><td>الانتباه الذاتي</td><td>Self-Attention</td><td>صلة كل رمز بكل الرموز</td></tr>
+<tr><td>استعلام/مفتاح/قيمة</td><td>Query/Key/Value</td><td>الإسقاطات الثلاث للانتباه</td></tr>
+<tr><td>الرؤوس المتعددة</td><td>Multi-Head</td><td>أنماط انتباه متوازية</td></tr>
+<tr><td>القناع السببي</td><td>Causal Mask</td><td>منع رؤية المستقبل</td></tr>
+<tr><td>التغذية الأمامية</td><td>FFN</td><td>شبكة موضعية بعد الانتباه</td></tr>
+<tr><td>البقايا</td><td>Residual Connections</td><td>مسارات تجاوز تستقر التدريب العميق</td></tr>
+<tr><td>تطبيع الطبقة</td><td>LayerNorm</td><td>توحيد مقياس الحالات</td></tr>
+<tr><td>KV Cache</td><td>KV Cache</td><td>تخزين مفاتيح/قيم لتسريع التوليد</td></tr>
+<tr><td>درجة الحرارة</td><td>Temperature</td><td>تمدد/تقلص توزيع العينة</td></tr>
+<tr><td>Top-p/Nucleus</td><td>Nucleus Sampling</td><td>عينة من كتلة احتمال تراكمية</td></tr>
+</tbody></table>
+<h2 id="sec-9">مراجع الفصل</h2>
+<ol>
+<li>Vaswani, A. et al. (2017). <em>Attention Is All You Need</em>. NeurIPS.</li>
+<li>Devlin et al. (2018). <em>BERT</em> — نمط Encoder-only.</li>
+<li>Brown et al. (2020). <em>Language Models are Few-Shot Learners</em> — نمط Decoder-only.</li>
+<li>Hugging Face Documentation — تفاصيل تنفيذية (attention implementation, sampling).</li>
+</ol>
+<div class="nav"><a href="../../book/volume-03-model-architecture/chapter-02-neural-networks.html">→ الفصل الثاني: الشبكات العصبية من الداخل</a><a href="../../book/volume-03-model-architecture/chapter-04-training-finetuning.html">الفصل الرابع: التدريب والضبط الدقيق والت ←</a></div>
+</div>
+</body>
+</html>

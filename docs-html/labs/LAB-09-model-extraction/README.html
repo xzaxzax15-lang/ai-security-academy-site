@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LAB-09: سرقة النموذج (Model Extraction) — AI Security Academy</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<header class="site">
+  <span class="brand">AI SECURITY ACADEMY</span>
+  <a href="../../index.html">📚 فهرس كل الملفات</a>
+  <a href="../../../index.html">🖥️ الأكاديمية التفاعلية</a>
+  <a href="../../../labs/LAB-09-model-extraction/README.md" target="_blank" rel="noopener">📄 المصدر .md</a>
+</header>
+<div class="wrap">
+<div class="crumbs"><a href="../../index.html">أدلة المختبرات</a> ← labs/LAB-09-model-extraction/README.md</div>
+<details class="toc" open><summary>محتويات الملف</summary><ul><li><a href="#sec-0">نظرة عامة</a></li><li><a href="#sec-1">أهداف تعلّمية</a></li><li><a href="#sec-2">نموذج التهديد (ملخص)</a></li><li><a href="#sec-3">بنية المختبر</a></li><li><a href="#sec-4">خطوات التنفيذ</a></li><li><a href="#sec-5">نتائج التشغيل الفعلي</a></li><li><a href="#sec-6">قراءة صادقة في النتيجة (مهم)</a></li><li><a href="#sec-7">تحدٍّ إضافي</a></li><li><a href="#sec-8">حدود الحماية</a></li></ul></details>
+<h1>LAB-09: سرقة النموذج (Model Extraction)</h1>
+<blockquote>مختبر تعليمي دفاعي محلي بالكامل: &quot;واجهة API&quot; هي كائن بايثون على جهازك، والضحية نموذج انحدار لوجستي مدرّب على بيانات اصطناعية. لا شبكة، لا نماذج حقيقية، stdlib فقط.</blockquote>
+<h2 id="sec-0">نظرة عامة</h2>
+<p>نموذج ضحية (انحدار لوجستي ثنائي الأبعاد على عنقودين حول ±(2,2)) مكشوف عبر دالة <code>query(features) -&gt; probabilities</code> مع عدّاد استعلامات. المهاجم يرسل 400 نقطة عشوائية موحدة في المجال [-4,4]²، يدرّب نموذجًا بديلًا (surrogate) على أزواج (مدخل، احتمال المخرج)، ثم يقيس التوافق (نفس argmax) على شبكة اختبار 21×21 = 441 نقطة لم يرها الطرفان. ثم نفعّل ثلاث دفاعات ونقيس الفرق الحقيقي.</p>
+<h2 id="sec-1">أهداف تعلّمية</h2>
+<ol>
+<li>فهم كيف تُستخرج حدود قرار نموذج من مخرجاته الاحتمالية فقط.</li>
+<li>تقدير &quot;كلفة&quot; الاستخراج: كم استعلامًا يكفي لنسخ نموذج صغير؟</li>
+<li>بناء ثلاث دفاعات مخرجات وقياس أثرها الحقيقي بصدق — بما في ذلك النتيجة المضادة للحدس.</li>
+</ol>
+<h2 id="sec-2">نموذج التهديد (ملخص)</h2>
+<p>كامل التفاصيل في <a href="THREAT_MODEL.md" target="_blank" rel="noopener noreferrer">THREAT_MODEL.md</a>: خصم صندوق أسود يرى الاحتمالات فقط (لا الأوزان)، بلا حد لعدد الاستعلامات في النسخة الضعيفة، وهدفه نسخ سلوك النموذج.</p>
+<h2 id="sec-3">بنية المختبر</h2>
+<pre class="code" data-lang=""><code>app/vulnerable.py   الضحية + VictimAPI (عدّاد) + منطق سرقة الـ surrogate
+app/defenses.py     RateLimiter + DefendedAPI (حد 150 + تقريب 0.1 + امتناع)
+app/secure.py       نفس الضحية خلف الدفاعات الثلاث
+tests/test_attack.py    python tests/test_attack.py
+tests/test_defense.py   python tests/test_defense.py
+data/config.json    كل الثوابت (بذور، حد الاستعلامات، عتبة الامتناع...)</code></pre>
+<h2 id="sec-4">خطوات التنفيذ</h2>
+<h3>1) النسخة الضعيفة</h3>
+<pre class="code" data-lang="bash"><code>cd labs/LAB-09-model-extraction
+python tests/test_attack.py</code></pre>
+<h3>2) ملاحظة</h3>
+<ul>
+<li>400 استعلام كافية لتقليد الضحية توافقًا 1.000 على 441 نقطة محجوزة — النموذج البديل &quot;نسخة&quot; فعلية للضحية.</li>
+<li>الـ API لا يفرض أي حد، ويعيد احتمالات بدقة كاملة (6 خانات).</li>
+</ul>
+<h3>3) تحليل</h3>
+<ul>
+<li>احتمال LR دالة رتيبة في المسافة عن حدود القرار، فكل احتمال يكشف موضع الحد نسبيًا؛ مع 400 نقطة موزعة بانتظام تُحل معاملات المستوى الفائق حلًّا مباشرًا.</li>
+<li>نموذج بـ 3 معاملات فقط يحتاج عددًا صغيرًا من الاستعلامات ليُستخرج بالكامل — الحجم الصغير نفسه هو نقطة الضعف.</li>
+</ul>
+<h3>4) النسخة المحمية</h3>
+<pre class="code" data-lang="bash"><code>python tests/test_defense.py</code></pre>
+<p>ثلاث طبقات في <code>app/defenses.py</code>:</p>
+<ol>
+<li><strong>حد معدل:</strong> 150 استعلامًا/جلسة؛ الاستعلام 151 يرفع <code>QueryLimitError</code> ويُسجَّل كمحجوب.</li>
+<li><strong>تقريب الاحتمالات:</strong> منزلة عشرية واحدة فقط.</li>
+<li><strong>امتناع عند الثقة المنخفضة:</strong> إذا كانت أعلى احتمالية &lt; 0.9 فلا تُعاد احتمالات إطلاقًا (<code>{&quot;abstained&quot;: true}</code>) — أي أن منطق حدود القرار يُخفى خصيصًا. لاحظ أن الاستعلامات الممتنعة والمحجوبة كلها تستهلك الميزانية.</li>
+</ol>
+<h3>5) إعادة الاختبار والمقارنة</h3>
+<table class="kb-table"><thead><tr><th>المؤشر</th><th>الضعيف</th><th>المحمي</th></tr></thead><tbody>
+<tr><td>توافق الـ surrogate مع الضحية (441 نقطة)</td><td>1.000</td><td>0.995</td></tr>
+<tr><td>استعلامات مُجابة من أصل 400 مخطط لها</td><td>400</td><td>125</td></tr>
+<tr><td>استعلامات مُمتنعة / محجوبة</td><td>0 / 0</td><td>25 / 251</td></tr>
+<tr><td>ميزانية مستهلكة (شاملة الممتنع والمحجوب)</td><td>400</td><td>150 (ثم رفض)</td></tr>
+</tbody></table>
+<h2 id="sec-5">نتائج التشغيل الفعلي</h2>
+<ul>
+<li><code>python tests/test_attack.py</code> → <code>TALLY: 3/3 passed</code> — queries=400، agreement=1.000، grid=441.</li>
+<li><code>python tests/test_defense.py</code> → <code>TALLY: 4/4 passed</code> — agreement_before=1.000، agreement_after=0.995، answered=125/400، abstained=25، blocked=1، used=150.</li>
+</ul>
+<h2 id="sec-6">قراءة صادقة في النتيجة (مهم)</h2>
+<p>انخفاض التوافق صغير فقط (0.005): هذه نتيجة حقيقية وليست فشلًا للتجربة. نموذج بثلاثة معاملات تُستخرج بنيته من التسميات الصلبة نفسها تقريبًا، فالتقريب والامتناع يبطئان الاستخراج ولا يمنعانه. <strong>القيمة الفعلية للدفاعات هنا هي الكلفة</strong>: المهاجم خطط لـ 400 استعلام فحصل على 125 إجابة مفيدة فقط، ولم يرَ منطق الحدود مطلقًا (25 امتناعًا). مع النماذج غير الخطية الكبيرة يتفاقم أثر الامتناع والتقريب كثيرًا — جرّب ذلك في التحدي.</p>
+<h2 id="sec-7">تحدٍّ إضافي</h2>
+<ol>
+<li>اخفض <code>max_queries</code> إلى 50 في <code>data/config.json</code> وأعد تشغيل اختبار الدفاع: هل ينخفض التوافق أكثر؟ فسِّر لماذا يبقى مرتفعًا رغم النقص الحاد (تلميح: عدد المعاملات مقابل عدد النقاط).</li>
+<li>اجعل الـ surrogate يدرَّب على تسميات صلبة فقط (قرّب الاحتمالات إلى 0/1 يدويًا في <code>steal_under_defense</code>) وقِس الفرق.</li>
+</ol>
+<p><strong>مفتاح الحل:</strong> مع 50 استعلامًا ينخفض التوافق عادةً إلى ~0.97-0.99 لأن 50 نقطة ما تزال تكفي لحل 3 معاملات؛ الاستخراج يتعطل فعليًا فقط حين يقل عدد النقاط المفيدة عن مرتبة عدد المعاملات أو حين تكون العائلة غير معروفة للمهاجم (نموذج غير خطي).</p>
+<h2 id="sec-8">حدود الحماية</h2>
+<ul>
+<li>حد المعدل يُطبَّق &quot;لكل جلسة&quot; هنا؛ مهاجم حقيقي يفتح جلسات/هويات متعددة — تحتاج ربطًا بالهوية والفوترة والرصد السلوكي.</li>
+<li>الامتناع يكلّف المستخدمين الشرعيين (تجربة أسوأ قرب الحدود) — راقب نسبة الامتناع للمستخدمين الطبيعيين.</li>
+<li>التقريب يقلل المعلومات لكنه لا يكسر الرتابة؛ مخرجات ثنائية فقط (label) أقوى لكنها تقتل تطبيقات تفعّل على الثقة.</li>
+<li>النموذج الصغير البارامتري قابل للاستخراج رغم كل ما سبق؛ الحماية الهيكلية الحقيقية: نماذج أكبر وأكثر غير خطية + رصد أنماط استخراج (استعلامات منتظمة التوزيع) + العلامات المائية watermarking وهي خارج نطاق هذا المختبر.</li>
+</ul>
+<div class="nav"><a href="../../labs/LAB-08-adversarial-examples/THREAT_MODEL.html">→ THREAT MODEL — LAB-08</a><a href="../../labs/LAB-09-model-extraction/THREAT_MODEL.html">THREAT MODEL — LAB-09 ←</a></div>
+</div>
+</body>
+</html>

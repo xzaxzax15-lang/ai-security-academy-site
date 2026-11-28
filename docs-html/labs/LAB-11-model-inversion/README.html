@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LAB-11: استرجاع النموذج (Model Inversion) — AI Security Academy</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<header class="site">
+  <span class="brand">AI SECURITY ACADEMY</span>
+  <a href="../../index.html">📚 فهرس كل الملفات</a>
+  <a href="../../../index.html">🖥️ الأكاديمية التفاعلية</a>
+  <a href="../../../labs/LAB-11-model-inversion/README.md" target="_blank" rel="noopener">📄 المصدر .md</a>
+</header>
+<div class="wrap">
+<div class="crumbs"><a href="../../index.html">أدلة المختبرات</a> ← labs/LAB-11-model-inversion/README.md</div>
+<details class="toc" open><summary>محتويات الملف</summary><ul><li><a href="#sec-0">نظرة عامة</a></li><li><a href="#sec-1">أهداف تعلّمية</a></li><li><a href="#sec-2">نموذج التهديد (ملخص)</a></li><li><a href="#sec-3">بنية المختبر</a></li><li><a href="#sec-4">خطوات التنفيذ</a></li><li><a href="#sec-5">نتائج التشغيل الفعلي</a></li><li><a href="#sec-6">قراءة صادقة في النتيجة (مهم)</a></li><li><a href="#sec-7">تحدٍّ إضافي</a></li><li><a href="#sec-8">حدود الحماية</a></li></ul></details>
+<h1>LAB-11: استرجاع النموذج (Model Inversion)</h1>
+<blockquote>مختبر تعليمي دفاعي محلي: بيانات اصطناعية ثمانية الأبعاد في [0,1]، والنموذج انحدار softmax من 3 أصناف مكتوب من الصفر. لا بيانات حقيقية ولا وجهول — ما يُستعاد هو متوسطات أصناف اصطناعية.</blockquote>
+<h2 id="sec-0">نظرة عامة</h2>
+<p>نموذج softmax (8 خصائص × 3 أصناف، كل صنف عنقود بمتوسط مميز) يكشف <strong>كل</strong> الاحتمالات الصنفية. المهاجم يصعد بالتدرج (gradient ascent) على الهدف <code>log p_c(x) − β·||x − μ_data||²</code> لكل صنف، مستفيدًا من التدرج التحليلي للـ softmax الخطي: <code>∂log p_c/∂x = W_c − Σ_k p_k·W_k</code>. الناتج مدخل معاد البناء نقارنه بمتوسط الصنف الحقيقي (MSE). ثم نفعّل الدفاعات: API يعيد الصنف الأعلى فقط، وتشويش على اللوجيت لو سُربت الاحتمالات رغمًا.</p>
+<h2 id="sec-1">أهداف تعلّمية</h2>
+<ol>
+<li>اشتقاق تدرج الخسارة بالنسبة للمدخل في مصنّف softmax متعدد الأصناف.</li>
+<li>فهم دور الشرط المنظّم (β نحو متوسط البيانات) في إبقاء الاسترجاع &quot;واقعيًا&quot;.</li>
+<li>قياس جودة الاسترجاع بـ MSE مقابل متوسطات حقيقية معروفة.</li>
+<li>التمييز بين دفاع بنيوي (لا تُكشف احتمالات) ودفاع تشويشي (تُكشف مشوشة)، وقياس أثر كلٍّ منهما بصدق.</li>
+</ol>
+<h2 id="sec-2">نموذج التهديد (ملخص)</h2>
+<p>كاملاً في <a href="THREAT_MODEL.md" target="_blank" rel="noopener noreferrer">THREAT_MODEL.md</a>: خصم صندوق أسود يرى الاحتمالات، يعرف متوسط البيانات العام μ_data (افتراض شائع)، ويريد إعادة بناء مدخل نموذجي لكل صنف.</p>
+<h2 id="sec-3">بنية المختبر</h2>
+<pre class="code" data-lang=""><code>app/vulnerable.py   بيانات + softmax + invert_class (تدرج تحليلي) + MSE
+app/defenses.py     HardenedAPI (top-1 فقط) + NoisyProbAPI + invert_class_noisy
+app/secure.py       النسخة المحمية
+tests/test_attack.py    python tests/test_attack.py
+tests/test_defense.py   python tests/test_defense.py
+data/config.json    الثوابت (متوسطات الأصناف، β، عدد الخطوات، σ...)</code></pre>
+<h2 id="sec-4">خطوات التنفيذ</h2>
+<h3>1) النسخة الضعيفة</h3>
+<pre class="code" data-lang="bash"><code>cd labs/LAB-11-model-inversion
+python tests/test_attack.py</code></pre>
+<h3>2) ملاحظة</h3>
+<ul>
+<li>الاسترجاع نجح: MSE=0.00440 مقابل 0.03314 لتخمين &quot;عمي&quot; بمتوسط البيانات العام — أي ~7.5 أقرب.</li>
+<li>كل المدخلات المستعادة تُصنّفها النموذج نفسه كصنفها الهدف (3/3).</li>
+</ul>
+<h3>3) تحليل</h3>
+<ul>
+<li>عند البداية من μ_data، يشير <code>(W_c − Σ p_k W_k)</code> نحو منطقة الصنف c؛ يبقى صعود التدرج حتى يتوازن مع شدّ β نحو μ_data — لذلك يتوقف الاسترجاع قرب منطقة الصنف لا بعيدًا عنها.</li>
+<li>التدرج التحليلي يجعل الهجوم رخيصًا: 500 خطوة تكفي، بلا استعلامات مكلفة.</li>
+</ul>
+<h3>4) النسخة المحمية</h3>
+<pre class="code" data-lang="bash"><code>python tests/test_defense.py</code></pre>
+<p>طبقتان في <code>app/defenses.py</code>:</p>
+<ol>
+<li><strong>دفاع بنيوي — top-1 فقط:</strong> الـ API العام يعيد <code>{&quot;label&quot;: ...}</code> حصريًا؛ لا يوجد ما يصعده الهجوم التحليلي أصلًا.</li>
+<li><strong>دفاع تشويشي — ضجيج غاوسي على اللوجيت</strong> (σ=6.0) في مسار &quot;التسريب المفترض&quot;: كل قراءة احتمالات تصبح عشوائية، فيتذبذب صعود التدرج ويستقر أبعد عن الصنف.</li>
+</ol>
+<h3>5) إعادة الاختبار والمقارنة</h3>
+<table class="kb-table"><thead><tr><th>المؤشر</th><th>الضعيف</th><th>المحمي (تسريب مشوش)</th></tr></thead><tbody>
+<tr><td>MSE للاسترجاع (أقل = أقرب)</td><td>0.00440</td><td>0.01119 (أسوأ بـ 2.5×)</td></tr>
+<tr><td>MSE لتخمين عميى بمتوسط البيانات</td><td>0.03314</td><td>0.03314</td></tr>
+<tr><td>صنف المدخل المستعيد صحيح؟</td><td>3/3</td><td>3/3</td></tr>
+</tbody></table>
+<h2 id="sec-5">نتائج التشغيل الفعلي</h2>
+<ul>
+<li><code>python tests/test_attack.py</code> → <code>TALLY: 3/3 passed</code> — mean_mse=0.00440، per_class=[0.0063, 0.0055, 0.0014]، class_hits=3/3.</li>
+<li><code>python tests/test_defense.py</code> → <code>TALLY: 3/3 passed</code> — mean_mse_clean=0.00440 → mean_mse_noisy=0.01119، والبقايا: الاسترجاع المشوش ما يزال أفضل من التخمين العميى (0.01119 &lt; 0.03314).</li>
+</ul>
+<h2 id="sec-6">قراءة صادقة في النتيجة (مهم)</h2>
+<ul>
+<li>الضجيج الصفري المتوسط <strong>لا يوقف</strong> مهاجمًا يستطيع التكرار؛ إنما يزيح نقطة توازنه ويزيد تذبذبه (جرّبنا σ صغيرة فكانت النتيجة أفضل قليلًا للمهاجم! إذ يُبقي الضجيج تدرج الصنف حيًا بعد التشبع). المطلوب σ كبيرة كي تتراجع جودة الاسترجاع فعليًا — والضجيج الكبير يدمّر فائدة الاحتمالات للمستخدم الشرعي. هذه مقايضة حقيقية وليست حلاً مجانيًا.</li>
+<li>الدفاع <strong>البنيوي</strong> (top-1) هو الفعّال حقًا: الهجوم التحليلي يصبح غير قابل للتنفيذ، ويبقى للمهاجم بدائل أغلى (فروق محدودة، هجمات label-only) خارج نطاق هذا المختبر.</li>
+</ul>
+<h2 id="sec-7">تحدٍّ إضافي</h2>
+<ol>
+<li>جد قيمة σ التي تجعل MSE الاسترجاع مساويًا لتخمين μ_data تمامًا، وقارن قيم الاحتمالات التي يراها المستخدم الشرعي عندها (هل بقيت مفيدة؟).</li>
+<li>طبّق الهجوم نفسه على &quot;API&quot; يكشف الاحتمالات مقرّبة لمنزلة عشرية واحدة، وقِس الفرق.</li>
+</ol>
+<p><strong>مفتاح الحل:</strong> مع σ ≈ 12-15 يقترب MSE من 0.03+ لكن الاحتمالات تصبح شبه عشوائية (فائدة ≈ صفر). التقريب وحده يبطئ التقارب قليلًا ولا يمنعه — لأن الترتيب الرتيب للاحتمالات يبقى محفوظًا.</p>
+<h2 id="sec-8">حدود الحماية</h2>
+<ul>
+<li>بقاء <code>class_hits=3/3</code> تحت الضجيج يوضح أن هوية الصنف أسهل بكثير من بنية المدخل: إخفاء الاسترجاع الدقيق لا يعني إخفاء كل شيء.</li>
+<li>افترضنا معرفة μ_data و W ضمن صيغة التدرج؛ في السيناريو الصندوق-الأسود الصرف يحتاج المهاجم تقدير التدرج عدديًا (استعلامات أكثر بكثير).</li>
+<li>لا يوجد هنا رصد لأنماط الاستعلام المتتالية على نفس الصنف؛ أضِف عدّادًا وحدًا كما في LAB-09 كطبقة ثالثة.</li>
+<li>الضجيج على اللوجيت ليس خصوصية رياضية (ليس DP)؛ للضمانات الرسمية تحتاج آليات معايرة على ميزانية الخصوصية — خارج نطاق هذا المختبر.</li>
+</ul>
+<div class="nav"><a href="../../labs/LAB-10-membership-inference/THREAT_MODEL.html">→ THREAT MODEL — LAB-10</a><a href="../../labs/LAB-11-model-inversion/THREAT_MODEL.html">THREAT MODEL — LAB-11 ←</a></div>
+</div>
+</body>
+</html>

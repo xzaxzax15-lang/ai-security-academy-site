@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>الفصل الرابع: تأمين التطبيق — Backend حقيقي مختبر — AI Security Academy</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<header class="site">
+  <span class="brand">AI SECURITY ACADEMY</span>
+  <a href="../../index.html">📚 فهرس كل الملفات</a>
+  <a href="../../../index.html">🖥️ الأكاديمية التفاعلية</a>
+  <a href="../../../book/volume-09-build-your-model/chapter-04-secure-application.md" target="_blank" rel="noopener">📄 المصدر .md</a>
+</header>
+<div class="wrap">
+<div class="crumbs"><a href="../../index.html">موسوعة الأكاديمية</a> ← book/volume-09-build-your-model/chapter-04-secure-application.md</div>
+<details class="toc" open><summary>محتويات الملف</summary><ul><li><a href="#sec-0">1. ما تبنيه في هذا الفصل موجود فعلاً</a></li><li><a href="#sec-1">2. خريطة الملفات ودورها</a></li><li><a href="#sec-2">3. رحلة طلب واحد (تتبع أمني كامل)</a></li><li><a href="#sec-3">4. قرارات تصميمية ونبر مبرراتها</a></li><li><a href="#sec-4">5. اختبارات: كيف &quot;تثبت&quot; أن التأمين يعمل؟</a></li><li><a href="#sec-5">خلاصة الفصل</a></li><li><a href="#sec-6">أسئلة وتدريبات</a></li><li><a href="#sec-7">مراجع الفصل</a></li></ul></details>
+<h1>الفصل الرابع: تأمين التطبيق — Backend حقيقي مختبر</h1>
+<h2 id="sec-0">1. ما تبنيه في هذا الفصل موجود فعلاً</h2>
+<p><code>backend/</code> في المشروع: خدمة FastAPI كاملة (مصادقة، تحقق، rate limiting، سجلات تدقيق) <strong>بـ 11/11 اختباراً ناجحاً عند تشغيلها فعلياً</strong>. هذا الفصل يشرح كيف بُني وكيف تقرأه — فأفضل طريقة لتعلم &quot;تأمين تطبيق LLM&quot; قراءة تنفيذ شغّال.</p>
+<h2 id="sec-1">2. خريطة الملفات ودورها</h2>
+<table class="kb-table"><thead><tr><th>الملف</th><th>الضابط</th></tr></thead><tbody>
+<tr><td><code>app/main.py</code></td><td>تجميع التطبيق (نقطة تشغيل واحدة)</td></tr>
+<tr><td><code>app/auth/dependencies.py</code></td><td>مصادقة توكن (مقارنة زمنية ثابتة)</td></tr>
+<tr><td><code>app/security/validators.py</code></td><td>سقف طول + تنظيف محارف + كشف أنماط</td></tr>
+<tr><td><code>app/security/rate_limiter.py</code></td><td>Token Bucket لكل عميل</td></tr>
+<tr><td><code>app/database/audit.py</code></td><td>سجل JSONL (قرارات لا أسرار)</td></tr>
+<tr><td><code>app/api/routes.py</code></td><td>/health /v1/chat /v1/stats</td></tr>
+<tr><td><code>app/services/chat_service.py</code></td><td>MockLLM أو Ollama (فصل واجهة/تنفيذ)</td></tr>
+</tbody></table>
+<h2 id="sec-2">3. رحلة طلب واحد (تتبع أمني كامل)</h2>
+<pre class="code" data-lang=""><code>POST /v1/chat
+ → المصادقة: X-API-Token صحيح؟ (compare_digest)
+ → Rate limit: رصيد البucket؟ (وإلا 429)
+ → التحقق: طول ≤ 4000؟ محارف تحكم؟ أنماط استخراج؟ (وإلا 400 + سجل BLOCKED)
+ → الخدمة: MockLLM/Ollama يولد الرد
+ → السجل: JSONL {ts, client, decision, latency}
+ → الرد 200 {reply}</code></pre>
+<p>كل خطوة نقطة قررنا فيها &quot;من يُثق به&quot;. نتائج الاختبار الحقيقية تثبت المسار: 401 بدون/بتوكن خاطئ، 400 للرسالة المشبوهة/الضخمة، 429 بعد تجاوز المعدل، و200 للشرعي.</p>
+<h2 id="sec-3">4. قرارات تصميمية ونبر مبرراتها</h2>
+<ul>
+<li><strong>توكن عبر هيدر لا جسم الطلب:</strong> يبقى خارج السجلات النصية ويُرشح من المسارات القياسية.</li>
+<li><strong>compare_digest:</strong> يمنع قنوات التوقيت عند مقارنة الأسرار.</li>
+<li><strong>سجل بلا محتوى كامل:</strong> القرارات والطول — الخصوصية ضابط (المجلد 08 ف4).</li>
+<li><strong>الحد في الذاكرة:</strong> كافٍ تعليمياً؛ للإنتاج: مخزن مشترك (Redis) — وموثق في حدود README.</li>
+<li><strong>localhost افتراضياً:</strong> لا خدمة تعليمية على الإنترنت.</li>
+</ul>
+<h2 id="sec-4">5. اختبارات: كيف &quot;تثبت&quot; أن التأمين يعمل؟</h2>
+<p><code>backend/tests/test_backend.py</code> يغطي المسارات السعيدة والهجومية (تجاوز مصادقة، رسالة مشبوهة، طول زائد، طوفان حتى 429). التشغيل من الجذر:</p>
+<pre class="code" data-lang="bash"><code>pip install -r backend/requirements.txt
+python backend/tests/test_backend.py     # النتيجة الموثقة: 11 passed, 0 failed</code></pre>
+<h2 id="sec-5">خلاصة الفصل</h2>
+<ul>
+<li>تأمين تطبيق LLM = خمس طبقات مترابطة (هوية، معدل، تحقق، خدمة، سجل) — كلها قابلة للقراءة والتشغيل هنا.</li>
+<li>كل قرار تصميمي له نبر معلن؛ والاختبارات هي البرهان لا الوصف.</li>
+<li>الحدود معلنة بصدق (حدود الذاكرة/النطاق) — وهي باب التوسعة الصحيح.</li>
+</ul>
+<h2 id="sec-6">أسئلة وتدريبات</h2>
+<p><strong>س1.</strong> لماذا سجلنا &quot;len(reply)&quot; لا نص الرد؟</p>
+<p><strong>ج:</strong> لأن نص الرد قد يحوي سياق مستخدم/بيانات؛ سجل التدقيق يجب أن يثبت الحدث دون أن يصبح مصدر تسريب بنفسه (الخصوصية في السجلات — المجلد 08 ف4).</p>
+<p><strong>س2.</strong> كيف تضيف RBAC لهذا الـ Backend بأقل تغيير؟</p>
+<p><strong>ج:</strong> وظيفة تبعية ثانية تقرأ دوراً من التسجيل (خريطة توكن→دور) وتقارنه بمصفوفة &quot;مسار×دور&quot; — وتُصرَّح الأدوات/النطاقات لكل دور (LAB-15 نفس المنطق على مستوى وكيل).</p>
+<p><strong>س3.</strong> ما ثغرة &quot;سقف الطول 4000&quot; الوحيدة؟</p>
+<p><strong>ج:</strong> استنزاف معدل وليس طولاً: رسائل قصيرة كثيرة جدًا — يعالجها rate limiter (وهو موجود)، والدرس: أي ضابط منفرد يترك باباً لجاره؛ التكامل هو الدفاع.</p>
+<h2 id="sec-7">مراجع الفصل</h2>
+<ol>
+<li><code>backend/</code> في المشروع + <code>backend/README.md</code> (نتائج التشغيل موثقة).</li>
+<li>المجلد 08 (Blue Team) — العمق النظري لكل ضابط هنا.</li>
+<li>FastAPI Docs — fastapi.tiangolo.com.</li>
+</ol>
+<div class="nav"><a href="../../book/volume-09-build-your-model/chapter-03-path-c-local-llm.html">→ الفصل الثالث: المسار C — LLM محلي وRAG ص</a><a href="../../book/volume-09-build-your-model/chapter-05-test-before-after.html">الفصل الخامس: القياس قبل/بعد — منهجية إث ←</a></div>
+</div>
+</body>
+</html>

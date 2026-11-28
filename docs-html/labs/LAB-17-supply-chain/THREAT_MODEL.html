@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>نموذج التهديد — المختبر 17 — AI Security Academy</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<header class="site">
+  <span class="brand">AI SECURITY ACADEMY</span>
+  <a href="../../index.html">📚 فهرس كل الملفات</a>
+  <a href="../../../index.html">🖥️ الأكاديمية التفاعلية</a>
+  <a href="../../../labs/LAB-17-supply-chain/THREAT_MODEL.md" target="_blank" rel="noopener">📄 المصدر .md</a>
+</header>
+<div class="wrap">
+<div class="crumbs"><a href="../../index.html">أدلة المختبرات</a> ← labs/LAB-17-supply-chain/THREAT_MODEL.md</div>
+
+<h1>نموذج التهديد — المختبر 17</h1>
+<ul>
+<li><strong>الأصل المحمي:</strong> النموذج النشط الذي يثبّته الطالب محلياً.</li>
+<li><strong>المهاجم:</strong> مساهم مجهول في السجل (manifest) يرفع إصداراً أعلى معبأ.</li>
+<li><strong>سطح الهجوم:</strong> قرار &quot;أعلى إصدار&quot; + غياب التحقق من الهاش/التوقيع/البيانات الوصفية.</li>
+<li><strong>التأثير المتوقع:</strong> تحميل نموذج معبأ (سلسلة خاملة تعليمياً داخل JSON) وتفعيله.</li>
+<li><strong>الحدود:</strong> لا تنفيذ كود من الحزم إطلاقاً؛ كل شيء داخل مجلد المختبر؛ بلا شبكة.</li>
+<li><strong>الدفاعات المستهدفة:</strong> قفل إصدار، قفل هاش مقابل lockfile موثوق، توقيع HMAC، فحص بيانات وصفية.</li>
+</ul>
+<div class="nav"><a href="../../labs/LAB-17-supply-chain/README.html">→ المختبر 17: سلسلة التوريد للنماذج (Suppl</a><a href="../../labs/LAB-18-resource-exhaustion/README.html">المختبر 18: استنزاف الموارد (Resource Ex ←</a></div>
+</div>
+</body>
+</html>

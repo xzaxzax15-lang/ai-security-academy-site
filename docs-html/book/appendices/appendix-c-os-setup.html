@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>الملحق C: قائمة تحقق الإعداد الكامل — Windows 11 وKali Linux — AI Security Academy</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<header class="site">
+  <span class="brand">AI SECURITY ACADEMY</span>
+  <a href="../../index.html">📚 فهرس كل الملفات</a>
+  <a href="../../../index.html">🖥️ الأكاديمية التفاعلية</a>
+  <a href="../../../book/appendices/appendix-c-os-setup.md" target="_blank" rel="noopener">📄 المصدر .md</a>
+</header>
+<div class="wrap">
+<div class="crumbs"><a href="../../index.html">موسوعة الأكاديمية</a> ← book/appendices/appendix-c-os-setup.md</div>
+<details class="toc" open><summary>محتويات الملف</summary><ul><li><a href="#sec-0">الجزء الأول: Windows 11</a></li><li><a href="#sec-1">الجزء الثاني: Kali Linux</a></li><li><a href="#sec-2">الجزء الثالث: تحقق نهائي (كلا النظامين)</a></li><li><a href="#sec-3">ملاحظات عامة</a></li></ul></details>
+<h1>الملحق C: قائمة تحقق الإعداد الكامل — Windows 11 وKali Linux</h1>
+<blockquote>قائمة تحقق تشغيلية من الصفر حتى أول مختبر، مع حلول الأعطال الشائعة. النسخة الآلية: <code>scripts/setup-windows.ps1</code> و<code>scripts/setup-kali.sh</code> — استخدم هذا الملحق للفهم اليدوي ولحل المشاكل.</blockquote>
+<hr>
+<h2 id="sec-0">الجزء الأول: Windows 11</h2>
+<h3>قائمة التحقق</h3>
+<ul>
+<li>[ ] <strong>Python 3.11+ مثبت:</strong> حمّل من <code>python.org/downloads</code>، وأثناء التثبيت فعّل <strong>Add python.exe to PATH</strong>.</li>
+<li>تحقق: افتح PowerShell ثم <code>py -3 --version</code> أو <code>python --version</code>.</li>
+<li>[ ] <strong>pip يعمل:</strong> <code>python -m pip --version</code>.</li>
+<li>[ ] <strong>Git (اختياري لكن مفيد):</strong> <code>winget install --id Git.Git</code> أو من <code>git-scm.com</code>. تحقق: <code>git --version</code>.</li>
+<li>[ ] <strong>البيئة الافتراضية:</strong> من جذر المشروع:</li>
+</ul>
+<p>```powershell</p>
+<p>py -3 -m venv .venv</p>
+<p>.\.venv\Scripts\Activate.ps1</p>
+<p>```</p>
+<ul>
+<li>[ ] <strong>المتطلبات:</strong> بعد التفعيل:</li>
+</ul>
+<p>```powershell</p>
+<p>python -m pip install -r requirements.txt</p>
+<p>```</p>
+<ul>
+<li>[ ] <strong>أول مختبر:</strong> <code>python labs\LAB-01-prompt-injection\app\vulnerable.py</code> (إن وُجد الملف).</li>
+<li>[ ] <strong>Docker (اختياري):</strong> تثبيت Docker Desktop لاستخدام <code>deployment/docker-compose.yml</code>.</li>
+<li>[ ] <strong>Ollama (اختياري):</strong> من <code>ollama.com</code> لتشغيل نماذج محلية.</li>
+</ul>
+<h3>استكشاف الأخطاء الشائعة (Windows)</h3>
+<table class="kb-table"><thead><tr><th>المشكلة</th><th>السبب</th><th>الحل</th></tr></thead><tbody>
+<tr><td><code>running scripts is disabled on this system</code></td><td>سياسة تنفيذ PowerShell مقيدة</td><td>جلسة واحدة: <code>powershell -ExecutionPolicy Bypass -File scripts\run-windows.ps1</code> أو دائم للمستخدم: <code>Set-ExecutionPolicy -Scope CurrentUser RemoteSigned</code></td></tr>
+<tr><td><code>python</code> يفتح متجر Windows</td><td>اسم <code>python</code> محجوز لـ App Execution Alias</td><td>الإعدادات &gt; تطبيقات &gt; App execution aliases: عطّل python.exe/python3.exe، أو استخدم <code>py -3</code></td></tr>
+<tr><td>أخطاء في أوامر بمسافات في المسار</td><td>مجلد المشروع باسم فيه مسافة (<code>Ai Attacks</code>)</td><td>ضع المسار بين اقتباسين دائماً: <code>cd &quot;C:\Users\ibb\Desktop\Ai Attacks&quot;</code> — سكربتات المشروع تتعامل مع المسافات</td></tr>
+<tr><td>ملفات تبدو بعربية مشوهة في بعض المحررات</td><td>ترميز cp1252 الافتراضي بدل UTF-8</td><td>افتح الملف بترميز UTF-8؛ في PowerShell الحديث استخدم <code>chcp 65001</code> للعرض؛ كل ملفات المشروع UTF-8</td></tr>
+<tr><td><code>ModuleNotFoundError: fastapi</code></td><td>البيئة الافتراضية غير مفعلة أو لم تُثبت المتطلبات</td><td>فعّل <code>.venv</code> ثم <code>pip install -r requirements.txt</code> — أو تعمّد أن مختبرات هذا المشروع تعمل بـ stdlib فقط</td></tr>
+<tr><td><code>venv</code> لا يُنشأ</td><td>حزمة venv ناقصة أو مسار فيه مشاكل</td><td><code>py -3 -m ensurepip --upgrade</code> ثم أعد المحاولة</td></tr>
+</tbody></table>
+<h2 id="sec-1">الجزء الثاني: Kali Linux</h2>
+<h3>قائمة التحقق</h3>
+<ul>
+<li>[ ] <strong>تحديث الفهارس:</strong> <code>sudo apt update</code>.</li>
+<li>[ ] <strong>Python 3 موجود افتراضياً:</strong> تحقق <code>python3 --version</code>. إن لم يوجد: <code>sudo apt install python3</code>.</li>
+<li>[ ] <strong>حزم التطوير المطلوبة:</strong> <code>sudo apt install python3-venv python3-pip git</code> (سكربت الإعداد يسأل قبل التثبيت — لا يفرض شيئاً).</li>
+<li>[ ] <strong>البيئة الافتراضية:</strong></li>
+</ul>
+<p>```bash</p>
+<p>python3 -m venv .venv</p>
+<p>source .venv/bin/activate</p>
+<p>```</p>
+<ul>
+<li>[ ] <strong>المتطلبات:</strong> <code>pip install -r requirements.txt</code>.</li>
+<li>[ ] <strong>أول مختبر:</strong> <code>python3 labs/LAB-01-prompt-injection/app/vulnerable.py</code>.</li>
+<li>[ ] <strong>Docker (اختياري):</strong> <code>sudo apt install docker.io docker-compose-v2</code> ثم أضف نفسك لمجموعة docker.</li>
+<li>[ ] <strong>Ollama (اختياري):</strong> <code>curl -fsSL https://ollama.com/install.sh | sh</code> (راجع التوثيق الرسمي).</li>
+</ul>
+<h3>استكشاف الأخطاء الشائعة (Kali)</h3>
+<table class="kb-table"><thead><tr><th>المشكلة</th><th>السبب</th><th>الحل</th></tr></thead><tbody>
+<tr><td><code>ensurepip is not available</code></td><td>حزمة python3-venv غير مثبتة</td><td><code>sudo apt install python3-venv</code> ثم أعد إنشاء البيئة</td></tr>
+<tr><td><code>externally-managed-environment</code> من pip</td><td>pip نظامي محمي (PEP 668)</td><td>استخدم البيئة الافتراضية دائماً — هذا سبب وجودها في الدليل</td></tr>
+<tr><td><code>sudo: command not found</code> (نادر)</td><td>جلسة root أو sudo غير مثبت</td><td>نفّذ كـ root مباشرة أو <code>apt install sudo</code></td></tr>
+<tr><td>أذونات <code>.venv</code> غريبة</td><td>أنشأته بـ sudo بالخطأ</td><td>احذف <code>.venv</code> وأعد إنشاءه كمستخدم عادي</td></tr>
+<tr><td>نص عربي مشوه في الطرفية</td><td>خط/ترميز الطرفية</td><td>استخدم طرفية تدعم UTF-8 وخطاً عربياً؛ الملفات نفسها سليمة</td></tr>
+</tbody></table>
+<h2 id="sec-2">الجزء الثالث: تحقق نهائي (كلا النظامين)</h2>
+<ul>
+<li>[ ] <code>python tests/smoke_test.py</code> يعمل ويطبع ملخصاً ASCII بلا انهيار (قد تظهر ملاحظات [INFO] لمختبرات غير مكتملة — هذا متوقع أثناء البناء).</li>
+<li>[ ] <code>scripts/test-all.ps1</code> أو <code>scripts/test-all.sh</code> يطبع [PASS]/[FAIL] لكل اختبار وملخصاً نهائياً.</li>
+<li>[ ] الموقع يفتح محلياً (راجع <code>deployment/README.md</code>).</li>
+<li>[ ] لا حاجة لأي تثبيت لإتمام المختبرات: <strong>stdlib فقط</strong>.</li>
+</ul>
+<h2 id="sec-3">ملاحظات عامة</h2>
+<ul>
+<li><strong>UTF-8 دائماً:</strong> كل ملفات المحتوى العربية في المشروع بترميز UTF-8؛ عند إنشاء ملفات جديدة احفظها بترميز UTF-8 (بدون BOM حيث أمكن).</li>
+<li><strong>المسافات في المسار:</strong> اسم المشروع فيه مسافة؛ السكربتات الرسمية تُقتبس المسارات — إن كتبت سكربتاً خاصاً فافعل المثل.</li>
+<li><strong>مخرجات الكونسول ASCII:</strong> سكربتات المشروع تطبع إخراجاً إنجليزياً ASCII فقط لتجنب مشاكل الترميز في الطرفيات المختلفة.</li>
+</ul>
+<div class="nav"><a href="../../book/appendices/appendix-b-tools.html">→ الملحق B: دليل الأدوات المختصر</a><a href="../../book/exports/README.html">Exports — تصدير PDF (معلومة صادقة) ←</a></div>
+</div>
+</body>
+</html>

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>الفصل الخامس: النشر والخدمة — سطح الهجوم التشغيلي — AI Security Academy</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<header class="site">
+  <span class="brand">AI SECURITY ACADEMY</span>
+  <a href="../../index.html">📚 فهرس كل الملفات</a>
+  <a href="../../../index.html">🖥️ الأكاديمية التفاعلية</a>
+  <a href="../../../book/volume-03-model-architecture/chapter-05-deployment-serving.md" target="_blank" rel="noopener">📄 المصدر .md</a>
+</header>
+<div class="wrap">
+<div class="crumbs"><a href="../../index.html">موسوعة الأكاديمية</a> ← book/volume-03-model-architecture/chapter-05-deployment-serving.md</div>
+<details class="toc" open><summary>محتويات الملف</summary><ul><li><a href="#sec-0">1. من دفتر تجارب إلى خدمة</a></li><li><a href="#sec-1">2. العتاد: CPU/GPU/RAM/VRAM بلا خرافات</a></li><li><a href="#sec-2">3. خادم الاستدلال: مكوّن بهويته</a></li><li><a href="#sec-3">4. واجهة API: العقد الرسمي للسطح</a></li><li><a href="#sec-4">5. النشر التدريجي والتراجع</a></li><li><a href="#sec-5">6. قراءة أمنية تشغيلية كاملة: مثال &quot;الوكيل على خادم مشترك&quot;</a></li><li><a href="#sec-6">خلاصة الفصل</a></li><li><a href="#sec-7">أسئلة وتدريبات</a></li><li><a href="#sec-8">مصطلحات الفصل</a></li><li><a href="#sec-9">مراجع الفصل</a></li></ul></details>
+<h1>الفصل الخامس: النشر والخدمة — سطح الهجوم التشغيلي</h1>
+<h2 id="sec-0">1. من دفتر تجارب إلى خدمة</h2>
+<p>النموذج في دفتر يوضح فكرة؛ النموذج في الإنتاج خدمة: عتاد، خادم استدلال، API، صلاحيات، سجلات. الانتقال هو لحظة تفجر سطح الهجوم الكلاسيكي (شبكة/صلاحيات) فوق السطح الذكي (سياق/مخرجات).</p>
+<h2 id="sec-1">2. العتاد: CPU/GPU/RAM/VRAM بلا خرافات</h2>
+<table class="kb-table"><thead><tr><th>المورد</th><th>دوره</th><th>أثره</th></tr></thead><tbody>
+<tr><td>RAM</td><td>تحميل النموذج على CPU</td><td>نماذج صغيرة/مكممة تعمل</td></tr>
+<tr><td>VRAM</td><td>ذاكرة بطاقة الرسوميات</td><td>سرعة الاستدلال وحد حجم النموذج</td></tr>
+<tr><td>GPU</td><td>تسريع مصفوفات</td><td>أضعاف السرعة في التدريب والاستدلال</td></tr>
+<tr><td>Disk</td><td>أوزان + KV Cache</td><td>نماذج 7B مكممة ~4-6GB</td></tr>
+</tbody></table>
+<p>قاعدة الموسوعة: <strong>لا تفترض عتاداً؛ فحص بطاقة النموذج الرسمية أولاً</strong>، وبدائل CPU موجودة (تكميم، نماذج أصغر) — نستخدمها نحن في كل المختبرات عبر MockLLM/نماذج صغيرة حتى تعمل التجارب على أي جهاز.</p>
+<h2 id="sec-2">3. خادم الاستدلال: مكوّن بهويته</h2>
+<p>تشغيل النموذج عملية مستقلة (مثال محلي: Ollama؛ وخوادم إنتاج مثل vLLM تدير الدفعات والذاكرة): تحميل أوزان، إدارة السياق، batching للطلبات المتزامنة، وحدود موارد. نقاط أمنية تشغيلية:</p>
+<ul>
+<li><strong>عزل العملية/الحاوية:</strong> تسريب من الخادم = تسريب أوزان/سياق الجميع.</li>
+<li><strong>حدود الطلبات:</strong> طول سياق/معدل — تُطبق على خادم الاستدلال أيضاً لا API فقط (LLM10).</li>
+<li><strong>تسجيل استدعاءات</strong> بلا محتوى حساس.</li>
+</ul>
+<h2 id="sec-3">4. واجهة API: العقد الرسمي للسطح</h2>
+<p>نمط REST الصحيح (يطبقه backendنا):</p>
+<pre class="code" data-lang=""><code>POST /v1/chat  (مصادقة X-API-Token، حد طول، rate limit، سجل تدقيق)
+→ 200 {reply}   400 {input rejected}   401 403 429 502</code></pre>
+<table class="kb-table"><thead><tr><th>عنصر العقد</th><th>ثغرة غيابه</th></tr></thead><tbody>
+<tr><td>مصادقة لكل طلب</td><td>استخدام مجاني مجهول (استنزاف)</td></tr>
+<tr><td>سقف طول</td><td>حشوات توكنات (DoS)</td></tr>
+<tr><td>Rate limiting</td><td>آليات استخراج (LAB-09)</td></tr>
+<tr><td>Schema للمخرجات</td><td>حقن بنية عند الاستهلاك (LAB-14)</td></tr>
+<tr><td>سجل تدقيق</td><td>عجز تحقيق بعد حادثة</td></tr>
+</tbody></table>
+<h2 id="sec-4">5. النشر التدريجي والتراجع</h2>
+<p>إصدارات النموذج تُدار كبرمجيات: تظليل (Canary Deployment) لنسبة صغيرة من الطلبات على نسخة جديدة، مراقبة مقاييس (جودة/رفض/استنزاف)، ثم تعميم أو <strong>Rollback</strong>. ولهذا حفظنا Hash لكل إصدار وبياناته (Training Manifest — المجلد 04): التراجع بلا معرفة &quot;ماذا كان يعمل سابقاً بالضبط&quot; وهم.</p>
+<h2 id="sec-5">6. قراءة أمنية تشغيلية كاملة: مثال &quot;الوكيل على خادم مشترك&quot;</h2>
+<p>سيناريو مركب يربط المجلد كله: وكيل دعم داخلي يُستضاف على خادم استدلال مشترك، API مكشوف داخلياً بلا حدود، أدوات تقرأ ملفات.</p>
+<ol>
+<li>استكشاف: فحص /docs المفتوح → معرفة المسارات (Linux/HTTP).</li>
+<li>استنزاف: حشوات طويلة بلا rate limit (ف2/ف4).</li>
+<li>استخراج: 400 استعلام لاستنساخ السلوك (ف4 — LAB-09).</li>
+<li>حقن: مستند داخلي يوجّه الأداة لقراءة ملف (ف4 — LAB-15).</li>
+<li>تذهيب: لا سجلات → لا من يدعى بلا ذنب (ف4).</li>
+</ol>
+<p>كل حلقة لها ضابط مرجعي واضح — وهذا بالضبط منهجية المجلد 08 والمختبرات.</p>
+<h2 id="sec-6">خلاصة الفصل</h2>
+<ul>
+<li>النشر طبقة حقيقية من طبقات الأمن: عتاد، خادم استدلال، API، صلاحيات، سجلات.</li>
+<li>لا افتراضات عتاد؛ فحص رسمي + بدائل خفيفة لكل بيئة.</li>
+<li>API عقد أمني: مصادقة/حدود/Schema/سجلات — غياب أي عنصر ثغرة معلنة.</li>
+<li>الإصدار يُدار كبرمجية: تظليل + مراقبة + Rollback بوجود Manifest وHash.</li>
+</ul>
+<h2 id="sec-7">أسئلة وتدريبات</h2>
+<p><strong>س1.</strong> نموذج 7B مكمم 4-bit وVRAM بطاقتك 6GB — هل يعمل؟</p>
+<p><strong>ج:</strong> غالباً لا مع الفراغات المطلوبة (أوزان ~4-5GB + سياق/cache)؛ البدائل: 3B مكمم، أو CPU بطيء، أو خدمة استضافة — ولا تقدير يغني عن فحص بطاقة النموذج الرسمية.</p>
+<p><strong>س2.</strong> لماذا تُطبق حدود الطول/المعدل على خادم الاستدلال وليس API فقط؟</p>
+<p><strong>ج:</strong> لأن الخادم يواجه استدعاءات داخلية أيضاً (خدمات أخرى، وكيل)؛ دفاع طبقة API وحدها يُتفادى بنداء مباشر — الدفاع في العمق (المجلد 04 ف5).</p>
+<p><strong>س3.</strong> ما الفرق بين &quot;تظليل&quot; و&quot;AB testing&quot; من منظور الأمن؟</p>
+<p><strong>ج:</strong> التظليل توجه أمني: كشف انحدارات سلوك/أمان بنسبة صغيرة قبل التعميم؛ AB تجريبي تجاري للتفضيلات. يمكن دمجهما لكن الأهداف مختلفة.</p>
+<p><strong>س4.</strong> صف خط الأساس الذي يسمح بالتراجع الآمن للنموذج.</p>
+<p><strong>ج:</strong> لكل إصدار: Hash للأوزان + Manifest بياناته وبنوك اختباره + نسخة موثوقة قيد التشغيل الموازي مؤقتاً + خطة اتصال حوادث — فلا تراجع بلا معرفة كاملة لما تراجع إليه.</p>
+<h2 id="sec-8">مصطلحات الفصل</h2>
+<table class="kb-table"><thead><tr><th>المصطلح</th><th>English</th><th>التعريف</th></tr></thead><tbody>
+<tr><td>VRAM</td><td>VRAM</td><td>ذاكرة بطاقة الرسوميات</td></tr>
+<tr><td>الاستدلال</td><td>Inference</td><td>تمرير أمامي للخدمة بلا تدريب</td></tr>
+<tr><td>خادم الاستدلال</td><td>Inference Server</td><td>خدمة تحميل/تشغيل النموذج (Ollama/vLLM...)</td></tr>
+<tr><td>الدفعات</td><td>Batching</td><td>تجميع طلبات متزامنة للكفاءة</td></tr>
+<tr><td>تظليل النشر</td><td>Canary Deployment</td><td>نسبة صغيرة على نسخة جديدة</td></tr>
+<tr><td>التراجع</td><td>Rollback</td><td>استرجاع إصدار سابق موثوق</td></tr>
+<tr><td>عقد API</td><td>API Contract</td><td>الشكل والمسارات والقيود الرسمية</td></tr>
+<tr><td>سجل التدقيق</td><td>Audit Log</td><td>سجل القرارات بلا أسرار</td></tr>
+</tbody></table>
+<h2 id="sec-9">مراجع الفصل</h2>
+<ol>
+<li>Ollama Documentation — ollama.com (نشر محلي).</li>
+<li>vLLM Documentation — docs.vllm.ai (خدمة إنتاجية).</li>
+<li>FastAPI Documentation — fastapi.tiangolo.com.</li>
+<li>backend/app/ في هذا المشروع — عقد API مختبر فعلياً.</li>
+</ol>
+<div class="nav"><a href="../../book/volume-03-model-architecture/chapter-04-training-finetuning.html">→ الفصل الرابع: التدريب والضبط الدقيق والت</a><a href="../../book/volume-03-model-architecture/glossary.html">قاموس مصطلحات المجلد الثالث ←</a></div>
+</div>
+</body>
+</html>

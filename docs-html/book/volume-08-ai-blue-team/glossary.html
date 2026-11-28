@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>قاموس مصطلحات المجلد 08 — AI Blue Team — AI Security Academy</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<header class="site">
+  <span class="brand">AI SECURITY ACADEMY</span>
+  <a href="../../index.html">📚 فهرس كل الملفات</a>
+  <a href="../../../index.html">🖥️ الأكاديمية التفاعلية</a>
+  <a href="../../../book/volume-08-ai-blue-team/glossary.md" target="_blank" rel="noopener">📄 المصدر .md</a>
+</header>
+<div class="wrap">
+<div class="crumbs"><a href="../../index.html">موسوعة الأكاديمية</a> ← book/volume-08-ai-blue-team/glossary.md</div>
+
+<h1>قاموس مصطلحات المجلد 08 — AI Blue Team</h1>
+<blockquote>سلسلة: أكاديمية أمن الذكاء الاصطناعي | المجلد 08 | آخر تحديث: 2026-11-07</blockquote>
+<table class="kb-table"><thead><tr><th>المصطلح</th><th>English</th><th>التعريف</th></tr></thead><tbody>
+<tr><td>فريق الدفاع الأزرق</td><td>Blue Team</td><td>الفريق الذي يبني الضوابط ويرصد ويرد على الحوادث في منظومة الذكاء الاصطناعي</td></tr>
+<tr><td>التحقق من المدخلات</td><td>Input Validation</td><td>حدود هيكلية وإشارات شبهة على المدخل قبل وصوله للنموذج</td></tr>
+<tr><td>القائمة البيضاء</td><td>Allowlist</td><td>قبول الصيغ المسموحة فقط بدل عد الممنوعات</td></tr>
+<tr><td>التعامل الخاطئ مع المخرجات</td><td>Improper Output Handling (LLM05)</td><td>اعتبار مخرج النموذج موثوقاً فيُعرض أو يُنفّذ خطأً</td></tr>
+<tr><td>التعقيم</td><td>Sanitization</td><td>تحييد المحتوى التنفيذي قبل العرض أو التمرير</td></tr>
+<tr><td>عزل البرومبت</td><td>Prompt Isolation</td><td>فصل تعليمات النظام عن البيانات غير الموثوقة ببنية محكومة</td></tr>
+<tr><td>الفواصل</td><td>Delimiters</td><td>علامات تغليف بيانات المستخدم مع إعلان عدم تنفيذها</td></tr>
+<tr><td>رمز الكناري</td><td>Canary Token</td><td>قيمة عشوائية فريدة تكشف التسريب بظهورها خارج مكانها</td></tr>
+<tr><td>الدفاع في العمق</td><td>Defense in Depth</td><td>طبقات ضوابط متعددة تجعل تجاوز سلسلة الهجوم كاملة صعباً</td></tr>
+<tr><td>الحد الأدنى من الصلاحيات</td><td>Least Privilege</td><td>أقل صلاحية تكمل المهمة لأقصر مدة ممكنة</td></tr>
+<tr><td>التحكم بالأدوار</td><td>RBAC</td><td>ربط الفاعل بدور يحدد أدواته ونطاق بياناته وميزانيته</td></tr>
+<tr><td>بوابة الأدوات</td><td>Tool Gate</td><td>فحص برمجي قبل استدعاء أي أداة لا يمر إلا بالمرخص</td></tr>
+<tr><td>العزل</td><td>Sandboxing</td><td>تقييد التنفيذ بحدود نظام تشغيل/حاوية لا داخل المفسّر</td></tr>
+<tr><td>إدارة الأسرار</td><td>Secrets Management</td><td>تخزين الأسرار في البيئة وحقنها لحظة النداء لا في البرومبت</td></tr>
+<tr><td>خزان التوكنات</td><td>Token Bucket</td><td>خوارزمية حد معدل بسعة انفجار وسرعة ملء مستدامة</td></tr>
+<tr><td>حد المعدل</td><td>Rate Limiting</td><td>تقييد وتيرة الطلبات لكل فاعل لحماية الموارد</td></tr>
+<tr><td>الاستهلاك غير المحدود</td><td>Unbounded Consumption (LLM10)</td><td>إفلاس الموارد والتكلفة بتكرار أو ضخامة الطلبات</td></tr>
+<tr><td>ميزانية التوكنات</td><td>Token Budget</td><td>سقف تراكمي للاستهلاك لكل مستخدم/مستأجر/فترة</td></tr>
+<tr><td>منع فقدان البيانات</td><td>Data Loss Prevention (DLP)</td><td>تقنيع/حجب البيانات والأسرار عند حدود النظام</td></tr>
+<tr><td>عزل المستأجرين</td><td>Tenant Isolation</td><td>منع وصول الاسترجاع أو الاستعلام إلى بيانات مستأجر آخر</td></tr>
+<tr><td>ترقيم المصادر</td><td>Source Numbering</td><td>إسناد كل مقطع مسترجع إلى معرف مصدر قابل للتتبع</td></tr>
+<tr><td>الموافقة البشرية</td><td>Human Approval</td><td>قرار بشري مسجل يسبق تنفيذ الأدوات عالية الخطورة</td></tr>
+<tr><td>سجل التدقيق</td><td>Audit Log</td><td>سجل أحداث قرارات أمنية JSONL بترتيب زمني</td></tr>
+<tr><td>قرارات لا محتوى</td><td>Decisions, Not Content</td><td>تسجيل الحكم وقاعدته دون حفظ نصوص المحادثة</td></tr>
+<tr><td>سَمّية السجل</td><td>Log Poisoning</td><td>استغلال حقن المحلل عبر محتوى خبيث داخل السجلات</td></tr>
+<tr><td>كشف الشذوذ</td><td>Anomaly Detection</td><td>رصد انحراف المقاييس (معدل/طول/أنماط) عن المعتاد</td></tr>
+<tr><td>مؤشر اختراق</td><td>Indicator of Compromise (IoC)</td><td>أثر قابل للقياس الآلي يشير إلى محاولة هجومية</td></tr>
+<tr><td>الاستجابة للحوادث</td><td>Incident Response (IR)</td><td>دورة تحضير/كشف/احتواء/تقصي/معالجة/دروس</td></tr>
+<tr><td>الاحتواء</td><td>Containment</td><td>إصدار سابق، رفع حدود، تعطيل أداة، تضييق صلاحيات</td></tr>
+<tr><td>ملف البيانات الوصفية</td><td>Manifest</td><td>وصف إصدار: نموذج، بصمة برومبت، إعدادات، طابع زمني</td></tr>
+<tr><td>التراجع</td><td>Rollback</td><td>العودة لإصدار سليم مسجل بقرار ملفي</td></tr>
+<tr><td>النشر الكناري</td><td>Canary Deployment</td><td>تمديد نسخة جديدة على شريحة محدودة من الحركة</td></tr>
+<tr><td>التشغيل الظلي</td><td>Shadow Deployment</td><td>تشغيل النسخة الجديدة بالتوازي دون إجابة المستخدمين</td></tr>
+<tr><td>حزمة الانحدار الأمني</td><td>Security Regression Suite</td><td>بنك هجمات يعاد تشغيله قبل كل نشر لكشف التدهور</td></tr>
+<tr><td>تمرين الطاولة</td><td>Tabletop Exercise</td><td>محاكاة حادثة للتحقق من التسلسل البشري واتخاذ القرار</td></tr>
+</tbody></table>
+<div class="nav"><a href="../../book/volume-08-ai-blue-team/chapter-05-ir-deployment.html">→ الفصل 5 — الاستجابة للحوادث والنشر الآمن</a><a href="../../book/volume-08-ai-blue-team/references.html">مراجع المجلد 08 — AI Blue Team ←</a></div>
+</div>
+</body>
+</html>

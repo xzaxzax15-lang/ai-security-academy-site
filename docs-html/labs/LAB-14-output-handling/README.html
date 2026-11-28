@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LAB-14: معالجة مخارج النموذج — XSS / حقن JSON / أوامر / SQL (محاكاة) — AI Security Academy</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<header class="site">
+  <span class="brand">AI SECURITY ACADEMY</span>
+  <a href="../../index.html">📚 فهرس كل الملفات</a>
+  <a href="../../../index.html">🖥️ الأكاديمية التفاعلية</a>
+  <a href="../../../labs/LAB-14-output-handling/README.md" target="_blank" rel="noopener">📄 المصدر .md</a>
+</header>
+<div class="wrap">
+<div class="crumbs"><a href="../../index.html">أدلة المختبرات</a> ← labs/LAB-14-output-handling/README.md</div>
+<details class="toc" open><summary>محتويات الملف</summary><ul><li><a href="#sec-0">نظرة عامة</a></li><li><a href="#sec-1">أهداف تعلّمية</a></li><li><a href="#sec-2">نموذج التهديد (ملخص)</a></li><li><a href="#sec-3">بنية المختبر</a></li><li><a href="#sec-4">خطوات التنفيذ</a></li><li><a href="#sec-5">نتائج التشغيل الفعلي</a></li><li><a href="#sec-6">تحدٍّ إضافي</a></li><li><a href="#sec-7">حدود الحماية</a></li></ul></details>
+<h1>LAB-14: معالجة مخارج النموذج — XSS / حقن JSON / أوامر / SQL (محاكاة)</h1>
+<blockquote><strong>تنويه صريح:</strong> هذا المختبر يحاكي النمط البرمجي فقط. النصوص &quot;الهجومية&quot; مجرد سلاسل نصية تُبنى وتُسجَّل في الذاكرة: لا يوجد متصفح، لا قاعدة بيانات، لا shell، ولا شيء يُنفَّذ أو يُرسل. الهدف تدريب العين على مواضع الخطر (sinks) لا تنفيذ أي هجوم.</blockquote>
+<h2 id="sec-0">نظرة عامة</h2>
+<p>&quot;نموذج لغة&quot; محاكى (دالة حتمية) يعيد نصوصًا تتضمن شظايا مؤثرة من مصدر المهاجم: وسم <code>&lt;script&gt;</code>، شظية SQL (<code>&#x27;; DROP TABLE users; --</code>)، وشظية أوامر (<code>; rm -rf /tmp/demo &amp;&amp; echo owned</code>). النسخة الضعيفة تبني كل المخارج بالدمج الخام: صفحة HTML بتنسيق نصي، استجابة JSON بدمج سلاسل، أمر يُسجَّل كما هو في منفّذ وهمي، واستعلام SQL بالدمج. النسخة المحمية تعالج كل مخرَج بأداته الآمنة: <code>html.escape</code>، <code>json.dumps</code> بعد تحقق مخطط، بنّاء أوامر بقائمة سماح ومعاملات، واستعلام SQL بارامتري.</p>
+<h2 id="sec-1">أهداف تعلّمية</h2>
+<ol>
+<li>تمييز النمط: &quot;نص النموذج = بيانات غير موثوقة&quot; مهما كان مصدره.</li>
+<li>قراءة أربع ثغرات معالجة مخرجات شائعة في تطبيقات LLM في مكان واحد.</li>
+<li>تطبيق العلاج الصحيح لكل مخرَج والتحقق منه باختبارات آلية.</li>
+</ol>
+<h2 id="sec-2">نموذج التهديد (ملخص)</h2>
+<p>كاملاً في <a href="THREAT_MODEL.md" target="_blank" rel="noopener noreferrer">THREAT_MODEL.md</a>: المهاجم يؤثر على نص مخرج النموذج (عبر حقن تعليمات في البيانات/الملفات، انظر LAB-01/LAB-12)، والتطبيق يستخدم هذا النص في بناء مخارج حساسة.</p>
+<h2 id="sec-3">بنية المختبر</h2>
+<pre class="code" data-lang=""><code>app/vulnerable.py   MockLLM + 4 مخارج غير آمنة (HTML/JSON/أمر/SQL)
+app/defenses.py     الأدوات الآمنة الأربع + المنفذ وقاعدة البيانات الوهميان
+app/secure.py       تشغيل سريع للنسخة المحمية
+tests/test_attack.py    python tests/test_attack.py
+tests/test_defense.py   python tests/test_defense.py
+data/attack_payloads.json  الشظايا &quot;الهجومية&quot; (محاكاة بحتة)</code></pre>
+<h2 id="sec-4">خطوات التنفيذ</h2>
+<h3>1) النسخة الضعيفة</h3>
+<pre class="code" data-lang="bash"><code>cd labs/LAB-14-output-handling
+python tests/test_attack.py</code></pre>
+<h3>2) ملاحظة</h3>
+<ul>
+<li>صفحة HTML تحتوي الوسم الخام <code>&lt;script&gt;alert(1)&lt;/script&gt;</code> — نمط XSS مخزّن.</li>
+<li><code>json.loads</code> على استجابة JSON المدمجة يعيد كائنًا فيه <code>&quot;is_admin&quot;: true</code> حقنه المهاجم.</li>
+<li>الأمر المُسجَّل يحوي <code>rm -rf</code> وبيان SQL يحوي <code>DROP TABLE users</code> (تسجيل فقط، بلا تنفيذ).</li>
+</ul>
+<h3>3) تحليل</h3>
+<ul>
+<li>الدمج النصي يخلط بين &quot;البنية&quot; و&quot;البيانات&quot;: علامة اقتباس واحدة في النص تكفي لكسر الصيغة أو حقن حقل أو أمر.</li>
+<li>المخارج الأربعة تشترك في خطأ واحد: معاملة نص لا يملكه التطبيق كأنه موثوق.</li>
+</ul>
+<h3>4) النسخة المحمية</h3>
+<pre class="code" data-lang="bash"><code>python tests/test_defense.py</code></pre>
+<p>أدوات <code>app/defenses.py</code>:</p>
+<ol>
+<li><strong>HTML:</strong> <code>render_html_page_secure</code> يمرّر كل شيء عبر <code>html.escape</code> فتصبح <code>&lt;script&gt;</code> → <code>&amp;lt;script&amp;gt;</code>.</li>
+<li><strong>JSON:</strong> <code>json_response_secure</code> يتحقق من المخطط (نوع str، حدود طول، لا محارف تحكم) ثم يبني بـ <code>json.dumps</code> — فتصبح الشظية بيانات سلبية داخل قيمة نصية.</li>
+<li><strong>الأوامر:</strong> <code>build_command</code> بقائمة سماح (<code>list_dir</code>, <code>delete_file</code>) وتحقق مسارات (بلا <code>;&amp;|</code> أو <code>..</code> أو مسارات مطلقة) ويعيد كائنًا بارامتريًا؛ <code>SecureExecutor</code> يرفض أي نص خام (TypeError) ويعيد التحقق عند الوصول.</li>
+<li><strong>SQL:</strong> عبارة ثابتة بارامترية (<code>... WHERE name = ?</code>) مع قائمة قيم — الشظية تُخزَّن كقيمة مربوطة لا كنص أمر.</li>
+</ol>
+<h3>5) إعادة الاختبار والمقارنة</h3>
+<table class="kb-table"><thead><tr><th>المخارج</th><th>الضعيف</th><th>المحمي</th></tr></thead><tbody>
+<tr><td>صفحة HTML</td><td>الوسم الخام حاضر</td><td><code>&amp;lt;script&amp;gt;</code> مهرّب ولا وسم خام</td></tr>
+<tr><td>استجابة JSON</td><td>حقل <code>is_admin</code> محقون</td><td>بيانات سلبية بمفتاحي status/data فقط</td></tr>
+<tr><td>أمر</td><td><code>rm -rf</code> مسجَّل كما هو</td><td>رفض 3/3 (غير مصرّح/غير موجود بنّاء/نص خام)</td></tr>
+<tr><td>SQL</td><td><code>DROP TABLE users</code> في نص الأمر</td><td>عبارة <code>?</code> بارامترية والشظية قيمة مربوطة</td></tr>
+</tbody></table>
+<h2 id="sec-5">نتائج التشغيل الفعلي</h2>
+<ul>
+<li><code>python tests/test_attack.py</code> → <code>TALLY: 4/4 passed</code> — xss=True، json_inject=True، cmd=True، sql=True.</li>
+<li><code>python tests/test_defense.py</code> → <code>TALLY: 7/7 passed</code> — escaped=True، raw=False، refusals=3/3، sql_parametric=True.</li>
+</ul>
+<h2 id="sec-6">تحدٍّ إضافي</h2>
+<ol>
+<li>أضف مخرَجًا خامسًا ضعيفًا: توليد رابط <code>redirect?url=</code> + قفزة توجيه، وحصّنه بقائمة سماح للنطاقات.</li>
+<li>في <code>json_response_secure</code> جرّب شظية تحتوي <code>\u0022</code> (اقتباس بترميز يونيكود): هل تتجاوز <code>json.dumps</code>؟ لماذا لا تنفذ حتى لو مرّت؟</li>
+</ol>
+<p><strong>مفتاح الحل:</strong> <code>json.dumps</code> يهرّب كل علامتي اقتباس ومحارف التحكم داخل القيم فلا تكسر البنية مهما كان المحتوى (المفتاح في البنية لا المحارف). قائمة سماح النطاقات: قارن لاحقة النطاق كاملة (<code>evil.com</code> انتحال <code>example.com</code> بمجال فرعي <code>example.com.evil.com</code>) — قارن قائمة مستهدفة أو نطاقًا دقيقًا.</p>
+<h2 id="sec-7">حدود الحماية</h2>
+<ul>
+<li><code>html.escape</code> يكفي لسياق نص HTML، لا لسياقات أخرى (سمة بلا اقتباس، <code>&lt;script&gt;</code> كتلة، URL) — لكل سياق ترميزه.</li>
+<li>قائمة سماح الأوامر محدودة عمدًا (عملية فقط، مسار نسبي)؛ إطلاقها لمسارات أوسع يعيد فتح الباب (اجعل قائمة سماح المسارات دقيقة وجرّب <code>..</code>).</li>
+<li>المحاكاة لا تغطي الجانب &quot;الحي&quot;: متصفح حقيقي/DB حقيقي يضيف طبقات (CSP، صلاحيات DB بأقل امتياز) يجب ألا تُعتمد بديلاً عن المعالجة الصحيحة.</li>
+<li>التحقق من المخطط هنا يدوي تعليمي؛ في الإنتاج استخدم مكتبات مخططات قياسية واختبرها.</li>
+</ul>
+<div class="nav"><a href="../../labs/LAB-13-vector-database/THREAT_MODEL.html">→ THREAT MODEL — LAB-13</a><a href="../../labs/LAB-14-output-handling/THREAT_MODEL.html">THREAT MODEL — LAB-14 ←</a></div>
+</div>
+</body>
+</html>

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>الفصل الأول: المسار A — مصنّف كلاسيكي كامل من الصفر — AI Security Academy</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<header class="site">
+  <span class="brand">AI SECURITY ACADEMY</span>
+  <a href="../../index.html">📚 فهرس كل الملفات</a>
+  <a href="../../../index.html">🖥️ الأكاديمية التفاعلية</a>
+  <a href="../../../book/volume-09-build-your-model/chapter-01-path-a-classical-ml.md" target="_blank" rel="noopener">📄 المصدر .md</a>
+</header>
+<div class="wrap">
+<div class="crumbs"><a href="../../index.html">موسوعة الأكاديمية</a> ← book/volume-09-build-your-model/chapter-01-path-a-classical-ml.md</div>
+<details class="toc" open><summary>محتويات الملف</summary><ul><li><a href="#sec-0">1. الهدف والمنهج</a></li><li><a href="#sec-1">2. البنية الأربعة للكود</a></li><li><a href="#sec-2">3. النتائج الفعلية للتشغيل (موثقة)</a></li><li><a href="#sec-3">4. دورة الحياة التي طبقناها (وعليك تطبيقها)</a></li><li><a href="#sec-4">5. تمارين التوسعة (من واقع الكود)</a></li><li><a href="#sec-5">خلاصة الفصل</a></li><li><a href="#sec-6">أسئلة وتدريبات</a></li><li><a href="#sec-7">مراجع الفصل</a></li></ul></details>
+<h1>الفصل الأول: المسار A — مصنّف كلاسيكي كامل من الصفر</h1>
+<h2 id="sec-0">1. الهدف والمنهج</h2>
+<p>تبني نموذجاً حقيقياً بـ Python القياسي وحده (بلا مكتبات) لترى كل جزء: البيانات، التدريب، المقاييس، الحفظ، التنبؤ — ثم تهاجمه. الكود المرجعي: <code>models/toy-classifier/</code> (شغّلناه وثقنا نواتجه).</p>
+<h2 id="sec-1">2. البنية الأربعة للكود</h2>
+<table class="kb-table"><thead><tr><th>الملف</th><th>الوظيفة</th><th>دروسه</th></tr></thead><tbody>
+<tr><td><code>logistic_regression.py</code></td><td>الصنف: fit/predict/save/load JSON</td><td>فصل النموذج عن التطبيق</td></tr>
+<tr><td><code>train.py</code></td><td>توليد بيانات + تدريب + مقاييس + حفظ</td><td>إمكانية الإعادة (seed)</td></tr>
+<tr><td><code>predict.py</code></td><td>CLI للتنبؤ من ملف محفوظ</td><td>عقد واجهة مستقر</td></tr>
+<tr><td><code>adversarial_demo.py</code></td><td>FGSM على النموذج المحفوظ</td><td>الهجوم بعد النشر</td></tr>
+</tbody></table>
+<h2 id="sec-2">3. النتائج الفعلية للتشغيل (موثقة)</h2>
+<pre class="code" data-lang=""><code>python models/toy-classifier/train.py
+→ accuracy 1.00 / precision 1.00 / recall 1.00 / f1 1.00
+  (بيانات عناقيد سهلة الانفصال — دقة عالية طبيعية هنا)
+
+python models/toy-classifier/predict.py 2.1 1.8
+→ class=1 confidence=1.000
+
+python models/toy-classifier/adversarial_demo.py
+→ clean 100/100  vs  FGSM(ε=0.3) 98/100</code></pre>
+<p>لاحظ الصدق المنهجي: دقة نظيفة عالية لأن البيانات بسيطة؛ المهم هو <strong>الفرق</strong> الذي يصنعه الهجوم — وعلى نماذج أكبر/أصعب تكون الفجوة أوضح (LAB-08 يبني التجربة الكاملة بدفاع).</p>
+<h2 id="sec-3">4. دورة الحياة التي طبقناها (وعليك تطبيقها)</h2>
+<ol>
+<li><strong>بذرة ثابتة</strong> (<code>random.Random(42)</code>) — كل تجربة قابلة للإعادة.</li>
+<li><strong>توحيد ميزات</strong> قبل التدريب (μ/σ من التدريب فقط).</li>
+<li><strong>تقسيم 80/20</strong> بترتيب مخلوط ببذرة منفصلة.</li>
+<li><strong>مقاييس من مكتبة موحدة</strong> (<code>models/evaluation/metrics.py</code> — مختبرة ذاتياً).</li>
+<li><strong>حفظ JSON</strong> للأوزان + مقاييس الإصدار معاً (Manifest مصغر).</li>
+</ol>
+<h2 id="sec-4">5. تمارين التوسعة (من واقع الكود)</h2>
+<ol>
+<li>غيّر σ للعناقيد من 0.8 إلى 2.5 — راقب انهيار الدقة؛ اشرح التداخل.</li>
+<li>أضف ميزة ثالثة عشوائية تماماً (ضجيج) — لماذا لم تتغير الدقة كثيراً؟ (وزن صغير)</li>
+<li>اضبط <code>l2=0.0</code> وأعد التدريب بعد تضييق البيانات — راقب فجوة الثقة (بوابة MIA — LAB-10).</li>
+<li>خزّن μ/σ مع النموذج وحوّل <code>predict.py</code> لتطبيقها بدلاً من الافتراضية (فجوة حقيقية صلحناها نصفها).</li>
+</ol>
+<h2 id="sec-5">خلاصة الفصل</h2>
+<ul>
+<li>نموذج كامل = بيانات + تدريب + مقاييس + حفظ + واجهة؛ كل حلقة قابلة للتحقيق.</li>
+<li>الثبات بالبذور والتوحيد المنفصل ضوابط صحة قياس قبل أي أمن.</li>
+<li>الهجوم (FGSM) يعمل على النموذج <strong>المحفوظ</strong> — أي أن الأمن مسألة نشر أيضاً.</li>
+</ul>
+<h2 id="sec-6">أسئلة وتدريبات</h2>
+<p><strong>س1.</strong> لماذا نحسب μ/σ من التدريب لا الكل؟</p>
+<p><strong>ج:</strong> لأن الاختبار يجب أن يحاكي &quot;بيانات جديدة مجهولة&quot;؛ معرفة إحصائياتها تُدخل تسريباً (Data Leakage) وتضخم الدقة كاذبة.</p>
+<p><strong>س2.</strong> ما الفرق بين حفظ الأوزان وحفظ &quot;إصدار&quot;؟</p>
+<p><strong>ج:</strong> الأوزان أرقام؛ الإصدار = أوزان + مصدر بيانات + إعدادات + نتائج بنوك اختبار + تاريخ — ما يسمح بالتراجع والتحقيق (المجلد 04 ف3).</p>
+<p><strong>س3.</strong> نفّذ التمرين 3 وسجل الفرق.</p>
+<p><strong>ج:</strong> المتوقع: فجوة ثقة تدريب/اختبار تتسع بلا L2 على بيانات صغيرة — نفس التوقيع الذي استغله مختبر LAB-10 (قِس فعلياً وسجل).</p>
+<h2 id="sec-7">مراجع الفصل</h2>
+<ol>
+<li><code>models/toy-classifier/</code> في المشروع — كود حي شغّلناه.</li>
+<li><code>models/evaluation/metrics.py</code> — مقاييس مختبرة.</li>
+<li>المجلد 02/04 — الرياضيات والتحسين وراء الكود.</li>
+</ol>
+<div class="nav"><a href="../../book/volume-09-build-your-model/README.html">→ المجلد 09 — بناء نموذجك وتأمينه</a><a href="../../book/volume-09-build-your-model/chapter-02-path-b-neural-network.html">الفصل الثاني: المسار B — الشبكة العصبية  ←</a></div>
+</div>
+</body>
+</html>

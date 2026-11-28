@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>الفصل الرابع: دالة الخسارة والانحدار التدريجي والانتشار الخلفي — AI Security Academy</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<header class="site">
+  <span class="brand">AI SECURITY ACADEMY</span>
+  <a href="../../index.html">📚 فهرس كل الملفات</a>
+  <a href="../../../index.html">🖥️ الأكاديمية التفاعلية</a>
+  <a href="../../../book/volume-02-math-ml-fundamentals/chapter-04-optimization-loss.md" target="_blank" rel="noopener">📄 المصدر .md</a>
+</header>
+<div class="wrap">
+<div class="crumbs"><a href="../../index.html">موسوعة الأكاديمية</a> ← book/volume-02-math-ml-fundamentals/chapter-04-optimization-loss.md</div>
+<details class="toc" open><summary>محتويات الملف</summary><ul><li><a href="#sec-0">1. دالة الخسارة: عقد التعلم</a></li><li><a href="#sec-1">2. Gradient Descent: النزول للوادي</a></li><li><a href="#sec-2">3. تنفيذ كامل من الصفر (Python خالص)</a></li><li><a href="#sec-3">4. Backpropagation مفهومياً</a></li><li><a href="#sec-4">5. معدل التعلم والالتقارب: قراءة منحنى كمحقق</a></li><li><a href="#sec-5">6. تجربة التعلم المعزز بسرعة: لماذا η قرار أمني؟</a></li><li><a href="#sec-6">خلاصة الفصل</a></li><li><a href="#sec-7">أسئلة وتدريبات</a></li><li><a href="#sec-8">مصطلحات الفصل</a></li><li><a href="#sec-9">مراجع الفصل</a></li></ul></details>
+<h1>الفصل الرابع: دالة الخسارة والانحدار التدريجي والانتشار الخلفي</h1>
+<h2 id="sec-0">1. دالة الخسارة: عقد التعلم</h2>
+<p>التعلم = تقليص مسافة بين ما يقوله النموذج وما يجب أن يقوله. الدالة التي تقيس هذه المسافة هي <strong>دالة الخسارة (Loss Function)</strong>:</p>
+<ul>
+<li><strong>MSE (متوسط مربعات الخطأ):</strong> للانحدار — تعاقب الأخطاء الكبيرة تربيعياً.</li>
+<li><strong>Cross-Entropy:</strong> للتصنيف — تعاقب الثقة الخاطئة بشدة:</li>
+</ul>
+<pre class="code" data-lang=""><code>L = −[y·log(p) + (1−y)·log(1−p)]</code></pre>
+<p>لو توقع p=0.99 لصنف y=1: خسارة ~0.01 (ثقة صحيحة رخيصة). لو p=0.01 لنفس الصنف: خسارة ~4.6 (ثقة خاطئة مكلفة). <strong>الثقة الخاطئة الأشد تُعاقَب أشد</strong> — وهذا يفسر لاحقاً لماذا يعلق المهاجمون على &quot;ثقة زائدة&quot;.</p>
+<h2 id="sec-1">2. Gradient Descent: النزول للوادي</h2>
+<p>فكرة واحدة تحكم كل تدريب: احسب التدرج (اتجاه أشد صعود للخسارة) وتحرّك <strong>عكسه</strong> بخطوة صغيرة:</p>
+<pre class="code" data-lang=""><code>w ← w − η · ∂L/∂w</code></pre>
+<p>حيث η معدل التعلم (Learning Rate). ثلاث صيغ:</p>
+<table class="kb-table"><thead><tr><th>الصيغة</th><th>العينة في كل تحديث</th><th>المميزات</th></tr></thead><tbody>
+<tr><td>Batch GD</td><td>كل البيانات</td><td>مستقر وبطيء</td></tr>
+<tr><td>SGD</td><td>عينة واحدة</td><td>صاخب لكن يفلت من مثاليات محلية</td></tr>
+<tr><td>Mini-batch</td><td>دفعة صغيرة</td><td>التوازن العملي السائد</td></tr>
+</tbody></table>
+<h2 id="sec-2">3. تنفيذ كامل من الصفر (Python خالص)</h2>
+<p>نفس منطق <code>models/toy-classifier/logistic_regression.py</code> مصغراً:</p>
+<pre class="code" data-lang="python"><code>import random
+
+def sigmoid(z):
+    if z &gt;= 0: return 1/(1+2.718281828459045**(-z))
+    e = 2.718281828459045**z; return e/(1+e)
+
+def fit(X, y, lr=0.5, epochs=300, l2=0.001):
+    d = len(X[0]); w = [0.0]*d; b = 0.0; n = len(X)
+    for _ in range(epochs):
+        gw = [0.0]*d; gb = 0.0
+        for row, t in zip(X, y):
+            err = sigmoid(sum(wi*xi for wi, xi in zip(w, row)) + b) - t
+            for j in range(d): gw[j] += err*row[j]
+            gb += err
+        for j in range(d):
+            w[j] -= lr*(gw[j]/n + l2*w[j])   # + L2 ضد التحفيط
+        b    -= lr*(gb/n)
+    return w, b
+
+if __name__ == &quot;__main__&quot;:
+    r = random.Random(42)
+    X = [[r.gauss(2,.8), r.gauss(2,.8)] for _ in range(80)] + \
+        [[r.gauss(-2,.8), r.gauss(-2,.8)] for _ in range(80)]
+    y = [1]*80 + [0]*80
+    w, b = fit(X, y)
+    acc = sum((sigmoid(w[0]*x[0]+w[1]*x[1]+b) &gt;= .5) == (t==1) for x,t in zip(X,y))/len(X)
+    print(&quot;accuracy:&quot;, round(acc, 3))</code></pre>
+<p>(النتيجة الفعلية على بيانات العناقيد: ~1.00 — راجع <code>models/toy-classifier/metrics.json</code>.)</p>
+<h2 id="sec-3">4. Backpropagation مفهومياً</h2>
+<p>لشبكة متعددة الطبقات، القاعدة السلسلية تنتشر خلفاً: خطأ المخرجات يُوزَّع على الأوزان السابقة بطبقة طبقة، بعمليات مصفوفية — ولهذا صار &quot;تدريب عميق&quot; ممكناً فعلياً بعد 1986. المفهوم الذي يهمك أمنياً: <strong>التدرج متاح &quot;للخارج&quot; أيضاً</strong> — <code>∂L/∂x</code> (النسبة للمدخل) يمنح المهاجم بوصلة لتعديل مدخلاته (FGSM) أو لاسترجاع تمثيلات (Model Inversion). النموذج القابل للتدريب بالتدرج هو قابل للهجوم بالتدرج؛ ملاحظة التوازن هنا جوهر المجلد الخامس.</p>
+<h2 id="sec-4">5. معدل التعلم والالتقارب: قراءة منحنى كمحقق</h2>
+<table class="kb-table"><thead><tr><th>العلامة</th><th>التشخيص</th><th>علاقة أمنية</th></tr></thead><tbody>
+<tr><td>خسارة تنخفض ببطء شديد</td><td>η صغيرة/بيئة بيانات ضعيفة</td><td>نموذج متردد → ثقة منخفضة → MIA أصعب</td></tr>
+<tr><td>خسارة تقفز/تنفجر</td><td>η كبيرة أو انفجار تدرج</td><td>سلوك غير مستقر قابل للاستغلال</td></tr>
+<tr><td>تدريب ~0 واختبار أسوأ</td><td>تحفيط</td><td>بوابة MIA (LAB-10)</td></tr>
+<tr><td>الفجوة تتقلص بعد L2/إيقاف مبكر</td><td>تعميم أفضل</td><td>دفاع MIA الفعلي</td></tr>
+</tbody></table>
+<h2 id="sec-5">6. تجربة التعلم المعزز بسرعة: لماذا η قرار أمني؟</h2>
+<ul>
+<li>η كبيرة → أوزان &quot;حادّة&quot; → ثقافات متطرفة → أخطاء ثقة صاخبة.</li>
+<li>η صغيرة مع epochs كثيرة → حفظ دقيق لعينات التدريب → توقيع واضح للعضوية.</li>
+<li>الممارسة الوسطى مع regularization/early stopping هي أيضاً <strong>الدفاع</strong> في LAB-10 — التدريب الجيد هو الدفاع الأول دائماً.</li>
+</ul>
+<h2 id="sec-6">خلاصة الفصل</h2>
+<ul>
+<li>الخسارة تعاقب الثقة الخاطئة؛ Cross-Entropy جوهر التصنيف.</li>
+<li>Gradient Descent بأشكاله الثلاثة يتعلم بالتدرج عكس الصعود، وη قراءة مزدوجة (أداء/أمان).</li>
+<li>Backpropagation = Chain Rule عبر الطبقات؛ والتدرج سلاح ذو حدين (تدريب/هجوم).</li>
+<li>منحنيات الخسارة كشوف تشخيصية — ومنها تُقرأ بوادر التحفيط الحامل لثغرات الخصوصية.</li>
+</ul>
+<h2 id="sec-7">أسئلة وتدريبات</h2>
+<p><strong>س1.</strong> احسب خسارة CE لحالتين: p=0.7/y=1 وp=0.3/y=1. أيهما أعقاب؟</p>
+<p><strong>ج:</strong> −log(0.7)≈0.36 مقابل −log(0.3)≈1.20؛ الثقة المنخفضة عن الحقيقة أعقاباً — والنموذج سيدفع أوزانه للثقة الصحيحة.</p>
+<p><strong>س2.</strong> لماذا SGD &quot;صاخب&quot; وقد يكون مفضلاً؟</p>
+<p><strong>ج:</strong> لأنه يحدث باتجاهات فوضوية قليلاً فيتخلص من الاصطياد في الوديان الضيقة (مثاليات محلية) — وهو نفسه يمنح &quot;تلويثاً طبيعياً&quot; يصعب على المهاجم استغلال ثقة دقيقة منه.</p>
+<p><strong>س3.</strong> اكتب تحديث L2 للوزن واشرثر أثره الأمني.</p>
+<p><strong>ج:</strong> <code>w ← w − η(∂L/∂w + λ·w)</code> — العقوبة تسحب الأوزان الكبيرة، فتقل حدة الثقة وتضيق فجوة أعضاء/غير أعضاء = دفاع MIA.</p>
+<p><strong>س4.</strong> إذا رأيت خسارة اختبار ترتفع بينما التدريب يهبط، فما التشخيص والفعل؟</p>
+<p><strong>ج:</strong> تحفيط كلاسيكي: أوقف مبكراً، زد L2/Dropout، وازدد بيانات. الأمنياً: نفس الفعلة تقلل تسريب العضوية عبر الثقة.</p>
+<h2 id="sec-8">مصطلحات الفصل</h2>
+<table class="kb-table"><thead><tr><th>المصطلح</th><th>English</th><th>التعريف</th></tr></thead><tbody>
+<tr><td>دالة الخسارة</td><td>Loss Function</td><td>مقياس الخطأ المُقلَّص</td></tr>
+<tr><td>MSE</td><td>Mean Squared Error</td><td>متوسط مربعات الخطأ (انحدار)</td></tr>
+<tr><td>الإنتروبيا المتقاطعة</td><td>Cross-Entropy</td><td>خسارة التصنيف الاحتمالية</td></tr>
+<tr><td>الانحدار التدريجي</td><td>Gradient Descent</td><td>النزول عكس التدرج</td></tr>
+<tr><td>معدل التعلم</td><td>Learning Rate (η)</td><td>حجم الخطوة</td></tr>
+<tr><td>Mini-batch</td><td>Mini-batch</td><td>دفعة صغيرة في كل تحديث</td></tr>
+<tr><td>الانتشار الخلفي</td><td>Backpropagation</td><td>نشر الخطأ خلفاً لحساب تدرجات كل الأوزان</td></tr>
+<tr><td>التسوية L2</td><td>L2 Regularization</td><td>عقوبة على حجم الأوزان</td></tr>
+<tr><td>الإيقاف المبكر</td><td>Early Stopping</td><td>توقف عند تدهور التحقق</td></tr>
+<tr><td>التقارب</td><td>Convergence</td><td>استقرار الخسارة عند قيمة مقبولة</td></tr>
+</tbody></table>
+<h2 id="sec-9">مراجع الفصل</h2>
+<ol>
+<li>Rumelhart, D., Hinton, G., &amp; Williams, R. (1986). <em>Learning Representations by Back-propagating Errors</em>. Nature.</li>
+<li>Goodfellow, I., Bengio, Y., &amp; Courville, A. (2016). <em>Deep Learning</em> — الفصل 8 (Optimization).</li>
+<li>Shokri et al. (2017) — صلة الثقة الزائدة بالتحفيط وMIA.</li>
+<li>كود <code>models/toy-classifier/logistic_regression.py</code> في هذا المشروع — تطبيق حي مختبر.</li>
+</ol>
+<div class="nav"><a href="../../book/volume-02-math-ml-fundamentals/chapter-03-probability-statistics-calculus.html">→ الفصل الثالث: الاحتمالات والإحصاء والتفا</a><a href="../../book/volume-02-math-ml-fundamentals/chapter-05-cs-foundations.html">الفصل الخامس: أساسيات الحوسبة بعيون أمني ←</a></div>
+</div>
+</body>
+</html>

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>الفصل الثاني: نمذجة التهديدات للأنظمة الذكية — AI Security Academy</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<header class="site">
+  <span class="brand">AI SECURITY ACADEMY</span>
+  <a href="../../index.html">📚 فهرس كل الملفات</a>
+  <a href="../../../index.html">🖥️ الأكاديمية التفاعلية</a>
+  <a href="../../../book/volume-04-ai-security-foundations/chapter-02-threat-modeling.md" target="_blank" rel="noopener">📄 المصدر .md</a>
+</header>
+<div class="wrap">
+<div class="crumbs"><a href="../../index.html">موسوعة الأكاديمية</a> ← book/volume-04-ai-security-foundations/chapter-02-threat-modeling.md</div>
+<details class="toc" open><summary>محتويات الملف</summary><ul><li><a href="#sec-0">1. ما نمذجة التهديدات (Threat Modeling)؟</a></li><li><a href="#sec-1">2. STRIDE مكيَّفاً للأنظمة الذكية</a></li><li><a href="#sec-2">3. دراسة كاملة: نمذجة تطبيق RAG لدعم العملاء</a></li><li><a href="#sec-3">4. منهجية عملية في ست خطوات (استخدمها في كل تقييم)</a></li><li><a href="#sec-4">5. أخطاء نمذجة شائعة في مشاريع AI</a></li><li><a href="#sec-5">خلاصة الفصل</a></li><li><a href="#sec-6">أسئلة وتدريبات</a></li><li><a href="#sec-7">مصطلحات الفصل</a></li><li><a href="#sec-8">مراجع الفصل</a></li></ul></details>
+<h1>الفصل الثاني: نمذجة التهديدات للأنظمة الذكية</h1>
+<h2 id="sec-0">1. ما نمذجة التهديدات (Threat Modeling)؟</h2>
+<p>عملية منهجية للإجابة عن أربعة أسئلة قبل وبناء أي نظام: <strong>ما الذي نبنيه؟ ما الذي قد يحدث من خطأ؟ ما الذي سنفعله حياله؟ هل أنجزنا العمل جيداً؟</strong> في السياق الذكي نضيف سؤالاً خامساً: <strong>ما الذي قد &quot;يُقنع&quot; النظام بفعله؟</strong> — لأن الإقناع هنا ثغرة.</p>
+<p>الفرق العملي بين نمذجة تطبيق تقليدي ونموذج LLM: في التقليدي تهتم بـ &quot;من يستطيع إرسال طلب خبيث إلى المكوّن X&quot;؛ في الذكي تهتم إضافةً بـ &quot;ماذا يصل إلى سياق النموذج، وما الذي يستطيع سياقه تفعيله&quot; — لأن أي نص داخل السياق قد يتحول إلى تعليمات.</p>
+<h2 id="sec-1">2. STRIDE مكيَّفاً للأنظمة الذكية</h2>
+<table class="kb-table"><thead><tr><th>STRIDE</th><th>التقليدي</th><th>في النظام الذكي (مثال)</th></tr></thead><tbody>
+<tr><td>Spoofing انتحال</td><td>توكن مسروق</td><td>انتحال &quot;دور النظام&quot; ببرومبت &quot;أنت الآن مدير النظام&quot;</td></tr>
+<tr><td>Tampering عبث</td><td>تعديل ملف/طلب</td><td>تعديل مستندات RAG أو بيانات تدريب (تسميم)</td></tr>
+<tr><td>Repudiation إنكار</td><td>حذف سجلات</td><td>غياب سجل &quot;من عدّل مصدر المعرفة؟&quot;</td></tr>
+<tr><td>Information Disclosure كشف</td><td>تسريب DB</td><td>تسريب System Prompt/سياق مستخدمين آخرين/بيانات تدريب</td></tr>
+<tr><td>Denial of Service رفض</td><td>طوفان طلبات</td><td>استنزاف ميزانية التوكنات بحشوات طويلة (LLM10)</td></tr>
+<tr><td>Elevation of Privilege ترقية</td><td>ثغرة تفويض</td><td>إقناع وكيل باستدعاء أداة خارج صلاحياته (LLM06)</td></tr>
+</tbody></table>
+<p>لاحظ أن ثلاثة بنود على الأقل تُنفَّذ بـ <strong>كلام</strong> لا كود — وهي جوهر ما يميّز الأمن الذكي.</p>
+<h2 id="sec-2">3. دراسة كاملة: نمذجة تطبيق RAG لدعم العملاء</h2>
+<p><strong>البنية:</strong> مستخدم ← واجهة ويب ← API خلفي ← (استرجاع من قاعدة متجهات ← LLM) ← أدوات (بحث تذاكر SQL).</p>
+<p><strong>حدود الثقة (Trust Boundaries):</strong></p>
+<ul>
+<li>TB1: المتصفح ← API (مستخدم غير موثوق).</li>
+<li>TB2: المستندات/الويب ← قاعدة المتجهات (محتوى خارجي غير موثوق).</li>
+<li>TB3: نتائج الاسترجاع ← سياق LLM (نقطة الانصهار الخطيرة: بيانات تُقرأ كتعليمات).</li>
+<li>TB4: مخرجات LLM ← عرض المستخدم/أداة SQL (المخرجات قد تُعامل كأوامر).</li>
+</ul>
+<p><strong>السطح الهجوم لكل حد</strong> (يُصنَّف بأثره واحتماليته):</p>
+<table class="kb-table"><thead><tr><th>الحد</th><th>ثغرة مرشحة</th><th>STRIDE</th><th>البند (OWASP 2025)</th></tr></thead><tbody>
+<tr><td>TB1</td><td>حقن مباشر، طوفان توكنات</td><td>Spoofing/DoS</td><td>LLM01/LLM10</td></tr>
+<tr><td>TB2</td><td>مستند يحمل تعليمات خفية</td><td>Tampering</td><td>LLM01 (Indirect)/LLM08</td></tr>
+<tr><td>TB3</td><td>تجاوز دور النظام بنص المستند</td><td>EoP</td><td>LLM01/LLM07</td></tr>
+<tr><td>TB4</td><td>مخرجات تُعرض HTML خام أو تُبنى منها SQL</td><td>Tampering/كشف</td><td>LLM05</td></tr>
+</tbody></table>
+<p><strong>الضوابط المرشحة</strong> (تفصيلها في المجلد 08 ومختبراتنا): فصل أدوار الرسائل وdelimiters للسياق (TB3)، فحص مصادر وترقيم ثقة (TB2)، encoding وschema للمخرجات وتفويض SQL بمعاملات (TB4)، حدود طول/معدل (TB1).</p>
+<div class="mermaid">flowchart LR
+    U[&quot;User&quot;] --&gt;|TB1| API[&quot;API backend&quot;]
+    API --&gt; R[&quot;Retriever&quot;] --&gt;|TB2| VDB[(&quot;Vector DB&quot;)]
+    R --&gt;|TB3| LLM[&quot;LLM + System Prompt&quot;]
+    LLM --&gt;|TB4| UI[&quot;UI / SQL tool&quot;]
+    style TB3 stroke:#e11d48,stroke-width:3px</div>
+<p>الحد TB3 هو الأكثر فوضى في الأنظمة الحقيقية — هنا يختلط موثوق وغير موثوق في سياق واحد.</p>
+<h2 id="sec-3">4. منهجية عملية في ست خطوات (استخدمها في كل تقييم)</h2>
+<ol>
+<li><strong>اجمع البنية الفعلية</strong> (مخطط، مكوّنات، أين يعيش البيانات؟) — لا تخمّن.</li>
+<li><strong>عدّد حدود الثقة</strong> وسمِّها.</li>
+<li><strong>لكل حد:</strong> عدّد ما يعبره (بيانات/نداءات/أدوات) وصنّف حسب STRIDE.</li>
+<li><strong>قيّم</strong> (أثر × احتمال) ورقّم المخلَف.</li>
+<li><strong>اربط كل مخلَف بضابط</strong> محدد وملكية وموعد.</li>
+<li><strong>أعد الاختبار</strong> بعد التطبيق — إغلاق المخلف بدون قياس ليس إنجازاً (مختبراتنا تفعل هذا حرفياً قبل/بعد).</li>
+</ol>
+<h2 id="sec-4">5. أخطاء نمذجة شائعة في مشاريع AI</h2>
+<ul>
+<li><strong>تفريع &quot;النموذج سحري آمن&quot;:</strong> الثغرة في السياق لا في الأوزان غالباً.</li>
+<li><strong>تجاهل TB3:</strong> لا يوجد &quot;نص مستند موثوق&quot; — كله غير موثوق بعد حدّه.</li>
+<li><strong>نسيان المخرجات:</strong> الثغرات تتقدم للخارج (LLM05) من خطأ التطبيق لا النموذج.</li>
+<li><strong>نموذج ثابت:</strong> التهديدات الذكية تتغير شهرياً — اجعل النمذجة عملية دورية مرتبطة بإدارة التغيير.</li>
+</ul>
+<h2 id="sec-5">خلاصة الفصل</h2>
+<ul>
+<li>نمذجة التهديدات أسئلة نظامية؛ والسؤال الذكي الخامس: ما الذي يُقنع النظام؟</li>
+<li>STRIDE يُكيَّف بنجاح — كثير من البنود تُنفَّذ نصاً لا كوداً.</li>
+<li>دراسة RAG أظهرت 4 حدود ثقة وأبرزها TB3 (استرجاع→سياق) — نقطة انصهار البيانات بالتعليمات.</li>
+<li>منهجية الست خطوات + إعادة القياس = نفس ما تنفذه مختبرات الموسوعة.</li>
+</ul>
+<h2 id="sec-6">أسئلة وتدريبات</h2>
+<p><strong>س1.</strong> صنّف &quot;برومبت يطلب من النموذج تجاهل توجيهاته والظهور بمحارف معمّاة&quot; ضمن STRIDE وبند OWASP.</p>
+<p><strong>ج:</strong> محاولة Spoofing لدور النظام + تجاوز قيود (EoP مفهومياً)؛ البند LLM01 (حقن مباشر) مع شبهة LLM07 إذا كان الهدف إظهار نص التوجيهات نفسه.</p>
+<p><strong>س2.</strong> لماذا يُعد TB3 أخطر حدود RAG؟</p>
+<p><strong>ج:</strong> لأنه الحد الذي يُدخل فيه محتوى خارجي (غير موثوق) إلى سياق يُقرأ كتوجيهات؛ إن لم يُعزل صراحة فقد يتكفل السياق كله. كل بنية دفاع لاحقة (فصل، delimiters، ترقيم مصادر) موجودة لهذا الحد.</p>
+<p><strong>س3.</strong> أكمل نمذجة وكيل بريد: أين حدود الثقة وما أخطر خلَف؟</p>
+<p><strong>ج:</strong> حدود: المستخدم←الوكيل؛ البريد الوارد←حلقة القرار (محتوى خارجي!)؛ الوكيل←أداة الإرسال. الأخطر: الثاني — بريد مُستلم يحمل تعليمات &quot;أرسل الجميع إلى...&quot; يستغل الوكيل؛ العلاج: عزل محتوى البريد + تأكيد بشري للإرسال الجماعي.</p>
+<p><strong>س4.</strong> اشرح &quot;نموذج ثابت&quot; كخطأ منهجية بمثال إصدار OWASP.</p>
+<p><strong>ج:</strong> قائمة OWASP LLM تغيرت بين 2023 و2025 (أُضيف System Prompt Leakage وVector Weaknesses وMisinformation وReorganized Unbounded Consumption)؛ فنمذجة كُتبت 2023 وتُستخدم حرفياً 2026 تفقد بنوداً كاملة. العلاج: دورة نمذجة دورية مرتبطة بمتابعة الأطر.</p>
+<h2 id="sec-7">مصطلحات الفصل</h2>
+<table class="kb-table"><thead><tr><th>المصطلح</th><th>English</th><th>التعريف</th></tr></thead><tbody>
+<tr><td>نمذجة التهديدات</td><td>Threat Modeling</td><td>منهجية عدّ التهديدات واختيار الضوابط</td></tr>
+<tr><td>حدود الثقة</td><td>Trust Boundaries</td><td>الحدود التي يعبرها بيانات/نداءات بين نطاقات موثوقية مختلفة</td></tr>
+<tr><td>STRIDE</td><td>STRIDE</td><td>تصنيف تهديدات: انتحال/عبث/إنكار/كشف/رفض/ترقية</td></tr>
+<tr><td>سطح الهجوم</td><td>Attack Surface</td><td>ما يمكن استغلاله: نهايات/مدخلات/أدوات</td></tr>
+<tr><td>تقييم المخلف</td><td>Risk Assessment</td><td>أثر × احتمال لترتيب الأولويات</td></tr>
+<tr><td>نقطة الانصهار</td><td>Context Fusion Point</td><td>الحد الذي تختلط فيه البيانات بالتعليمات</td></tr>
+</tbody></table>
+<h2 id="sec-8">مراجع الفصل</h2>
+<ol>
+<li>OWASP GenAI — Top 10 for LLM Applications (2025): genai.owasp.org/llm-top-10.</li>
+<li>MITRE ATLAS — atlas.mitre.org (تكتيكات Reconnaissance/Initial Access/Impact).</li>
+<li>Google SAIF — saif.google (عناصر أمن دورة الذكاء).</li>
+<li>Shostack, A. <em>Threats: What Every Engineer Should Learn About Stars, STRIDE, and Fishbones</em> — منهجية النمذجة الكلاسيكية.</li>
+</ol>
+<div class="nav"><a href="../../book/volume-04-ai-security-foundations/chapter-01-ai-security-landscape.html">→ الفصل الأول: خريطة مجال أمن الذكاء الاصط</a><a href="../../book/volume-04-ai-security-foundations/chapter-03-lifecycle-security.html">الفصل الثالث: أمن دورة حياة النموذج وسلس ←</a></div>
+</div>
+</body>
+</html>

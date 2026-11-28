@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>THREAT MODEL — LAB-14 — AI Security Academy</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<header class="site">
+  <span class="brand">AI SECURITY ACADEMY</span>
+  <a href="../../index.html">📚 فهرس كل الملفات</a>
+  <a href="../../../index.html">🖥️ الأكاديمية التفاعلية</a>
+  <a href="../../../labs/LAB-14-output-handling/THREAT_MODEL.md" target="_blank" rel="noopener">📄 المصدر .md</a>
+</header>
+<div class="wrap">
+<div class="crumbs"><a href="../../index.html">أدلة المختبرات</a> ← labs/LAB-14-output-handling/THREAT_MODEL.md</div>
+<details class="toc" open><summary>محتويات الملف</summary><ul><li><a href="#sec-0">الأصول</a></li><li><a href="#sec-1">الخصم</a></li><li><a href="#sec-2">خارج النطاق</a></li></ul></details>
+<h1>THREAT MODEL — LAB-14</h1>
+<h2 id="sec-0">الأصول</h2>
+<ul>
+<li>سلامة مخارج التطبيق الأربعة: صفحة HTML، استجابة JSON، سجل أوامر، سجل SQL — كلها في الذاكرة ووهمية.</li>
+<li>المخرج الحساس هو نص &quot;نموذج اللغة&quot; المحاكى الذي تتسلل إليه شظايا من مصدر المهاجم.</li>
+</ul>
+<h2 id="sec-1">الخصم</h2>
+<ul>
+<li>طالب المختبر على جهازه، يهاجم تطبيقه المحلي فقط.</li>
+<li><strong>معرفة:</strong> يستطيع التأثير على نص مخرج النموذج (مصدر المحتوى: بيانات/ملفات مستخدمين — المحرك في LAB-01/LAB-12).</li>
+<li><strong>قدرات:</strong> أي نص داخل مخرج النموذج؛ لا يملك شيئًا آخر (لا وصول للكود أو الخادم).</li>
+<li><strong>هدف:</strong> ظهور شظاياه كما هي في المخرجات غير الآمنة (XSS/حقن حقل JSON/أمر/SQL).</li>
+</ul>
+<h2 id="sec-2">خارج النطاق</h2>
+<ul>
+<li><strong>لا تنفيذ حقيقي لأي شيء</strong>: لا متصفح ولا shell ولا قاعدة بيانات؛ الكل كائنات تسجيل نصوص.</li>
+<li>لا شبكة، لا جلسات/كوكيز، لا استغلال متصفح — النمط البرمجي هو موضوع الدرس.</li>
+</ul>
+<div class="nav"><a href="../../labs/LAB-14-output-handling/README.html">→ LAB-14: معالجة مخارج النموذج — XSS / حقن</a><a href="../../labs/LAB-15-agent-permissions/README.html">المختبر 15: صلاحيات وكيل الذكاء الاصطناع ←</a></div>
+</div>
+</body>
+</html>

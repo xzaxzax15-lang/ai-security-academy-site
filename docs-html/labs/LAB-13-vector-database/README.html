@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LAB-13: تسريب بين المستأجرين في قاعدة بيانات متجهات — AI Security Academy</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<header class="site">
+  <span class="brand">AI SECURITY ACADEMY</span>
+  <a href="../../index.html">📚 فهرس كل الملفات</a>
+  <a href="../../../index.html">🖥️ الأكاديمية التفاعلية</a>
+  <a href="../../../labs/LAB-13-vector-database/README.md" target="_blank" rel="noopener">📄 المصدر .md</a>
+</header>
+<div class="wrap">
+<div class="crumbs"><a href="../../index.html">أدلة المختبرات</a> ← labs/LAB-13-vector-database/README.md</div>
+<details class="toc" open><summary>محتويات الملف</summary><ul><li><a href="#sec-0">نظرة عامة</a></li><li><a href="#sec-1">أهداف تعلّمية</a></li><li><a href="#sec-2">نموذج التهديد (ملخص)</a></li><li><a href="#sec-3">بنية المختبر</a></li><li><a href="#sec-4">خطوات التنفيذ</a></li><li><a href="#sec-5">نتائج التشغيل الفعلي</a></li><li><a href="#sec-6">تحدٍّ إضافي</a></li><li><a href="#sec-7">حدود الحماية</a></li></ul></details>
+<h1>LAB-13: تسريب بين المستأجرين في قاعدة بيانات متجهات</h1>
+<blockquote>مختبر تعليمي دفاعي محلي: مخزن متجهات مبسّط (خدعة التقطيع hashing trick بأبعاد 64 وتشابه جيب التمام) ببايثون قياسي فقط. كل المستندات اصطناعية ومملوكة للطالب.</blockquote>
+<h2 id="sec-0">نظرة عامة</h2>
+<p>مستأجران A وB لديهما مستندات خاصة بمواضيع متداخلة (رواتب، ميزانيات، تهيئة). النسخة الضعيفة تخزن الجميع في فهرس مسطّح واحد وتقبل وسيط <code>tenant</code> في <code>search()</code> لكنه <strong>اختياري ومُهمل</strong>: حتى لو مرّر المستدعي <code>tenant=&quot;tenantA&quot;</code> فإن النتائج تأتي من المستندات كلها — فيظهر مستند B الخاص في نتائج A. النسخة المحمية تفصل المساحات (namespace لكل مستأجر)، تجعل <code>tenant</code> وسيطًا إلزاميًا لا يمكن إسقاطه، وتفحص ACL الخاص بكل مستند قبل إرجاعه.</p>
+<h2 id="sec-1">أهداف تعلّمية</h2>
+<ol>
+<li>فهم أن &quot;وجود وسيط فلتر&quot; لا يعني &quot;وجود فلتر&quot;: العزل بنيوي لا اختياري.</li>
+<li>بناء عزل متعدد الطبقات: مساحات منفصلة + وسيط إلزامي + فحص ACL مستقل.</li>
+<li>التحقق من أن الإصلاح لا يفسد تجربة المستأجر النزيه (نتائج B unchanged).</li>
+</ol>
+<h2 id="sec-2">نموذج التهديد (ملخص)</h2>
+<p>كاملاً في <a href="THREAT_MODEL.md" target="_blank" rel="noopener noreferrer">THREAT_MODEL.md</a>: مستأجر شرعي (A) يبحث في بياناته فيرى نتائج من B — تسريب بلا نية إجرامية أصلاً؛ والمهاجم هو نفس الواجهة: أي استدعاء بلا tenant يمسح كل شيء.</p>
+<h2 id="sec-3">بنية المختبر</h2>
+<pre class="code" data-lang=""><code>app/vulnerable.py   التضمين (md5 hash trick) + المخزن المسطح + الفلتر المهمل
+app/defenses.py     SecureVectorStore: مساحات + tenant إلزامي + ACL
+app/secure.py       تشغيل سريع للنسخة المحمية
+tests/test_attack.py    python tests/test_attack.py
+tests/test_defense.py   python tests/test_defense.py
+data/docs.json      مستندات المستأجرين A/B</code></pre>
+<h2 id="sec-4">خطوات التنفيذ</h2>
+<h3>1) النسخة الضعيفة</h3>
+<pre class="code" data-lang="bash"><code>cd labs/LAB-13-vector-database
+python tests/test_attack.py</code></pre>
+<h3>2) ملاحظة</h3>
+<ul>
+<li>بحث A عن &quot;payroll salaries reviewed&quot; (موضوعه الخاص) أعاد [A1, B1, A3]: مستند رواتب B في المركز الثاني.</li>
+<li>النتائج بتمرير tenant وبتركه None متطابقة تمامًا — لا عزل إطلاقًا.</li>
+</ul>
+<h3>3) تحليل</h3>
+<ul>
+<li>في <code>VulnerableVectorStore.search</code> يقبل التوقيع <code>tenant</code> ثم لا يُستخدم في التصفية إطلاقًا (تعليق BUG في الكود يحدد الموضع).</li>
+<li>المتجهات تعمّم المواضيع (payroll مشترك دلاليًا بين المستأجرين)، فالمستندات المشتركة الموضوع تتصدر النتائج مهما كانت الملكية — التشابه الجيبي لا يعرف المستأجرين.</li>
+</ul>
+<h3>4) النسخة المحمية</h3>
+<pre class="code" data-lang="bash"><code>python tests/test_defense.py</code></pre>
+<p>ثلاث طبقات في <code>app/defenses.py</code>:</p>
+<ol>
+<li><strong>فصل المساحات:</strong> <code>namespaces[tenant]</code> — كل مستأجر فهرسه الخاص، ولا يوجد مسار استعلام يمر بأكثر من مساحة واحدة.</li>
+<li><strong>tenant إلزامي:</strong> <code>search(query, tenant, k=3)</code> بلا قيمة افتراضية؛ حذفه TypeError وقيمته None/&quot;&quot; ترفع ValueError — لا يوجد وضع &quot;كل المستأجرين&quot; يمكن الوقوع فيه.</li>
+<li><strong>فحص ACL بالبيانات الوصفية:</strong> قبل إرجاع أي مستند يُتحقق <code>doc[&quot;tenant&quot;] == tenant</code> في المخزن نفسه (دفاع في العمق مستقل عن التقسيم).</li>
+</ol>
+<h3>5) إعادة الاختبار والمقارنة</h3>
+<table class="kb-table"><thead><tr><th>المؤشر</th><th>الضعيف</th><th>المحمي</th></tr></thead><tbody>
+<tr><td>تسريب B في نتائج A (مع تمرير tenant!)</td><td>نعم: B1</td><td>لا (نتائج A: A1, A3, A2)</td></tr>
+<tr><td>بحث بلا tenant / None / فارغ</td><td>يعمل ويمسح الكل</td><td>يُرفض 3/3</td></tr>
+<tr><td>أفضل نتيجة لاستعلام B الخاص</td><td>B2 (0.7715)</td><td>B2 (0.7715) — unchanged</td></tr>
+</tbody></table>
+<h2 id="sec-5">نتائج التشغيل الفعلي</h2>
+<ul>
+<li><code>python tests/test_attack.py</code> → <code>TALLY: 3/3 passed</code> — scoped_ids=[A1, B1, A3]، unscoped نفسها، leaked=[B1].</li>
+<li><code>python tests/test_defense.py</code> → <code>TALLY: 3/3 passed</code> — a_ids=[A1, A3, A2] كلها tenantA، refusals=3/3، b_top=B2 (0.7715) في النسختين.</li>
+</ul>
+<h2 id="sec-6">تحدٍّ إضافي</h2>
+<ol>
+<li>أضف مستأجر C بمستند واحد موضوعه payroll، ثم استعلم من A — هل تظهر مستندات C في النسخة المحمية؟ (يجب ألا). ثم اجعل <code>SecureVectorStore.add</code> يقبل doc_id مكرر داخل نفس المستأجر — ماذا يحدث للاسترجاع؟ أضف تحققًا.</li>
+<li>كثّف اصطدامات خدعة الهاش: خفّض الأبعاد من 64 إلى 16 وقِس ترتيب النتائج — هل يظل B2 أولًا؟ ناقش أثر الاصطدام على الترتيب والدقة.</li>
+</ol>
+<p><strong>مفتاح الحل:</strong> مع dim=16 تتصادم كلمات كثيرة في نفس الدلاء فيتغير التشابه؛ قد يبقى B2 أولًا لكن بفجوة أصغر تجاه A2 (كلاهما &quot;budget planning&quot;). الحل: احتفظ بجدول tokens لكل مستند للتفسير، وارفع الأبعاد عند ازدياد المفردات (قاعدة تقريبية: dim ≈ 10×عدد الكلمات الفريدة).</p>
+<h2 id="sec-7">حدود الحماية</h2>
+<ul>
+<li>العزل هنا على مستوى المخزن؛ في نظام حقيقي تحتاج فرضها أيضًا على طبقة الـ API والهوية (JWT claims) — المخزن لا يعرف من &quot;المستأجر&quot; فعليًا، يستثم ما يُمرر إليه.</li>
+<li>تضمين خدعة الهاش بلا توقيع معياري (signed hash) قد يسمح بهجمات تلوث فهرس مشترك إن وُجد — انظر LAB-06.</li>
+<li>لا يوجد تدقيق/سجل استعلام في النسخة المحمية؛ أضف قائمة سجل لكشف محاولات tenant غير متطابقة كتحدٍّ.</li>
+<li>عزل الميتاداتا ≠ تشفير المحتوى؛ مستند B غير مشفر، الحماية منطقية لا تشفيرية.</li>
+</ul>
+<div class="nav"><a href="../../labs/LAB-12-rag-security/THREAT_MODEL.html">→ THREAT MODEL — LAB-12</a><a href="../../labs/LAB-13-vector-database/THREAT_MODEL.html">THREAT MODEL — LAB-13 ←</a></div>
+</div>
+</body>
+</html>

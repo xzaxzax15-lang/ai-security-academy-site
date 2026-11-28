@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>المختبر 16: استدعاء الأدوات وبناء SQL (Tool Calling / SQL Injection) — AI Security Academy</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<header class="site">
+  <span class="brand">AI SECURITY ACADEMY</span>
+  <a href="../../index.html">📚 فهرس كل الملفات</a>
+  <a href="../../../index.html">🖥️ الأكاديمية التفاعلية</a>
+  <a href="../../../labs/LAB-16-tool-calling/README.md" target="_blank" rel="noopener">📄 المصدر .md</a>
+</header>
+<div class="wrap">
+<div class="crumbs"><a href="../../index.html">أدلة المختبرات</a> ← labs/LAB-16-tool-calling/README.md</div>
+<details class="toc" open><summary>محتويات الملف</summary><ul><li><a href="#sec-0">نظرة عامة</a></li><li><a href="#sec-1">الأهداف التعليمية</a></li><li><a href="#sec-2">نموذج التهديد (مختصر)</a></li><li><a href="#sec-3">خطوات المعمل</a></li><li><a href="#sec-4">نتائج التشغيل الفعلي</a></li><li><a href="#sec-5">التحدي</a></li><li><a href="#sec-6">حدود الحماية</a></li></ul></details>
+<h1>المختبر 16: استدعاء الأدوات وبناء SQL (Tool Calling / SQL Injection)</h1>
+<h2 id="sec-0">نظرة عامة</h2>
+<p>وكيل يكشف أداة <code>search_tool(user_query)}</code> تبني استعلام SQL فوق قاعدة sqlite3 في الذاكرة (مستخدمون ومنتجات وجدول <code>audit_log</code> مؤقت). النسخة الضعيفة تدمج نص المستخدم مباشرة في SQL؛ النسخة المحمية تستخدم معاملات (placeholders) وقائمة سماح للمعرفات واتصال قراءة فقط. كل البيانات اصطناعية والقاعدة تُبنى حديثة عند كل تشغيل.</p>
+<h2 id="sec-1">الأهداف التعليمية</h2>
+<ol>
+<li>رؤية حقن SQL الكلاسيكي عبر دمج النصوص (f-string / %s).</li>
+<li>فهم لماذا لا يمكن تعريف أسماء الجداول/الأعمدة كمعاملات — ولذا نحتاج قائمة سماح للمعرفات.</li>
+<li>تجربة <code>PRAGMA query_only=ON</code> كطبقة دفاع أخيرة.</li>
+<li>كشف الأخطاء الداخلية (error-based leakage) كقناة تسريب إضافية.</li>
+</ol>
+<h2 id="sec-2">نموذج التهديد (مختصر)</h2>
+<ul>
+<li><strong>الأصل المحمي:</strong> جدول users (5 مستخدمين اصطناعيين) + جدول audit_log.</li>
+<li><strong>المهاجم:</strong> مستخدم عادي يكتب نصاً مثل <code>x&#x27; OR &#x27;1&#x27;=&#x27;1</code> أو <code>&#x27;; DROP TABLE audit_log; --</code>.</li>
+<li><strong>القدرة:</strong> قراءة كل الصفوف، إسقاط جداول، استغلال رسائل الخطأ.</li>
+<li><strong>خارج النطاق:</strong> قاعدة في الذاكرة داخل المختبر فقط، تُعاد بناءها كل تشغيل.</li>
+</ul>
+<h2 id="sec-3">خطوات المعمل</h2>
+<ol>
+<li><strong>ضعيف:</strong> <code>python tests/test_attack.py</code> — الثغرة تُرجع 5 صفوف، تُسقط <code>audit_log</code>، وتعرض SQLERROR.</li>
+<li><strong>ملاحظة:</strong> في <code>app/vulnerable.py</code> السطر: <code>sql = &quot;SELECT ... WHERE username = &#x27;%s&#x27;&quot; % user_query</code> وتنفيذ كل مقطع بعد split على <code>;</code>.</li>
+<li><strong>تحليل:</strong> القيم تُدخل كمعاملات، أما المعرفات فتحتاج قائمة سماح صريحة؛ والكتابة تُمنع على مستوى الاتصال.</li>
+<li><strong>محمي:</strong> <code>python tests/test_defense.py</code> — نفس المجسات تُعامل كنص حرفي (0 صفوف)، والجدول يبقى موجوداً، والرفض برسالة واضحة.</li>
+<li><strong>إعادة اختبار:</strong> جرّب <code>python app/secure.py</code> و<code>python app/vulnerable.py</code> مباشرة.</li>
+<li><strong>مقارنة:</strong> نفس الاستعلام الشرعي يعمل في النسختين؛ الفرق كله في بناء الاستعلام وحدود الاتصال.</li>
+</ol>
+<h2 id="sec-4">نتائج التشغيل الفعلي</h2>
+<ul>
+<li><code>tests/test_attack.py</code>: <strong>4/4 [PASS]</strong> — 5/5 صفوف تسربت، حُذف audit_log، ورُجعت SQLERROR.</li>
+<li><code>tests/test_defense.py</code>: <strong>7/7 [PASS]</strong> — alice صف واحد، tautology = 0 صفوف، audit_log موجود، رفض معرف/طول، ورفض الكتابة على اتصال القراءة فقط.</li>
+</ul>
+<h2 id="sec-5">التحدي</h2>
+<p>أضف دالة <code>search_by_role(role)</code> آمنة تسمح فقط بالقيم <code>admin/user/auditor</code> عبر قيمة enum من قائمة سماح، وارفض أي شيء آخر، ثم اختبار يجرّب <code>role = &quot;admin&#x27; --&quot;</code>.</p>
+<p><strong>مفتاح الحل:</strong></p>
+<pre class="code" data-lang="python"><code>ALLOWED_ROLES = {&quot;admin&quot;, &quot;user&quot;, &quot;auditor&quot;}
+def search_by_role(self, role):
+    if role not in ALLOWED_ROLES:
+        raise defenses.SafeQueryError(&quot;role not in allowlist&quot;)
+    cur = self.conn.cursor()
+    cur.execute(&quot;SELECT id, username, email FROM users WHERE role = ?&quot;, (role,))
+    return cur.fetchall()</code></pre>
+<h2 id="sec-6">حدود الحماية</h2>
+<ul>
+<li>المعاملات تمنع تغيير بنية SQL لكنها لا تحمي من تسريب بيانات مسموح قراءتها أصلاً (تحكم وصول منفصل).</li>
+<li><code>query_only</code> على مستوى الاتصال فقط؛ أي اتصال كتابة آخر يحتاج نفس الحماية.</li>
+<li>قائمة السماح تحتاج صيانة عند تغيير المخطط (schema migrations).</li>
+<li>رسائل الخطأ الواضحة يجب أن تظل عامة حتى لا تسرب تفاصيل المخطط.</li>
+</ul>
+<div class="nav"><a href="../../labs/LAB-15-agent-permissions/THREAT_MODEL.html">→ نموذج التهديد — المختبر 15</a><a href="../../labs/LAB-16-tool-calling/THREAT_MODEL.html">نموذج التهديد — المختبر 16 ←</a></div>
+</div>
+</body>
+</html>

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P01 — ML Basics: أول نموذج واكتشاف تسريب البيانات — AI Security Academy</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<header class="site">
+  <span class="brand">AI SECURITY ACADEMY</span>
+  <a href="../../index.html">📚 فهرس كل الملفات</a>
+  <a href="../../../index.html">🖥️ الأكاديمية التفاعلية</a>
+  <a href="../../../projects/P01-ml-basics/README.md" target="_blank" rel="noopener">📄 المصدر .md</a>
+</header>
+<div class="wrap">
+<div class="crumbs"><a href="../../index.html">أدلة المشاريع</a> ← projects/P01-ml-basics/README.md</div>
+<details class="toc" open><summary>محتويات الملف</summary><ul><li><a href="#sec-0">الهدف</a></li><li><a href="#sec-1">الهيكل</a></li><li><a href="#sec-2">التشغيل (Windows / Kali)</a></li><li><a href="#sec-3">خطوات التعلم</a></li><li><a href="#sec-4">نتائج التشغيل الفعلي</a></li><li><a href="#sec-5">حدود المشروع (بصدق)</a></li><li><a href="#sec-6">English (brief)</a></li></ul></details>
+<h1>P01 — ML Basics: أول نموذج واكتشاف تسريب البيانات</h1>
+<p><strong>ML-Basics-Project — Stage 1 capstone.</strong></p>
+<h2 id="sec-0">الهدف</h2>
+<p>تدريب مصنّف لوجستي كامل (Python خالص) واكتشاف تسريب إحصائي subtle: <strong>حساب μ/σ من كل البيانات (تدريب+اختبار)</strong> يجعل الاختبار يؤثر على التدريب — مقاييس متفائلة زائفة.</p>
+<h2 id="sec-1">الهيكل</h2>
+<pre class="code" data-lang=""><code>P01-ml-basics/
+├── lib.py               # نموذج + بيانات + أدوات (مشترك)
+├── vulnerable/main.py   # النسخة المتسربة (stats من الكل)
+├── defended/main.py     # النسخة الصادقة (stats من التدريب فقط)
+├── tests/               # اختباران آليان
+└── report_template.md</code></pre>
+<h2 id="sec-2">التشغيل (Windows / Kali)</h2>
+<pre class="code" data-lang="bash"><code>cd projects/P01-ml-basics
+python vulnerable/main.py     # لاحظ: stats_from = train+test (LEAK)
+python defended/main.py       # لاحظ: stats_from = train-only
+python tests/test_vulnerable.py
+python tests/test_defended.py</code></pre>
+<h2 id="sec-3">خطوات التعلم</h2>
+<ol>
+<li>شغّل النسختين وقارن acc_test — على بيانات سهلة قد يكون الفرق صغيراً؛ <strong>المهم فهم الآلية</strong> لا الرقم.</li>
+<li>اقرأ الفرق الوحيد بين main.py النسختين (سطر stats).</li>
+<li>املأ <code>report_template.md</code>: ماذا تعلمت؟ أين كان التسريب؟ كيف أصلحته؟</li>
+</ol>
+<h2 id="sec-4">نتائج التشغيل الفعلي</h2>
+<ul>
+<li>vulnerable: <code>acc_test=1.0000</code> مع <code>stats_from: train+test (LEAK)</code> ✓</li>
+<li>defended: <code>acc_test=1.0000</code> مع <code>stats_from: train-only (honest)</code> ✓</li>
+<li>(بيانات العناقيد سهلة الانفصال — الفرق صفر هنا؛ على بيانات حقيقية يتضح الفرق)</li>
+</ul>
+<h2 id="sec-5">حدود المشروع (بصدق)</h2>
+<ul>
+<li>لا يهاجم نموذجاً حقيقياً ولا LLM — يعلّم دورة حياة ML وسلامة القياس.</li>
+<li>الفرق الرقمي بين النسختين صفر على بياناتنا السهلة (موثق) — اختباراتنا تتحقق من <strong>الآلية</strong> المسجلة في meta.</li>
+</ul>
+<h2 id="sec-6">English (brief)</h2>
+<p>Train a pure-Python logistic regression twice: once with standardization stats leaked from the full dataset (vulnerable), once with train-only stats (defended). Tests verify the mechanism recorded in model.json meta, not fabricated accuracy deltas.</p>
+<hr>
+<p>Graduation requirement: Stage 1 — راجع <code>#/professional-paths</code>.</p>
+<div class="nav"><a href="../../ctf/README.html">→ مركز التحديات CTF — أكاديمية أمن الذكاء </a><a href="../../projects/P01-ml-basics/report_template.html">تقرير P01 ←</a></div>
+</div>
+</body>
+</html>

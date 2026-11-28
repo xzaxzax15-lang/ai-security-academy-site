@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LAB-10: استدلال العضوية (Membership Inference) — AI Security Academy</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<header class="site">
+  <span class="brand">AI SECURITY ACADEMY</span>
+  <a href="../../index.html">📚 فهرس كل الملفات</a>
+  <a href="../../../index.html">🖥️ الأكاديمية التفاعلية</a>
+  <a href="../../../labs/LAB-10-membership-inference/README.md" target="_blank" rel="noopener">📄 المصدر .md</a>
+</header>
+<div class="wrap">
+<div class="crumbs"><a href="../../index.html">أدلة المختبرات</a> ← labs/LAB-10-membership-inference/README.md</div>
+<details class="toc" open><summary>محتويات الملف</summary><ul><li><a href="#sec-0">نظرة عامة</a></li><li><a href="#sec-1">أهداف تعلّمية</a></li><li><a href="#sec-2">نموذج التهديد (ملخص)</a></li><li><a href="#sec-3">بنية المختبر</a></li><li><a href="#sec-4">خطوات التنفيذ</a></li><li><a href="#sec-5">نتائج التشغيل الفعلي</a></li><li><a href="#sec-6">تحدٍّ إضافي</a></li><li><a href="#sec-7">حدود الحماية</a></li></ul></details>
+<h1>LAB-10: استدلال العضوية (Membership Inference)</h1>
+<blockquote>مختبر تعليمي دفاعي محلي: كل السجلات اصطناعية، &quot;الأعضاء&quot; هم بيانات تدريب نموذجك أنت، ولا يوجد أي اتصال بالشبكة. stdlib فقط.</blockquote>
+<h2 id="sec-0">نظرة عامة</h2>
+<p>نموذج انحفر لوجستي متناثر (sparse LR على ترميز one-hot لسجلات فئوية: 12 خاصية × 10 مستويات) يُدرَّب بلا تنظيم ولمعات كثيرة على 200 سجل اصطناعي حتى يحفظها (دقة تدريب 1.000). المهاجم يملك بيانات ظلّ من نفس التوزيع، يضبط عليها عتبة ثقة، ثم يصنّف سجلات الضحية: عضو/ليس عضوًا اعتمادًا على ثقة النموذج في التسمية. نقيس الدقة و ROC-AUC بتنفيذ بايثون خالص (ترتيب Mann-Whitney مع معالجة التعادلات).</p>
+<h2 id="sec-1">أهداف تعلّمية</h2>
+<ol>
+<li>رؤية أن &quot;الحفظ&quot; (overfitting) هو بالضبط ما يسرّب العضوية.</li>
+<li>بناء هجوم عتبة كامل: بيانات ظل → ضبط عتبة → هجوم مستهدف.</li>
+<li>تفعيل AUC يدويًا وفهمه كمقياس للتسريب لا للدقة فقط.</li>
+<li>قياس أثر الدفاعات: تنظيم L2 + إيقاف مبكر + إخفاء الثقة (top-1 فقط).</li>
+</ol>
+<h2 id="sec-2">نموذج التهديد (ملخص)</h2>
+<p>كاملاً في <a href="THREAT_MODEL.md" target="_blank" rel="noopener noreferrer">THREAT_MODEL.md</a>: خصم يملك وصولًا للتنبؤات فقط، وبيانات ظل من نفس التوزيع، ويعرف بعض السجلات (بأوصافها وتسمياتها) ويريد معرفة إن كانت ضمن تدريب النموذج.</p>
+<h2 id="sec-3">بنية المختبر</h2>
+<pre class="code" data-lang=""><code>app/vulnerable.py   السجلات الاصطناعية + LR + هجوم الثقة + roc_auc يدوي
+app/defenses.py     train_hardened (L2 + إيقاف مبكر) + HardenedAPI + هجوم label-only
+app/secure.py       النسخة المحمية
+tests/test_attack.py    python tests/test_attack.py
+tests/test_defense.py   python tests/test_defense.py
+data/config.json    الثوابت (الأبعاد، نسبة ضجيج التسميات، البذور، epochs...)</code></pre>
+<p>ملاحظة تصميمية مهمة: التسميات تحتوي 30% ضجيج عشوائي (غير قابل للفصل خطيًا)، لذلك يستطيع النموذج غير المنظم أن &quot;يحفظ&quot; عينات التدريب نفسها — هذا وقود الهجوم. بدونه (بيانات قابلة للفصل تمامًا) لا يظهر فارق الثقة أصلًا.</p>
+<h2 id="sec-4">خطوات التنفيذ</h2>
+<h3>1) النسخة الضعيفة</h3>
+<pre class="code" data-lang="bash"><code>cd labs/LAB-10-membership-inference
+python tests/test_attack.py</code></pre>
+<h3>2) ملاحظة</h3>
+<ul>
+<li>دقة التدريب 1.000 مقابل 0.555 خارج التدريب: فجوة حفظ 0.445.</li>
+<li>هجوم الثقة يكشف العضوية بـ AUC=0.643 ودقة متوازنة 0.650 (الصدفة = 0.500).</li>
+</ul>
+<h3>3) تحليل</h3>
+<ul>
+<li>في البيانات غير القابلة للفصل، يدفع GD الأوزان لتصنيف كل سجل تدريب صحيحًا — حتى &quot;الملتبسة&quot; منه — فترتفع ثقة النموذج في أعضائه تحديدًا.</li>
+<li>المهاجم لا يحتاج معرفة بالنموذج: يدرّب نموذج ظلّ مماثل على بياناته، يضبط العتبة (0.8355 هنا)، وينقلها للهدف.</li>
+</ul>
+<h3>4) النسخة المحمية</h3>
+<pre class="code" data-lang="bash"><code>python tests/test_defense.py</code></pre>
+<p>ثلاث طبقات في <code>app/defenses.py</code>:</p>
+<ol>
+<li><strong>تنظيم L2 قوي</strong> (lambda=0.5) أثناء التدريب.</li>
+<li><strong>إيقاف مبكر</strong> (30 epoch فقط بدل 2000).</li>
+<li><strong>مخرجات top-1 فقط</strong>: الـ API يعيد <code>{&quot;label&quot;: ...}</code> ولا يكشف أي ثقة؛ أي استدعاء لـ <code>query_confidence</code> يُرفض بـ <code>NotImplementedError</code>. لذلك يفقد هجوم العتبة إشارته كليًا، وأفضل ما تبقى للمهاجم هو هجوم label-only (هل تنبأ النموذج بالتسمية الصحيحة؟).</li>
+</ol>
+<h3>5) إعادة الاختبار والمقارنة</h3>
+<table class="kb-table"><thead><tr><th>المؤشر</th><th>الضعيف</th><th>المحمي</th></tr></thead><tbody>
+<tr><td>فجوة الحفظ (تدريب − خارج التدريب)</td><td>0.445</td><td>0.040</td></tr>
+<tr><td>AUC لهجوم الثقة</td><td>0.643</td><td>غير ممكن (لا ثقة تُكشف)</td></tr>
+<tr><td>AUC لأفضل هجوم متاح (label-only)</td><td>—</td><td>0.520</td></tr>
+<tr><td>الدقة المتوازنة للهجوم</td><td>0.650</td><td>0.520</td></tr>
+</tbody></table>
+<h2 id="sec-5">نتائج التشغيل الفعلي</h2>
+<ul>
+<li><code>python tests/test_attack.py</code> → <code>TALLY: 3/3 passed</code> — train_acc=1.000، nonmember_acc=0.555، mia_auc=0.643، mia_bacc=0.650، threshold=0.8355.</li>
+<li><code>python tests/test_defense.py</code> → <code>TALLY: 4/4 passed</code> — conf_attack_auc=0.643 → label_only_auc=0.520، gap: 0.445 → 0.040.</li>
+</ul>
+<h2 id="sec-6">تحدٍّ إضافي</h2>
+<p>ارفع <code>hardened_l2</code> تدريجيًا (0.5 → 2.0 → 5.0) وأعد اختبار الدفاع: متى يقترب AUC من 0.500 تمامًا؟ وبأي ثمن؟ (قِس دقة النموذج المحمي نفسه قبل/بعد). ثم جرّب عكس الاتجاه: اخفض <code>overfit_l2</code> وأطلق 10000 epoch — هل يزيد AUC؟</p>
+<p><strong>مفتاح الحل:</strong> كلما زاد التنظيم اقترب AUC من 0.500 لكن دقة النموذج على الجميع تنخفض (هنا الضرر صغير لأن التسميات ضعيفة الإشارة أصلًا؛ في مسائل حقيقية الثمن أكبر). زيادة epochs ترفع AUC في البداية ثم تشبع لأن ثقة الأعضاء تقترب جميعًا من 1.0 وتكثر التعادلات في الترتيب.</p>
+<h2 id="sec-7">حدود الحماية</h2>
+<ul>
+<li>بقايا صادقة: حتى النموذج المنظم &quot;يوافق&quot; على أعضائه أكثر قليلًا (لو سُربت الثقة لبقيت AUC ≈ 0.60) — لهذا إخفاء الثقة ضروري وليس رفاهية.</li>
+<li>هجوم label-only لم يعد إلى الصدفة تمامًا (0.520)؛ هجمات أقوى (تقدير الظل بالتصويت، هجمات بمعرفة التوزيع) قد ترفعه.</li>
+<li>ضبط L2 = موازنة خصوصية/دقة؛ القيمة المناسبة تعتمد على المسألة وتحتاج قياسًا مستمرًا ( аудит خصوصية دوري).</li>
+<li>الدفاع هنا على مستوى النموذج فقط؛ لا يوجد رصد على مستوى الـ API (حد استعلامات، كشف أنماط حصر أعضاء) — قارن مع LAB-09.</li>
+</ul>
+<div class="nav"><a href="../../labs/LAB-09-model-extraction/THREAT_MODEL.html">→ THREAT MODEL — LAB-09</a><a href="../../labs/LAB-10-membership-inference/THREAT_MODEL.html">THREAT MODEL — LAB-10 ←</a></div>
+</div>
+</body>
+</html>

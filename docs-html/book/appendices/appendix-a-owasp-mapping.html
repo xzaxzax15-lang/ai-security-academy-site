@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>الملحق A: خريطة OWASP LLM Top 10 (2025) إلى المشروع — AI Security Academy</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<header class="site">
+  <span class="brand">AI SECURITY ACADEMY</span>
+  <a href="../../index.html">📚 فهرس كل الملفات</a>
+  <a href="../../../index.html">🖥️ الأكاديمية التفاعلية</a>
+  <a href="../../../book/appendices/appendix-a-owasp-mapping.md" target="_blank" rel="noopener">📄 المصدر .md</a>
+</header>
+<div class="wrap">
+<div class="crumbs"><a href="../../index.html">موسوعة الأكاديمية</a> ← book/appendices/appendix-a-owasp-mapping.md</div>
+<details class="toc" open><summary>محتويات الملف</summary><ul><li><a href="#sec-0">خريطة ثانية: هجمات تعلم الآلة العدائي (خارج قائمة LLM لكنها في المنهج)</a></li><li><a href="#sec-1">كيف تستخدم هذه الخريطة؟</a></li></ul></details>
+<h1>الملحق A: خريطة OWASP LLM Top 10 (2025) إلى المشروع</h1>
+<blockquote>جدول الربط بين قائمة <strong>OWASP Top 10 for LLM Applications (إصدار 2025)</strong> ومجلدات الكتاب والمختبرات والحمايات المقابلة. استخدمه كفهرس للمراجعة أو كخطة تدريب متكاملة.  تنويه: الأسماء كما في القائمة الرسمية 2025؛ الشرح بالعربية مبسط لأغراض تعليمية، والمرجع الكامل في <code>references/</code>.</blockquote>
+<table class="kb-table"><thead><tr><th>#</th><th>خطر OWASP (2025)</th><th>الاسم بالعربية</th><th>المجلد/الفصل</th><th>المختبر المرتبط</th><th>الحماية الأساسية (الضابط)</th></tr></thead><tbody>
+<tr><td>LLM01</td><td>Prompt Injection</td><td>حقن التوجيهات (مباشر وغير مباشر)</td><td><code>volume-06-llm-security</code></td><td>LAB-01، LAB-02</td><td>تحقق مدخلات، فصل التعليمات عن البيانات، فحص محتوى RAG</td></tr>
+<tr><td>LLM02</td><td>Sensitive Information Disclosure</td><td>كشف المعلومات الحساسة</td><td><code>volume-06</code></td><td>LAB-05</td><td>DLP، إخفاء/تقنيع، تقليل البيانات في السياق</td></tr>
+<tr><td>LLM03</td><td>Supply Chain</td><td>أمن سلسلة التوريد</td><td><code>volume-06</code> + <code>volume-09</code></td><td>LAB-17</td><td>تثبيت إصدارات، تحقق سلامة النماذج، مصادر موثوقة</td></tr>
+<tr><td>LLM04</td><td>Data and Model Poisoning</td><td>تلويث البيانات والنموذج</td><td><code>volume-05</code> + <code>volume-09</code></td><td>LAB-06، LAB-07</td><td>أصل البيانات، كشف شواذ التدريب، اختبار محفزات الأبواب الخلفية</td></tr>
+<tr><td>LLM05</td><td>Improper Output Handling</td><td>معالجة المخرجات غير السليمة</td><td><code>volume-06</code></td><td>LAB-14</td><td>تهريب المخرجات، قوائم سماح، لا تنفيذ خام</td></tr>
+<tr><td>LLM06</td><td>Excessive Agency</td><td>الإفراط في الوكالة</td><td><code>volume-06</code> + <code>volume-03</code></td><td>LAB-15، LAB-16</td><td>أقل صلاحية، RBAC للأدوات، موافقة بشرية</td></tr>
+<tr><td>LLM07</td><td>System Prompt Leakage</td><td>تسرّب توجيهات النظام</td><td><code>volume-06</code></td><td>LAB-04</td><td>لا اعتماد على سرية التوجيه، ضوابط تقنية على السلوك</td></tr>
+<tr><td>LLM08</td><td>Vector and Embedding Weaknesses</td><td>نقاط ضعف المتجهات والتضمينات</td><td><code>volume-06</code> + <code>volume-03</code></td><td>LAB-12، LAB-13</td><td>أمان الفهرسة، أصل الوثائق، حدود التشابه، عزل المستندات</td></tr>
+<tr><td>LLM09</td><td>Misinformation</td><td>المعلومات المضللة</td><td><code>volume-06</code> + <code>volume-01</code></td><td>LAB-12 (الإجابة من مصادر موثقة)</td><td>استرجاع مصادر موثوقة، بوابات تحقق، إفصاح عن عدم اليقين</td></tr>
+<tr><td>LLM10</td><td>Unbounded Consumption</td><td>الاستهلاك غير المحدود</td><td><code>volume-06</code></td><td>LAB-18</td><td>تحديد معدل، حصص رموز، سقوف تكلفة، مراقبة</td></tr>
+</tbody></table>
+<h2 id="sec-0">خريطة ثانية: هجمات تعلم الآلة العدائي (خارج قائمة LLM لكنها في المنهج)</h2>
+<table class="kb-table"><thead><tr><th>الهجوم</th><th>المجلد</th><th>المختبر</th><th>الحماية</th></tr></thead><tbody>
+<tr><td>المثال العدائي والتهرّب</td><td><code>volume-05-adversarial-ml</code></td><td>LAB-08</td><td>تدريب عدائي، معالجة مدخلات، كشف الاضطراب</td></tr>
+<tr><td>استخراج النموذج</td><td><code>volume-05</code></td><td>LAB-09</td><td>تحديد معدل، كشف أنماط استعلام، تعتيم المخرجات</td></tr>
+<tr><td>استنتاج العضوية</td><td><code>volume-05</code></td><td>LAB-10</td><td>تقليل فرط التخصيص، تشويش، ضوابط وصول للمخرجات</td></tr>
+<tr><td>انقلاب النموذج</td><td><code>volume-05</code></td><td>LAB-11</td><td>تقليل كشف التضمينات، حدود الاستعلام، خصوصية تفاضلية (مفهومياً)</td></tr>
+</tbody></table>
+<h2 id="sec-1">كيف تستخدم هذه الخريطة؟</h2>
+<ol>
+<li><strong>للمراجعة:</strong> لكل سطر — اقرأ الفصل، نفّذ المختبر، ثم اختبر نفسك بـ <code>quizzes/quiz-v06.md</code>.</li>
+<li><strong>للبناء:</strong> عند تطوير تطبيق LLM، استخدم العمود الأخير كقائمة تحقق (<code>blue-team/playbook.md</code> يفصلها عملياً).</li>
+<li><strong>للاختبار:</strong> الفريق الأحمر يغطي سطراً سطراً (<code>red-team/playbook.md</code>).</li>
+</ol>
+<div class="nav"><span></span><a href="../../book/appendices/appendix-b-tools.html">الملحق B: دليل الأدوات المختصر ←</a></div>
+</div>
+</body>
+</html>

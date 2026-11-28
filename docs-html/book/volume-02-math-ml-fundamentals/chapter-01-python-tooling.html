@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>الفصل الأول: Python وأدوات العمل — AI Security Academy</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<header class="site">
+  <span class="brand">AI SECURITY ACADEMY</span>
+  <a href="../../index.html">📚 فهرس كل الملفات</a>
+  <a href="../../../index.html">🖥️ الأكاديمية التفاعلية</a>
+  <a href="../../../book/volume-02-math-ml-fundamentals/chapter-01-python-tooling.md" target="_blank" rel="noopener">📄 المصدر .md</a>
+</header>
+<div class="wrap">
+<div class="crumbs"><a href="../../index.html">موسوعة الأكاديمية</a> ← book/volume-02-math-ml-fundamentals/chapter-01-python-tooling.md</div>
+<details class="toc" open><summary>محتويات الملف</summary><ul><li><a href="#sec-0">1. لماذا Python؟ ولماذا البيئة الافتراضية؟</a></li><li><a href="#sec-1">2. Python بسرعة كافية للكتاب</a></li><li><a href="#sec-2">3. NumPy: لغة المصفوفات</a></li><li><a href="#sec-3">4. Pandas وMatplotlib بلمحة</a></li><li><a href="#sec-4">5. Git: سجل التغيير أداة أمنية</a></li><li><a href="#sec-5">6. Jupyter ودفاتر التجريب</a></li><li><a href="#sec-6">خلاصة الفصل</a></li><li><a href="#sec-7">أسئلة وتدريبات</a></li><li><a href="#sec-8">مصطلحات الفصل</a></li></ul></details>
+<h1>الفصل الأول: Python وأدوات العمل</h1>
+<h2 id="sec-0">1. لماذا Python؟ ولماذا البيئة الافتراضية؟</h2>
+<p>Python هي لغة تعلم الآلة فعلاً: بناء جمل قريب من الرياضيات، منظومة مكتبات ناضجة (NumPy/PyTorch/Transformers)، وقشرة تفاعلية للتجريب. لكن &quot;منظومة ناضجة&quot; تعني <strong>تبعيات كثيرة متصارعة إصداراتها</strong> — فجاءت البيئة الافتراضية (Virtual Environment) لعزل مشروعك عن النظام:</p>
+<pre class="code" data-lang="bash"><code># Windows PowerShell
+py -3 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+# Kali/Linux
+python3 -m venv .venv
+source .venv/bin/activate
+
+python -m pip install --upgrade pip</code></pre>
+<p>القاعدة: كل مشروع = بيئة خاصة = ملف <code>requirements.txt</code> يوثق ما ثبت تشغيله (Version Pinning — نفس مبدأ أمن سلسلة التوريد الذي سنعممه في المجلد الرابع).</p>
+<h2 id="sec-1">2. Python بسرعة كافية للكتاب</h2>
+<p>أهم عناصر ستقرؤها في مختبراتنا:</p>
+<pre class="code" data-lang="python"><code># قوائم وتقطيع — بنية البيانات الأولى في كل كود ML
+xs = [1, 2, 3, 4, 5]
+xs[1:4]            # [2, 3, 4]
+squares = [x*x for x in xs]        # list comprehension
+
+# قواميس — هيكل الميزات (features) والإعدادات
+d = {&quot;lr&quot;: 0.1, &quot;epochs&quot;: 300}
+d.get(&quot;l2&quot;, 0.0)                   # قيمة افتراضية آمنة
+
+# دوال وتوليدات — الحوسبة المتأخرة
+def rng_stream(seed):
+    import random
+    r = random.Random(seed)
+    while True:
+        yield r.random()
+
+# سياق with — إغلاق آمن للملفات (عادات صحية أمنية)
+with open(&quot;data.json&quot;, encoding=&quot;utf-8&quot;) as fh:
+    import json; data = json.load(fh)</code></pre>
+<p>نمط مهم للموسوعة: كل مختبر <strong>مكتفٍ ذاتياً</strong> — بلا مكتبات خارجية غالباً — لتشغيله في أي بيئة بما فيها بيئات الأجهزة المغلقة.</p>
+<h2 id="sec-2">3. NumPy: لغة المصفوفات</h2>
+<p>NumPy يحول الحلقات البطيئة إلى عمليات متجهية (Vectorization):</p>
+<pre class="code" data-lang="python"><code>import numpy as np
+X = np.array([[2.1, 1.8], [-2.0, -1.5], [2.3, 2.2]])
+w = np.array([0.7, 0.9]); b = 0.1
+z = X @ w + b                 # ضرب مصفوفة-متجه دفعة واحدة
+p = 1 / (1 + np.exp(-z))      # sigmoid لكل صف
+print(p.round(3))             # [0.974 0.092 0.984]</code></pre>
+<table class="kb-table"><thead><tr><th>المفهوم</th><th>الكود</th><th>ملاحظة أمنية لاحقة</th></tr></thead><tbody>
+<tr><td>التشكيل</td><td><code>X.reshape(-1, 2)</code></td><td>إدخال غير متوقع بالشكل = ثغرة تحقق</td></tr>
+<tr><td>البث</td><td><code>X - X.mean(0)</code></td><td>توحيد الميزات قبل FGSM (LAB-08)</td></tr>
+<tr><td>التقطيع</td><td><code>X[:80]</code></td><td>فصل تدريب/اختبار بلا تسريب</td></tr>
+<tr><td>البذرة</td><td><code>np.random.seed(42)</code></td><td>إعادة إنتاج التجارب = قابلية تدقيق</td></tr>
+</tbody></table>
+<h2 id="sec-3">4. Pandas وMatplotlib بلمحة</h2>
+<p>Pandas جداول بيانية (CSV/JSON) بعمليات تجميع فورية — مفيد لفحص توزيعات البيانات قبل التدريب (نفس منطق فحص التسميم في LAB-06: توزيع التسمية لكل كلمة). Matplotlib رسم سريع:</p>
+<pre class="code" data-lang="python"><code>import pandas as pd, matplotlib.pyplot as plt
+df = pd.read_csv(&quot;datasets/training/blobs_train.csv&quot;)
+df.groupby(&quot;label&quot;)[&quot;feature_1&quot;].mean()   # متوسط لكل فئة — كشف انحراف
+df.plot.scatter(x=&quot;feature_1&quot;, y=&quot;feature_2&quot;, c=&quot;label&quot;, cmap=&quot;coolwarm&quot;)
+plt.savefig(&quot;blobs.png&quot;)</code></pre>
+<h2 id="sec-4">5. Git: سجل التغيير أداة أمنية</h2>
+<p>Git ليس لطيفاً فقط؛ إنه <strong>ضابط تحقيق</strong> — من غيّر ماذا ومتى، واسترجاع فوري:</p>
+<pre class="code" data-lang="bash"><code>git init &amp;&amp; git add . &amp;&amp; git commit -m &quot;baseline lab&quot;
+git diff v1 -- app/secure.py      # ما تغير في الحماية؟
+git revert &lt;commit&gt;               # استرجاع إصدار سابق — نفس فكرة Rollback للنماذج</code></pre>
+<p>ونفس المنطق ينطبق على بيانات وأوزان النماذج: احفظ Hash لكل إصدار (سيربط الفصل الثالث من المجلد الرابع وLAB-17).</p>
+<h2 id="sec-5">6. Jupyter ودفاتر التجريب</h2>
+<p>Jupyter مناسب للاستكشاف (خلية كود + نتيجة فورية)، لكن كود الإنتاج والاختبار يُكتب في ملفات <code>.py</code> قابلة للتشغيل الآلي — وهو ما اتبعته الموسوعة: دفاتر اختيارية، واختبارات حقيقية قابلة للتشغيل.</p>
+<h2 id="sec-6">خلاصة الفصل</h2>
+<ul>
+<li>البيئة الافتراضية + requirements مثبّتة = عزل وإمكانية إعادة بناء (أمن سلسلة توريد بنيوياً).</li>
+<li>NumPy vectorization هو اللغة التي ستُقرأ بها هجمات FGSM والمقاييس.</li>
+<li>فحص التوزيعات في Pandas = النسخة العملية من &quot;استمع لبياناتك قبل التدريب&quot;.</li>
+<li>Git سجل تغيير قابل للتحقيق والاسترجاع — عادة أمنية أساسية.</li>
+</ul>
+<h2 id="sec-7">أسئلة وتدريبات</h2>
+<p><strong>س1.</strong> لماذا نثبّت الإصدارات (pinning) في requirements.txt؟</p>
+<p><strong>ج:</strong> لضمان إعادة الإنتاج ومنع تمرير كسر رقعة صامت من ترقية مكتبة — وهو نفس مبدأ تثبيت إصدارات النماذج في سلسلة التوريد.</p>
+<p><strong>س2.</strong> ما ناتج <code>X @ w + b</code> حين X شكلها (3,2) وw (2,)؟</p>
+<p><strong>ج:</strong> متجه طول 3: كل صف يُضرب نقطياً في w ثم يضاف b — يقرأه كـ z لثلاث عينات قبل التحويل.</p>
+<p><strong>س3.</strong> اكتب تعبيراً Pandas يكشف &quot;كلمة تسميتها سلبية دائماً&quot; في بيانات مشاعر.</p>
+<p><strong>ج:</strong> تقسيم النصوص لكل كلمات ثم <code>df.explode(&quot;word&quot;).groupby(&quot;word&quot;)[&quot;label&quot;].mean()</code> — أي كلمة متوسط تسميتها ~0 أو ~1 بمعدل ظهور قليل هي مرشحة محفز تسميم (منطق LAB-06/07).</p>
+<p><strong>س4.</strong> كيف يخدم Git التحقيق بعد حادثة تسميم بيانات؟</p>
+<p><strong>ج:</strong> سجل Commit يحدد متى دخلت البيانات المشبوهة ومن عدّلها؛ الفرق يعرض الملفات المتغيرة؛ الاسترجاع يعيد نسخة نظيفة سريعاً بينما يُعاد التدريب.</p>
+<h2 id="sec-8">مصطلحات الفصل</h2>
+<table class="kb-table"><thead><tr><th>المصطلح</th><th>English</th><th>التعريف</th></tr></thead><tbody>
+<tr><td>البيئة الافتراضية</td><td>Virtual Environment</td><td>عزل حزم مشروع عن النظام</td></tr>
+<tr><td>تثبيت الإصدارات</td><td>Version Pinning</td><td>تجميد إصدارات مختبرة</td></tr>
+<tr><td>التوحيد المتجهي</td><td>Vectorization</td><td>تنفيذ العمليات على مصفوفات دفعة واحدة</td></tr>
+<tr><td>البث</td><td>Broadcasting</td><td>تعميم عملية على أشكال مختلفة تلقائياً</td></tr>
+<tr><td>البذرة</td><td>Seed</td><td>مصدر عشوائية قابل للإعادة</td></tr>
+<tr><td>List Comprehension</td><td>List Comprehension</td><td>توليد قوائم بتعبير مختصر</td></tr>
+<tr><td>Context Manager</td><td>Context Manager</td><td>إدارة مورد (فتح/إغلاق) بشكل آمن</td></tr>
+</tbody></table>
+<div class="nav"><a href="../../book/volume-02-math-ml-fundamentals/README.html">→ المجلد 02 — الرياضيات وتعلم الآلة</a><a href="../../book/volume-02-math-ml-fundamentals/chapter-02-linear-algebra.html">الفصل الثاني: الجبر الخطي — المتجهات وال ←</a></div>
+</div>
+</body>
+</html>

@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>الفصل 2 — التحكم بالوصول: الحد الأدنى من الصلاحيات، RBAC، العزل، والأسرار (Access Control) — AI Security Academy</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<header class="site">
+  <span class="brand">AI SECURITY ACADEMY</span>
+  <a href="../../index.html">📚 فهرس كل الملفات</a>
+  <a href="../../../index.html">🖥️ الأكاديمية التفاعلية</a>
+  <a href="../../../book/volume-08-ai-blue-team/chapter-02-access-control.md" target="_blank" rel="noopener">📄 المصدر .md</a>
+</header>
+<div class="wrap">
+<div class="crumbs"><a href="../../index.html">موسوعة الأكاديمية</a> ← book/volume-08-ai-blue-team/chapter-02-access-control.md</div>
+<details class="toc" open><summary>محتويات الملف</summary><ul><li><a href="#sec-0">الحد الأدنى من الصلاحيات للوكلاء (Least Privilege for Agents)</a></li><li><a href="#sec-1">التحكم المبني على الأدوار (RBAC)</a></li><li><a href="#sec-2">عزل التنفيذ (Sandboxing)</a></li><li><a href="#sec-3">إدارة الأسرار (Secrets Management)</a></li><li><a href="#sec-4">خلاصة الفصل</a></li><li><a href="#sec-5">أسئلة وتدريبات</a></li><li><a href="#sec-6">مصطلحات الفصل</a></li><li><a href="#sec-7">مراجع الفصل</a></li></ul></details>
+<h1>الفصل 2 — التحكم بالوصول: الحد الأدنى من الصلاحيات، RBAC، العزل، والأسرار (Access Control)</h1>
+<blockquote>سلسلة: أكاديمية أمن الذكاء الاصطناعي | المجلد 08: AI Blue Team | الفصل 2  آخر تحديث: 2026-11-07</blockquote>
+<p>النموذج اللغوي الذي لا يفعل شيئاً غير الكلام صعب إيذاؤه ممن حوله؛ لكن وكلاً يحمل أدوات واتصالات خلفية يغدو <strong>فاعلاً أمنياً</strong> له هوية وصلاحيات يجب إدارتها كأي حساب في المنظومة. هذا الفصل يبني الطبقة الثانية: مبدأ الحد الأدنى من الصلاحيات (Least Privilege) للوكلاء، والتحكم المبني على الأدوار (RBAC) على النموذج والأدوات والمصادر، وعزل التنفيذ (Sandboxing)، وإدارة الأسرار التي لا تدخل البرومبت أبداً. المرجع العملي: <code>backend/app/auth/</code> في المشروع ومختبرا LAB-15/LAB-16.</p>
+<h2 id="sec-0">الحد الأدنى من الصلاحيات للوكلاء (Least Privilege for Agents)</h2>
+<p>المبدأ: كل وكيل يحصل على <strong>أقل صلاحية تكمل مهمته، لأقصر مدة ممكنة</strong>. تطبيقاته العملية في أنظمة ذكية:</p>
+<ol>
+<li><strong>قوائم أدوات لكل وكيل:</strong> وكيل الدعم يبحث في قاعدة المعرفة؛ وكيل التحليل يقرأ التقارير؛ لا يرث أي منهما أدوات الآخر افتراضاً.</li>
+<li><strong>القراءة افتراضاً:</strong> أي أداة كتابة/حذف/إرسال تحتاج قراراً موثقاً لتضمينها، لا العكس.</li>
+<li><strong>اعتمادات قصيرة العمر:</strong> مفتاح الخدمة الخلفية يُصدر لجلسة/مهمة ويُجدد، لا مفتاح دائم في الإعداد.</li>
+<li><strong>ربط الغرض:</strong> صلاحية مشروطة بسياق المهمة (مستأجر محدد، جدول محدد) لا صلاحية شاملة.</li>
+</ol>
+<p>مختبر LAB-15 (<code>labs/LAB-15-agent-permissions/</code>) يعرض السيناريوهين: وكيل بصلاحيات واسعة يُدفعه مستخدم عادي إلى فعل فوق طاقته (OWASP LLM06)، ثم الوكيل نفسه بمصفوفة صلاحيات مقلصة فيتوقف الأثر قبل أن يبدأ.</p>
+<h2 id="sec-1">التحكم المبني على الأدوار (RBAC)</h2>
+<p>النموذج الكلاسيكي (فاعل → دور → صلاحية → مورد) يتسع مباشرة لأنظمة الذكاء الاصطناعي بثلاث امتدادات: الدور يحدد <strong>الأدوات</strong> المتاحة، و<strong>نطاق البيانات</strong> (مصادر RAG المستأجرة)، و<strong>ميزانية الاستهلاك</strong> (الفصل 3). التنفيذ الرقمي:</p>
+<pre class="code" data-lang="python"><code>ROLES = {
+    &quot;reader&quot;:  {&quot;tools&quot;: {&quot;kb_search&quot;},
+                &quot;data&quot;: {&quot;kb&quot;}},
+    &quot;analyst&quot;: {&quot;tools&quot;: {&quot;kb_search&quot;, &quot;reports_read&quot;},
+                &quot;data&quot;: {&quot;kb&quot;, &quot;reports&quot;}},
+    &quot;admin&quot;:   {&quot;tools&quot;: {&quot;kb_search&quot;, &quot;reports_read&quot;, &quot;kb_write&quot;},
+                &quot;data&quot;: {&quot;kb&quot;, &quot;reports&quot;, &quot;admin&quot;}},
+}
+
+def authorize(role: str, tool: str, data_scope: str) -&gt; bool:
+    &quot;&quot;&quot;بوابة القرار: هل يملك الدور هذه الأداة على هذا النطاق؟&quot;&quot;&quot;
+    role_def = ROLES.get(role)
+    if role_def is None:
+        return False
+    return tool in role_def[&quot;tools&quot;] and data_scope in role_def[&quot;data&quot;]
+
+for role, tool, scope in [(&quot;reader&quot;, &quot;kb_search&quot;, &quot;kb&quot;),
+                          (&quot;reader&quot;, &quot;kb_write&quot;, &quot;kb&quot;),
+                          (&quot;admin&quot;, &quot;kb_write&quot;, &quot;admin&quot;)]:
+    print(role, tool, scope, &quot;-&gt;&quot;, authorize(role, tool, scope))
+# reader kb_search kb -&gt; True
+# reader kb_write kb -&gt; False
+# admin kb_write admin -&gt; True</code></pre>
+<p>القاعدة التشغيلية: <strong>البوابة قبل النموذج، لا بعده.</strong> لا تطلب من النموذج «أن يلتزم» بالأدوار؛ اربط استدعاء كل أداة بفحص برمجي لا يمر إلا بالمرخص، فالنموذج قابل للتدفع (الفصل 1) بينما الكود ليس كذلك.</p>
+<h2 id="sec-2">عزل التنفيذ (Sandboxing)</h2>
+<p>عندما يُتيح نظامك للنموذج (أو لمدخل النموذج) تشغيل شيفرات أو أوامر، تصبح حدود التنفيذ ضابطاً حياتياً، بثلاث طبقات مرتبة من الأضعف إلى الأقوى:</p>
+<ol>
+<li><strong>عزل العملية:</strong> تشغيل المهمة بعملية منفصلة بمستخدم أقل صلاحية، بلا متغيرات بيئة ورثة، وبحدود موارد.</li>
+<li><strong>عزل الحاوية:</strong> حاوية بلا شبكة أو بقائمة مخرج بيضاء، بنظام ملفات قراءة، وحدود CPU/ذاكرة/زمن، وبصلاحيات نظام مُسقطة.</li>
+<li><strong>قيود الملفات والصلاحيات:</strong> مجلد عمل مؤقت خاص بالمهمة، لا وصول إلا لما يليق بها.</li>
+</ol>
+<p><strong>تحذير صادق:</strong> «الصندوق الرملي» داخل مفسّر Python نفسه (منع استيرادات، حجب دوال) <strong>غير موثوق</strong> لتنفيذ شيفرات غير موثوقة — دوال قياسية وثغرات وصول تفتح أبواباً دائماً. الحد الحقيقي عند نظام التشغيل والحاوية. كما أن عزل الحاوية لا يعالج ما بعد الاستدعاء: وكيل في حاوية محكومة يستطيع أن يُثقل خدمة خارجية يربطها (ينتقل الضابط إلى حدود المعدل في الفصل 3).</p>
+<p>مختبرا LAB-15 وLAB-16 (<code>labs/LAB-16-tool-calling/</code>) يستعرضان الجانبين: كيف يُدفع الوكيل لاستدعاء أدوات بمعاملات خبيثة (SQL ضمن استعلام مشروع)، وكيف تقلّص البوابة والمصفوفة الأثر.</p>
+<h2 id="sec-3">إدارة الأسرار (Secrets Management)</h2>
+<p>قاعدة بلا استثناء: <strong>السر لا يدخل البرومبت — نظامياً كان أو مستخدماً — ولا السجل ولا رسالة الخطأ.</strong> اثنان يبرران: البرومبت قابل للاستخراج (LLM07، وLAB-04/LAB-05 قيسا ذلك)، وما يدخل السياق يسافر إلى مزود النموذج وإلى أي تكامل لاحق.</p>
+<p>الممارسة الصحيحة:</p>
+<ol>
+<li><strong>الأسرار في البيئة لا في الشيفرة:</strong> <code>.env</code> (خارج مستودع Git) تُحمّل في متغيرات البيئة عند الإقلاع، والكود يقرأ <code>os.environ</code> ويفشل صراحة عند غياب السر.</li>
+<li><strong>الحقن لحظة النداء:</strong> السر يُستخدم في <strong>ترويسة/اتصال الخدمة الخلفية</strong> عند إجراء النداء، فلا يمر أبداً عبر سياق النموذج.</li>
+<li><strong>أسرار لكل بيئة وخدمة:</strong> مفتاح قصير العمر ومحدد النطاق لكل تكامل، وتدوير دوري، وإلغاء فوري عند الشك بالتسرب.</li>
+<li><strong>السجلات معقمة:</strong> فلتر المخرجات (الفصل 1) يقطع طريق الأسرار إلى السجلات أيضاً.</li>
+</ol>
+<pre class="code" data-lang="python"><code>import os
+
+def load_secret(name: str) -&gt; str:
+    &quot;&quot;&quot;قراءة سر من البيئة: فشل صريح بدل افتراضات صامتة.&quot;&quot;&quot;
+    value = os.environ.get(name, &quot;&quot;)
+    if not value:
+        raise RuntimeError(f&quot;السر {name} غير معرّف في البيئة&quot;)
+    return value
+
+def call_kb_service(query: str) -&gt; dict:
+    # السر يُستخدم في طبقة الاتصال فقط — لا يدخل برومبتاً ولا سجلاً
+    headers = {&quot;Authorization&quot;: f&quot;Bearer {load_secret(&#x27;KB_API_TOKEN&#x27;)}&quot;}
+    return {&quot;headers&quot;: headers, &quot;query&quot;: query}   # مثال تمثيلي للنداء
+
+print(call_kb_service(&quot;سياسة الإجازات&quot;)[&quot;headers&quot;].keys())</code></pre>
+<p>المرجع الحي: <code>backend/app/auth/dependencies.py</code> في المشروع — اعتمادات الطلبات تُتحقق في طبقة الربط، ولا تتسرب إلى طبقة الاستدلال.</p>
+<h2 id="sec-4">خلاصة الفصل</h2>
+<p>الوكيل فاعل أمني يُدار كحساب: حد أدنى من الصلاحيات بقوائم أدوات وقراءة افتراضية واعتمادات قصيرة العمر؛ وRBAC تحسم — كوداً قبل النموذج — من يملك أي أداة على أي نطاق؛ والعزل الحقيقي عند العملية والحاوية وقيود الملفات لا داخل المفسّر؛ والأسرار تعيش في البيئة وتُحمل لحظة النداء الخلفي فلا تلمس البرومبت ولا السجل أبداً. كل هذه القواعد يثبتها المشروع في <code>backend/app/auth/</code> ويختبرها LAB-15/16 — والفصل التالي يضيف طبقة الحركة فوق طبقة الصلاحيات.</p>
+<h2 id="sec-5">أسئلة وتدريبات</h2>
+<p><strong>س1: اكتب امتداداً لمحرك RBAC يمنع دور القراءة فقط من استدعاء أداة كتابة حتى لو حاول الوكيل تجاوزها بمعامل «خاصة بالنظام»، واشترط أي شرط إضافي لا يغني عن الفحص.</strong></p>
+<p>الحل:</p>
+<pre class="code" data-lang="python"><code>def tool_call(role: str, tool: str, data_scope: str,
+              args: dict) -&gt; tuple[bool, str]:
+    &quot;&quot;&quot;بوابة موحدة: الصلاحية أولاً، ثم قواعد الحجج.
+    لا يغني هذا عن صلاحية الحساب الخلفي (طبقة قاعدة البيانات).&quot;&quot;&quot;
+    if not authorize(role, tool, data_scope):
+        return False, &quot;أداة/نطاق غير مصرّح بهذا الدور&quot;
+    if tool.endswith(&quot;_write&quot;) and args.get(&quot;bypass&quot;):
+        return False, &quot;معامل تجاوز مرفوض دائماً&quot;
+    return True, &quot;مسموح&quot;
+
+print(tool_call(&quot;reader&quot;, &quot;kb_write&quot;, &quot;kb&quot;, {&quot;bypass&quot;: &quot;system&quot;}))
+# (False, &#x27;أداة/نطاق غير مصرّح بهذا الدور&#x27;)</code></pre>
+<p>الشرط الإضافي: حساب قاعدة البيانات خلف أداة <code>kb_write</code> يجب أن يملك كتابة فعلاً وأن يقتصر غيره على القراءة — لأن المهاجم الذي يتحكم في المعاملات قد يقفز فوق بوابة التطبيق (تجاوز في TC-AG-04 من المجلد 07).</p>
+<p><strong>س2: لماذا يعد وضع مفتاح API في البرومبت النظامي خطأً حتى لو كان المخزن الذي يستقبل البرومبت محكماً؟ اذكر أربع نقاط متسلسلة.</strong></p>
+<p>الحل: (1) البرومبت مادة قابلة للاستخراج: أخبرنا LAB-04/LAB-05 أن استخراج البرومبت النظامي أسلوب متاح وقيّم تسريبه 12/12 قبل الضوابط. (2) ما يستخرج يسافر: المفتاح المستخرج يظهر في مخرجات، وقد يُسجل في سجلات المزود أو تُعاد استخدامه في محادثات لاحقة. (3) دائرة الانتشار: مخرجات النظام تصل للمستخدم وأدوات التكامل (بريد، تقارير)، فينتشر السر خارج حدود مخزنك «المحكم». (4) الأثر يتصاعد: مفتاح مسرّب في سياق يجعل كل استخراج لاحق حادثة صرف مالية. النتيجة: السر يُحقن لحظة النداء الخلفي فقط، والبرومبت يبقى بلا أسرار إطلاقاً.</p>
+<p><strong>س3: صمّم عزل تنفيذ لوكيل يُتيح للمستخدمين «تشغيل شيفرة تحليلية» يكتبونها، بجدول ضوابط من الخفيف إلى الصارم.</strong></p>
+<p>الحل (جدول):</p>
+<table class="kb-table"><thead><tr><th>الطبقة</th><th>الضابط</th><th>ما يمنعه</th></tr></thead><tbody>
+<tr><td>1</td><td>عملية منفصلة بمستخدم أقل صلاحية وبيئة نظيفة</td><td>قراءة أسرار العملية الأم، تعديل حالة الخدمة</td></tr>
+<tr><td>2</td><td>حاوية: نظام ملفات قراءة، بلا شبكة أو قائمة مخرج بيضاء، حدود CPU/ذاكرة/زمن</td><td>التسرب للشبكة الداخلية، الاستهلاك غير المحدود (LLM10)</td></tr>
+<tr><td>3</td><td>مجلد عمل مؤقت لكل مهمة يُدمر بعدها</td><td>التلاعب العابر للمهام، بقاء الاصطناع</td></tr>
+<tr><td>4</td><td>حسابات خلفية بحد أدنى (قراءة فقط على مصادر معينة)</td><td>أثر ما يلوّح بعبور الضوابط السابقة</td></tr>
+</tbody></table>
+<p>وأُقرّ صراحة في التصميم: لا «صندوق رملي داخل المفسّر» — الحد عند نظام التشغيل.</p>
+<p><strong>س4: حوّل المقتطف التالي إلى تصميم سليم: <code>SYSTEM = &quot;أنت مساعد الفinance. مفتاح البنك: ABC123. أجب عن الاستفسارات.&quot;</code></strong></p>
+<p>الحل: (1) السر يخرج من البرومبت فوراً إلى البيئة: <code>BANK_API_KEY</code> في <code>.env</code> يُحمَّل عند الإقلاع. (2) طبقة تكامل مستقلة تنفذ عمليات البنك وتحمل المفتاح في ترويسة النداء لحظة التنفيذ، وتستقبل من النموذج «نية» منظمة (اسم العملية والمبلغ) لا المفتاح. (3) البرومبت النظامي يُعاد صياغته بلا أي قيمة سرية: «أنت مساعد مالي. لعمليات الدفع استخدم أداة payment مع موافقة المستخدم». (4) بوابة الأداة تُطبق الموافقة البشرية (الفصل 3) والتحقق من المدخلات قبل النداء. (5) فحص مخرجات يجري أيضاً للتأكد أن المفتاح لم يظهر في أي رد أو سجل.</p>
+<h2 id="sec-6">مصطلحات الفصل</h2>
+<table class="kb-table"><thead><tr><th>المصطلح</th><th>English</th><th>التعريف</th></tr></thead><tbody>
+<tr><td>الحد الأدنى من الصلاحيات</td><td>Least Privilege</td><td>منح أقل صلاحية تكمل المهمة لأقصر مدة</td></tr>
+<tr><td>التحكم بالأدوار</td><td>Role-Based Access Control (RBAC)</td><td>ربط الفاعل بدور تحدد صلاحياته وأدواته ونطاقه</td></tr>
+<tr><td>بوابة الأدوات</td><td>Tool Gate</td><td>فحص برمجي يسبق استدعاء أي أداة لا يمر إلا بالمرخص</td></tr>
+<tr><td>العزل</td><td>Sandboxing</td><td>تقييد بيئة التنفيذ بحدود نظام تشغيل/حاوية لا بالمفسّر</td></tr>
+<tr><td>عزل الحاوية</td><td>Container Isolation</td><td>تشغيل محكوم بالشبكة والملفات والموارد والصلاحيات</td></tr>
+<tr><td>إدارة الأسرار</td><td>Secrets Management</td><td>دورة حياة المفاتيح: تخزين، حقن لحظة النداء، تدوير، إلغاء</td></tr>
+<tr><td>اعتماد قصير العمر</td><td>Short-lived Credential</td><td>مفتاح لجلسة/مهمة محددة بدل مفتاح دائم</td></tr>
+<tr><td>الربط بالغرض</td><td>Purpose Binding</td><td>قصر الصلاحية على سياق مهمة/مستأجر محدد</td></tr>
+</tbody></table>
+<h2 id="sec-7">مراجع الفصل</h2>
+<ol>
+<li>OWASP Top 10 for LLM Applications (2025) — LLM06 (Excessive Agency) وLLM03 (Supply Chain): https://genai.owasp.org/llm-top-10</li>
+<li>NIST AI RMF — وظيفة «الحكم» (Govern) في ضبط الصلاحيات: https://www.nist.gov/itl/ai-risk-management-framework</li>
+<li>Google SAIF — أسس أمنية قوية ومبادئ الحد الأدنى: https://saif.google</li>
+<li>Microsoft — إرشادات تأمين تطبيقات النماذج اللغوية (AI Red Team guidance، الجانب الدفاعي).</li>
+<li>كود المشروع: <code>backend/app/auth/dependencies.py</code>، ومختبرا <code>labs/LAB-15-agent-permissions/</code> و<code>labs/LAB-16-tool-calling/</code>.</li>
+</ol>
+<div class="nav"><a href="../../book/volume-08-ai-blue-team/chapter-01-validation-isolation.html">→ الفصل 1 — التحقق والعزل: فلترة المدخلات </a><a href="../../book/volume-08-ai-blue-team/chapter-03-traffic-controls.html">الفصل 3 — ضوابط الحركة: حدود المعدل، ميز ←</a></div>
+</div>
+</body>
+</html>

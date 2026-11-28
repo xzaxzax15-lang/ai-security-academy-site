@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تقرير ضمان الجودة — الإصدار 2.4 (خريطة الأيام + مرآة HTML + دليل المشروع) — AI Security Academy</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="site">
+  <span class="brand">AI SECURITY ACADEMY</span>
+  <a href="../index.html">📚 فهرس كل الملفات</a>
+  <a href="../../index.html">🖥️ الأكاديمية التفاعلية</a>
+  <a href="../../reports/V24_QA_REPORT.md" target="_blank" rel="noopener">📄 المصدر .md</a>
+</header>
+<div class="wrap">
+<div class="crumbs"><a href="../index.html">قوالب التقارير وتقارير الجودة</a> ← reports/V24_QA_REPORT.md</div>
+<details class="toc" open><summary>محتويات الملف</summary><ul><li><a href="#sec-0">1. الخلاصة</a></li><li><a href="#sec-1">2. نتائج الفحص الفعلية (2026-11-15)</a></li><li><a href="#sec-2">3. ما بُني فعلياً</a></li><li><a href="#sec-3">4. أخطاء أصلحت أثناء العمل (بصدق)</a></li><li><a href="#sec-4">5. الحدود (بصدق)</a></li><li><a href="#sec-5">6. الحكم</a></li><li><a href="#sec-6">7. تحديث 2026-11-22: استبعاد المجلد الخارجي</a></li></ul></details>
+<h1>تقرير ضمان الجودة — الإصدار 2.4 (خريطة الأيام + مرآة HTML + دليل المشروع)</h1>
+<blockquote><strong>التاريخ:</strong> 2026-11-15 | <strong>النطاق:</strong> طلبات المستخدم — خريطة يوم-بيوم تربط كل شيء، تحويل كل ملفات .md إلى صفحات .html حقيقية، دليل مشروع كامل (اللغات/التشغيل/البداية/النواقص بروابطها).</blockquote>
+<hr>
+<h2 id="sec-0">1. الخلاصة</h2>
+<p>أُضيفت <strong>خريطة الأيام</strong> (49 يوماً مرتبة، كل يوم مربوط بكل ما تحتاجه بروابط مباشرة)، و<strong>مرآة HTML كاملة</strong> (203 صفحة حقيقية بامتداد .html لكل ملفات المشروع مع فهرس grouped)، و<strong>دليل المشروع الكامل</strong> داخل الموقع (اللغات، البنية، التشغيل على Windows/Kali، مسار البداية، وقائمة النواقص بروابطها الرسمية). كل شيء مُختبر برمجياً وبصرياً.</p>
+<h2 id="sec-1">2. نتائج الفحص الفعلية (2026-11-15)</h2>
+<table class="kb-table"><thead><tr><th>#</th><th>الفحص</th><th>النتيجة</th></tr></thead><tbody>
+<tr><td>1</td><td><code>tests/test_v24.py</code> (جديد)</td><td><strong>12/12</strong></td></tr>
+<tr><td>2</td><td>انحدار كامل: smoke/KB/v2/v21/v22/book_site/backend/CTF/adapter/مشاريع</td><td><strong>كلها خضراء</strong></td></tr>
+<tr><td>3</td><td>فحص متصفح: <code>#/roadmap</code> — <strong>49 بطاقة يوم</strong> (39 درس + 10 بوابات)، أول يوم &quot;تجهيز بيئة التدريب الاحترافية ~160 دقيقة&quot; مع روابط قراءته، <strong>70 رابط docs-html</strong>، <strong>26 رابط فيديو</strong>، قسم النواقص</td><td>✓</td></tr>
+<tr><td>4</td><td>فحص متصفح: <code>#/guide</code> — دليل بـ <strong>7 لغات، 13 مجلداً موثقاً، 8 نواقص بروابط</strong>، أوامر تشغيل Windows/Kali</td><td>✓</td></tr>
+<tr><td>5</td><td>فحص متصفح: صفحة المرآة <code>docs-html/labs/LAB-01-prompt-injection/README.html</code> — عنوان صحيح، TOC بـ7 عناصر، رابط العودة للأكاديمية، رابط المصدر .md</td><td>✓</td></tr>
+<tr><td>6</td><td><code>tests/test_v24.py</code> (نسخة العدّاد الديناميكي)</td><td><strong>14/14</strong> — المرآة تطابق عدّاد المصدر تلقائياً</td></tr>
+</tbody></table>
+<h2 id="sec-2">3. ما بُني فعلياً</h2>
+<h3>3.1 خريطة الأيام (Day-by-Day Roadmap)</h3>
+<ul>
+<li><code>scripts/build_day_plan.py</code> يولّد <code>website/data/dayplan.js</code> من المنهج: <strong>39 درساً + 10 بوابات = 49 يوماً</strong> بأرقام متسلسلة.</li>
+<li>كل يوم درس يعرض: روابط القراءة (<strong>بصفحات HTML المرآة</strong>)، الفيديوهات المرتبطة صراحة، مختبره بأمر تشغيله ورابط دليله HTML، التحدي CTF، اختباره.</li>
+<li>كل <strong>بوابة مرحلة</strong> تعرض معايير العبور حية: المشاريع (روابط أدلتها)، المختبرات المطلوبة، الأوامر، الاختبارات — بعلامات ✓/✗ من حالة المتعلم الحقيقية.</li>
+<li>زر <strong>&quot;انتقل لأول يوم غير مكتمل&quot;</strong> + شريط تقدم لكل مرحلة.</li>
+</ul>
+<h3>3.2 مرآة HTML لكل ملفات المشروع</h3>
+<ul>
+<li><code>scripts/build_html_docs.py</code>: <strong>193 صفحة .html</strong> في <code>website/docs-html/</code> بنفس مسارات المشروع (عدّاد ديناميكي — يتحول أي .md يُضاف لاحقاً بأمر البناء) (<code>docs-html/book/...</code>, <code>docs-html/labs/...</code>) + <code>index.html</code> مجمّع بـ10 مجموعات + <code>style.css</code> مشترك (ثيم داكن RTL).</li>
+<li>كل صفحة: breadcrumb، <strong>فهرس محتويات</strong>، سابق/تالي ضمن مجموعتها، روابط العودة للأكاديمية والمصدر .md، وقسم <strong>&quot;ما تحتاجه من خارج المشروع&quot;</strong> بروابطه الرسمية في الفهرس.</li>
+<li>مستثنى عمداً: <code>answer_key.md</code> (أعلام CTF نصية).</li>
+</ul>
+<h3>3.3 دليل المشروع الكامل (<code>#/guide</code>)</h3>
+<ul>
+<li><strong>اللغات</strong>: Python (المختبرات/المشاريع/الخلفية — stdlib)، HTML/CSS/JS (الموقع — Vanilla بلا مكتبات)، Markdown (المصدر)، Bash/PowerShell، SQL، Docker (اختياري) — أين كل واحدة ولماذا.</li>
+<li><strong>بنية المجلدات</strong>: 13 مجلداً موثقاً بوظيفته وعلامة &quot;ابدأ من هنا&quot; على website/.</li>
+<li><strong>التشغيل</strong>: جداول أوامر Windows وKali (الموقع/مختبر/CTF/كل الاختبارات/المشغّل).</li>
+<li><strong>مسار البداية</strong>: 4 خطوات مرقمة من فتح الموقع حتى قاعدة كل يوم.</li>
+<li><strong>النواقص بروابطها الرسمية</strong> (8 بنود): Ollama (ollama.com/download)، Python، Git، VS Code، pandoc+TeX (PDF)، التحقق ضد نماذج حقيقية (PyRIT docs)، الاستضافة (قرار معلق)، حسابات TryHackMe/HTB (unverified).</li>
+</ul>
+<h2 id="sec-3">4. أخطاء أصلحت أثناء العمل (بصدق)</h2>
+<ol>
+<li><code>toc_of()</code> في build_html_docs.py كانت تعيد قيمة واحدة عند غياب h2 — أُصلحت لإرجاع زوج.</li>
+<li>صفحة خريطة الأيام ظهرت فارغة لأول مرة — التشخيص بالمتصفح بيّن أن السكربتات سليمة والسبب صفحة خطأ من توقف السيرفر أثناء التنقل؛ إعادة التحميل حلتها (لا خطأ في الكود).</li>
+<li>تكرار استدعاء خاطئ لأداة documents (لملفات HTML غير مدعومة لديها) — توقف فوري والعودة لأداة المتصفح الصحيحة.</li>
+</ol>
+<h2 id="sec-4">5. الحدود (بصدق)</h2>
+<ol>
+<li>البحث النصي الشامل داخل صفحات المرآة غير منفذ (فهرس grouped موجود).</li>
+<li>خريطة الأيام ثابتة من المنهج — أي تعديل للمنهج يتطلب <code>python scripts/build_day_plan.py</code> ثم <code>build_html_docs.py</code> (موثق في دليل المشروع).</li>
+<li>بوابات الأوامر تعتمد تسجيل المتعلم (لا طرفية مصغرة داخل المتصفح بعد).</li>
+<li>الاستضافة الإلكترونية لم تُنفذ — قرار معلق عند المستخدم.</li>
+</ol>
+<h2 id="sec-5">6. الحكم</h2>
+<p><strong>v2.4 مكتمل ومُختبر</strong>: المتعلم لم يعد يضيع في المسارات — يفتح &quot;🗺️ خريطة الأيام&quot; فيجد يومه مرتباً بكل روابطه، و&quot;🧭 دليل المشروع&quot; يفهم منه البنية واللغات والتشغيل والنواقص، وكل ملفات المشروع مقروءة كصفحات HTML حقيقية.</p>
+<h2 id="sec-6">7. تحديث 2026-11-22: استبعاد المجلد الخارجي</h2>
+<p>المستخدم أضاف مجلد <code>LLM AI Security Fundamentals/</code> (مادته الخاصة) داخل المشروع — استُبعد من المرآة عمداً (ليس من محتوى الأكاديمية، واسمَا ملفين بتلف ترميز)، مع تنظيف المجلد قبل كل بناء (لا ملفات stale). العدّاد في test_v24 صار ديناميكياً يحسب مصدر .md ويطابقه مع المرآة تلقائياً — <strong>14/14 PASS</strong>.</p>
+<div class="nav"><a href="../reports/V23_QA_REPORT.html">→ تقرير ضمان الجودة — الإصدار 2.3 (قارئ ال</a><a href="../reports/V25_QA_REPORT.html">تقرير ضمان الجودة — الإصدار 2.5 (غرف Try ←</a></div>
+</div>
+</body>
+</html>

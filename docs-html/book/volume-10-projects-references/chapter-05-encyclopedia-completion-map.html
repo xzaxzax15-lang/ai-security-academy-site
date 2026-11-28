@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>الفصل الخامس: خريطة إكمال وتوسعة هذه الموسوعة — AI Security Academy</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<header class="site">
+  <span class="brand">AI SECURITY ACADEMY</span>
+  <a href="../../index.html">📚 فهرس كل الملفات</a>
+  <a href="../../../index.html">🖥️ الأكاديمية التفاعلية</a>
+  <a href="../../../book/volume-10-projects-references/chapter-05-encyclopedia-completion-map.md" target="_blank" rel="noopener">📄 المصدر .md</a>
+</header>
+<div class="wrap">
+<div class="crumbs"><a href="../../index.html">موسوعة الأكاديمية</a> ← book/volume-10-projects-references/chapter-05-encyclopedia-completion-map.md</div>
+<details class="toc" open><summary>محتويات الملف</summary><ul><li><a href="#sec-0">1. الموقف الحالي بصدق</a></li><li><a href="#sec-1">2. قاعدة التوسعة: تعميق لا حشو</a></li><li><a href="#sec-2">3. مصفوفة التوسعة لكل مجلد</a></li><li><a href="#sec-3">4. إضافة مختبر جديد (قالب ملزم)</a></li><li><a href="#sec-4">5. قائمة مراجعة &quot;قبل اعتماد أي فصل جديد&quot;</a></li><li><a href="#sec-5">6. خارطة إصدارات مقترحة</a></li><li><a href="#sec-6">خلاصة الفصل</a></li><li><a href="#sec-7">أسئلة وتدريبات</a></li><li><a href="#sec-8">مراجع الفصل</a></li></ul></details>
+<h1>الفصل الخامس: خريطة إكمال وتوسعة هذه الموسوعة</h1>
+<h2 id="sec-0">1. الموقف الحالي بصدق</h2>
+<p>النسخة الأولى (v1.0) تغطي <strong>كل الموضوعات المقررة</strong> بمحتوى كامل عبر 10 مجلدات، مع 20 مختبراً مُختبراً فعلياً وموقعاً تفاعلياً. ما لم يتحقق بعد: حجم ~1000 صفحة المستهدف (النسخة الحالية أقل) وتصدير PDF (يحتاج أدوات غير مثبتة). هذا الفصل هو دليل التوسعة القياسي لمن يواصل العمل — أنت.</p>
+<h2 id="sec-1">2. قاعدة التوسعة: تعميق لا حشو</h2>
+<p>كل فصل قابل للتوسعة بثلاث طرق مرتبة الجودة:</p>
+<ol>
+<li><strong>عمق تقني:</strong> إضافة مشتقات/تفاصيل خوارزمية (مثال: اشتقاق PGD خطوة بخطوة في 05-01).</li>
+<li><strong>تجربة إضافية:</strong> مختبر مصغر جديد مرتبط بالفصل (بقالب مختبراتنا نفسه).</li>
+<li><strong>دراسة حالة موثقة:</strong> تحليل ثغرة منشورة رسمياً (بلا اختراع مصادر).</li>
+</ol>
+<p>أما حشو الجمل لتضخيم الصفحات فمرفوض بنيوياً — معيار الموسوعة: كل صفحة تخدم فهم/تجربة/قراراً.</p>
+<h2 id="sec-2">3. مصفوفة التوسعة لكل مجلد</h2>
+<table class="kb-table"><thead><tr><th>المجلد</th><th>توسعات مقترحة ذات أولوية</th></tr></thead><tbody>
+<tr><td>01 تاريخ</td><td>فصل عن تاريخ أمن AI تحديداً (2013→اليوم)</td></tr>
+<tr><td>02 رياضيات</td><td>فصل اشتقاقات كاملة لFGSM/PGD؛ فصل احتمالات بايزية</td></tr>
+<tr><td>03 بنية</td><td>فصل تفاصيل KV Cache و batching؛ فصل نماذج Mixture-of-Experts</td></tr>
+<tr><td>04 أمن</td><td>فصل Threat Modeling لأجهزة الوكلاء المتعددة</td></tr>
+<tr><td>05 عدائي</td><td>فصل هجمات على RAG على مستوى التضمينات (embedding-space)</td></tr>
+<tr><td>06 LLM</td><td>فصل حقن عبر أدوات البروتوكول (MCP deep-dive)</td></tr>
+<tr><td>07 Red</td><td>فصل بناء بنوك هجمات مخصصة لمجال (طبي/مالي)</td></tr>
+<tr><td>08 Blue</td><td>فصل بناء لوحة مراقبة كاملة (كود)</td></tr>
+<tr><td>09 بناء</td><td>فصل ضبط LoRA عملي كامل على نموذج محلي</td></tr>
+<tr><td>10 مشاريع</td><td>معارض أمثلة تقارير متنوعة + قوالب متقدمة</td></tr>
+</tbody></table>
+<h2 id="sec-3">4. إضافة مختبر جديد (قالب ملزم)</h2>
+<ol>
+<li>انسخ بنية أي مختبر (README/THREAT_MODEL/app/tests/data/scripts).</li>
+<li>حدد: الثغرة (بند OWASP/ATLAS)، النموذج التعليمي، الدفاع، <strong>قياس قبل/بعد</strong>.</li>
+<li>اجعله stdlib-only وقابلاً للتشغيل على أي جهاز.</li>
+<li>أضف اختباراته لـ <code>scripts/test-all.*</code> وسجّل النتيجة الحقيقية.</li>
+<li>حدّث: PROJECT_STATE.json، README الجذري، صفحة الموقع <code>labs.js</code>.</li>
+</ol>
+<h2 id="sec-4">5. قائمة مراجعة &quot;قبل اعتماد أي فصل جديد&quot;</h2>
+<ul>
+<li>[ ] معلومات قابلة للتحقق من مصادر REFERENCES.md.</li>
+<li>[ ] كود شغّلته فعلاً بنفسك، ونتائجه موثقة.</li>
+<li>[ ] تمييز صادق: مثبتة/بحثية/تعليمية.</li>
+<li>[ ] عربية فصحى ومصطلح إنجليزي عند أول ظهور + قاموس محدث.</li>
+<li>[ ] ربط بالمختبرات والأطر (لا فصل معزول).</li>
+<li>[ ] تحديث تاريخ &quot;آخر تحديث&quot; في README المجلد.</li>
+</ul>
+<h2 id="sec-5">6. خارطة إصدارات مقترحة</h2>
+<table class="kb-table"><thead><tr><th>إصدار</th><th>النطاق</th></tr></thead><tbody>
+<tr><td>v1.1</td><td>فصلان للعمق (05-01 مشتقات، 06-06 MCP) + 2 مختبرات جديدة</td></tr>
+<tr><td>v1.2</td><td>دمج LLM حقيقي محلي في المختبرات (اختياري Ollama) + لوحة مراقبة</td></tr>
+<tr><td>v1.3</td><td>تصدير PDF لكل مجلد (بعد تثبيت أدوات البناء)</td></tr>
+<tr><td>v2.0</td><td>التوسعة الكاملة نحو حجم الهدف مع فصول المجالات العمودية</td></tr>
+</tbody></table>
+<h2 id="sec-6">خلاصة الفصل</h2>
+<ul>
+<li>التوسعة بثلاث أدوات فقط: عمق، تجربة، دراسة موثقة — والحشو محظور.</li>
+<li>قالب المختبر والقائمة المرجعية يجعلان التوسعة صنعة قابلة للتكرار لا اجتهاداً عشوائياً.</li>
+<li>الإصدارات المقترحة تمنح المشروع مساراً معلناً بدل &quot;يوماً ما&quot;.</li>
+</ul>
+<h2 id="sec-7">أسئلة وتدريبات</h2>
+<p><strong>س1.</strong> اختر فصلاً وطبق عليه أدوات التوسعة الثلاث بصياغة عناوين الأقسام الجديدة.</p>
+<p><strong>ج:</strong> مثال 06-01: (عمق) &quot;تحليل سياق المحادثة: أين تُدخل التعليمات فعلياً؟&quot; (تجربة) &quot;مختبر: قياس تأثير delimiters على 10 أنماط حقن&quot; (حالة) &quot;تحليل توصيات الحقن غير المباشر المنشورة في أدبيات 2023-2025&quot;.</p>
+<p><strong>س2.</strong> لماذا نلزم القالب stdlib-only للمختبرات الجديدة؟</p>
+<p><strong>ج:</strong> لأن قابلية التشغيل الفوري على أي جهاز هي ما جعل مختبراتنا تُثبت فعلاً؛ كل تبعية جديدة = حاجب تشغيل وثغرة توريد إضافية.</p>
+<p><strong>س3.</strong> ما الفرق بين &quot;ملف تقرير حقيقي&quot; و&quot;ملف مثالي&quot; في التقارير؟</p>
+<p><strong>ج:</strong> الأول يحمل أرقام تشغيلك وأخطاءك وإصلاحاتك (قابل للتحقق)؛ الثاني نص حُرّف ليبدو ناجحاً — الأول بناء، والثاني هو عين الحشو الذي حظرناه.</p>
+<h2 id="sec-8">مراجع الفصل</h2>
+<ol>
+<li>PROJECT_STATE.json وPROGRESS.md في جذر المشروع — حالة دقيقة.</li>
+<li>قوالب <code>reports/</code> وبنية <code>labs/</code> — قوالب التوسعة.</li>
+<li>ROADMAP.md — الربط بخطة المراحل.</li>
+</ol>
+<div class="nav"><a href="../../book/volume-10-projects-references/chapter-04-careers-continuous-learning.html">→ الفصل الرابع: المسارات المهنية والتعلم ا</a><a href="../../book/volume-10-projects-references/glossary.html">قاموس مصطلحات المجلد العاشر ←</a></div>
+</div>
+</body>
+</html>

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>المجلد الخامس — تعلّم الآلة الخصومي — AI Security Academy</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<header class="site">
+  <span class="brand">AI SECURITY ACADEMY</span>
+  <a href="../../index.html">📚 فهرس كل الملفات</a>
+  <a href="../../../index.html">🖥️ الأكاديمية التفاعلية</a>
+  <a href="../../../book/volume-05-adversarial-ml/README.md" target="_blank" rel="noopener">📄 المصدر .md</a>
+</header>
+<div class="wrap">
+<div class="crumbs"><a href="../../index.html">موسوعة الأكاديمية</a> ← book/volume-05-adversarial-ml/README.md</div>
+<details class="toc" open><summary>محتويات الملف</summary><ul><li><a href="#sec-0">Adversarial Machine Learning</a></li><li><a href="#sec-1">عن هذا المجلد</a></li><li><a href="#sec-2">الجمهور المستهدف</a></li><li><a href="#sec-3">أهداف المجلد</a></li><li><a href="#sec-4">فهرس الفصول</a></li><li><a href="#sec-5">منهجية المحتوى والتصنيف</a></li><li><a href="#sec-6">تنبيه مهم</a></li></ul></details>
+<h1>المجلد الخامس — تعلّم الآلة الخصومي</h1>
+<h2 id="sec-0">Adversarial Machine Learning</h2>
+<blockquote><strong>سلسلة: أكاديمية أمن الذكاء الاصطناعي (AI Security Academy)</strong> آخر تحديث: 2026-11-07</blockquote>
+<hr>
+<h2 id="sec-1">عن هذا المجلد</h2>
+<p>يتناول هذا المجلد الفرع العلمي الأرسخ في أمن الذكاء الاصطناعي: <strong>تعلّم الآلة الخصومي (Adversarial Machine Learning)</strong>، وهو الدراسة المنهجية لكيفية استغلال النماذج التدريبية ومخرجاتها وبياناتها من قِبل خصوم (Adversaries) — وكيف نصونها. يغطي المجلد أربع عائلات كبرى من التهديدات الموثقة في الأدبيات المحكّمة: الأمثلة الخصومية (Adversarial Examples) التي تخدع النموذج عند الاستدلال، والتسميم (Poisoning) والالباب الخلفية (Backdoors) التي تفسد النموذج أثناء التدريب، وهجمات استخراج النموذج واستدلال العضوية (Extraction &amp; Membership Inference) التي تسرّب النموذج أو بياناته، ثم مخاطر الخصوصية وسلسلة التوريد التعلمية.</p>
+<p>كل فصل يتبع منهجية ثابتة: التعريف، الخلفية العلمية، آلية العمل، المكونات المتأثرة، نموذج التهديد، تجربة محلية آمنة قابلة للتشغيل بلغة Python (المكتبة القياسية و/أو NumPy)، ثم وسائل الكشف والحماية وإعادة الاختبار، وينتهي بخلاصة وأسئلة محلولة ومصطلحات ومراجع.</p>
+<h2 id="sec-2">الجمهور المستهدف</h2>
+<ul>
+<li>مهندسو تعلّم الآلة ومهندسو البيانات الذين يبنون أو يشغّلون نماذج تدريبية.</li>
+<li>فرق الأمن السيبراني (Blue Team) الراغبة في فهم سطح هجوم النماذج.</li>
+<li>طلاب علوم الحاسوب وأمن المعلومات في المستوى الجامعي.</li>
+<li>المختبرون المعتمدون الذين يجرون اختبارات خصومية ضمن تفويض مكتوب.</li>
+</ul>
+<p><strong>المتطلبات السابقة:</strong> فهم أساسي للجبر الخطي والاحتمالات، ومعرفة بمفاهيم التدريب (Training) والدالة الخسارة (Loss Function). يُنصح بمراجعة المجلدات الثانية والرابعة من السلسلة.</p>
+<h2 id="sec-3">أهداف المجلد</h2>
+<p>بعد إتمام هذا المجلد، يُتوقع من القارئ أن يكون قادراً على:</p>
+<ol>
+<li>شرح آلية الأمثلة الخصومية وتفسيرها الخطي، وصياغة هجمتي FGSM وPGD رياضياً بصورة مبسطة.</li>
+<li>التمييز بين تسميم البيانات وتسميم النموذج والباب الخلفي، ووصف ظروف نجاح كل منها.</li>
+<li>تحليل هجمات استخراج النموذج واستدلال العضوية وانعكاس النموذج وشروط نجاحها الواقعية.</li>
+<li>تقييم مخاطر الحفظ (Memorization) والخصوصية، وفهم مبدأ الخصوصية التفاضلية والتعلم الفدرالي وحدودهما.</li>
+<li>تطبيق ضوابط سلسلة التوريد التعلمية: التحقق بالهاش، التوثيق، وفحص ما قبل النشر.</li>
+<li>بناء تجارب محلية آمنة ومصرّح بها لقياس هذه المخاطر على نماذج بسيطة.</li>
+</ol>
+<h2 id="sec-4">فهرس الفصول</h2>
+<table class="kb-table"><thead><tr><th>الفصل</th><th>الملف</th><th>الموضوع</th></tr></thead><tbody>
+<tr><td>الفصل الأول</td><td><a href="chapter-01-adversarial-examples.md" target="_blank" rel="noopener noreferrer">chapter-01-adversarial-examples.md</a></td><td>الأمثلة الخصومية: FGSM وPGD والدفاعات (مرجع المختبر: labs/LAB-08)</td></tr>
+<tr><td>الفصل الثاني</td><td><a href="chapter-02-poisoning-backdoors.md" target="_blank" rel="noopener noreferrer">chapter-02-poisoning-backdoors.md</a></td><td>تسميم البيانات والنموذج والباب الخلفية BadNets (labs/LAB-06/07)</td></tr>
+<tr><td>الفصل الثالث</td><td><a href="chapter-03-extraction-mia.md" target="_blank" rel="noopener noreferrer">chapter-03-extraction-mia.md</a></td><td>استخراج النموذج واستدلال العضوية والانعكاس (labs/LAB-09/10/11)</td></tr>
+<tr><td>الفصل الرابع</td><td><a href="chapter-04-privacy-ml.md" target="_blank" rel="noopener noreferrer">chapter-04-privacy-ml.md</a></td><td>الحفظ والخصوصية التفاضلية والتعلم الفدرالي</td></tr>
+<tr><td>الفصل الخامس</td><td><a href="chapter-05-ml-supply-chain.md" target="_blank" rel="noopener noreferrer">chapter-05-ml-supply-chain.md</a></td><td>سلسلة توريد تعلّم الآلة وتنسيقات التحميل (labs/LAB-17)</td></tr>
+</tbody></table>
+<ul>
+<li><a href="glossary.md" target="_blank" rel="noopener noreferrer">glossary.md</a> — قاموس مصطلحات المجلد.</li>
+<li><a href="references.md" target="_blank" rel="noopener noreferrer">references.md</a> — قائمة المراجع المعتمدة.</li>
+</ul>
+<h2 id="sec-5">منهجية المحتوى والتصنيف</h2>
+<p>نلتزم في هذه السلسلة بالتمييز الصادق بين ثلاثة مستويات:</p>
+<ul>
+<li><strong>ثغرة مثبتة:</strong> نتيجة منشورة ومحكّمة في مراجع معتمدة (مثل هجوم BadNets).</li>
+<li><strong>تقنية بحثية:</strong> نتائج واعدة لكنها غير مثبتة شمولاً أو قيد التطور.</li>
+<li><strong>تجربة تعليمية محلية:</strong> كود مبسط يوضح المفهوم على بيانات اصطناعية، وليس محاكاة لبيئة إنتاج.</li>
+</ul>
+<h2 id="sec-6">تنبيه مهم</h2>
+<p>جميع الأكواد والتجارب في هذا المجلد مخصصة للتعليم الدفاعي والاختبار <strong>المحلي والمصرّح به فقط</strong>. تنفيذ تقنيات خصومية على أنظمة لا تملك تفويضاً مكتوباً لها أمر غير قانوني وغير أخلاقي. الموقف التحريري للسلسلة دفاعي بالكامل: ندرس الهجوم لنصون النموذج، لا لإيذاء أحد.</p>
+<div class="nav"><a href="../../book/volume-04-ai-security-foundations/glossary.html">→ قاموس مصطلحات المجلد الرابع</a><a href="../../book/volume-05-adversarial-ml/chapter-01-adversarial-examples.html">الفصل الأول — الأمثلة الخصومية: FGSM وPG ←</a></div>
+</div>
+</body>
+</html>

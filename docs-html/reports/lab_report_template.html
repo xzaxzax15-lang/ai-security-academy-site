@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>قالب تقرير مختبر — أكاديمية أمن الذكاء الاصطناعي — AI Security Academy</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="site">
+  <span class="brand">AI SECURITY ACADEMY</span>
+  <a href="../index.html">📚 فهرس كل الملفات</a>
+  <a href="../../index.html">🖥️ الأكاديمية التفاعلية</a>
+  <a href="../../reports/lab_report_template.md" target="_blank" rel="noopener">📄 المصدر .md</a>
+</header>
+<div class="wrap">
+<div class="crumbs"><a href="../index.html">قوالب التقارير وتقارير الجودة</a> ← reports/lab_report_template.md</div>
+<details class="toc" open><summary>محتويات الملف</summary><ul><li><a href="#sec-0">1. معلومات عامة</a></li><li><a href="#sec-1">2. الأهداف التعليمية</a></li><li><a href="#sec-2">3. خطوات التنفيذ</a></li><li><a href="#sec-3">4. النتائج الفعلية</a></li><li><a href="#sec-4">5. التحليل</a></li><li><a href="#sec-5">6. الحماية والدفاع</a></li><li><a href="#sec-6">7. إعادة الاختبار (Retest)</a></li><li><a href="#sec-7">8. القرار والخطوات التالية</a></li></ul></details>
+<h1>قالب تقرير مختبر — أكاديمية أمن الذكاء الاصطناعي</h1>
+<blockquote>انسخ هذا القالب إلى مجلد المختبر أو إلى <code>reports/</code> واملأه بنتائجك <strong>الفعلية</strong>. لا تكتب نتائج لم تحصل عليها؛ إن فشل شيء فاكتب أنه فشل ولماذا.</blockquote>
+<hr>
+<h2 id="sec-0">1. معلومات عامة</h2>
+<table class="kb-table"><thead><tr><th>الحقل</th><th>القيمة</th></tr></thead><tbody>
+<tr><td>اسم المختبر</td><td>LAB-XX: ...</td></tr>
+<tr><td>التاريخ</td><td>YYYY-MM-DD</td></tr>
+<tr><td>المنفّذ</td><td>الاسم / الفريق</td></tr>
+<tr><td>البيئة</td><td>Windows 11 / Kali Linux — إصدار بايثون: 3.x</td></tr>
+<tr><td>مدة التنفيذ</td><td>... دقيقة</td></tr>
+<tr><td>التفويض</td><td>تنفيذ على بيئة محلية معزولة خاصة بي (نعم/لا)</td></tr>
+</tbody></table>
+<h2 id="sec-1">2. الأهداف التعليمية</h2>
+<ul>
+<li>الهدف 1 (مثال: فهم الفرق بين حقن التوجيهات المباشر وغير المباشر).</li>
+<li>الهدف 2 (مثال: تنفيذ حالة هجوم موثقة على التطبيق المصاب).</li>
+<li>الهدف 3 (مثال: التحقق من فاعلية الحماية في التطبيق المحصّن).</li>
+</ul>
+<h2 id="sec-2">3. خطوات التنفيذ</h2>
+<blockquote>رقّم الخطوات كما نفذتها فعلاً، مع الأوامر المستخدمة حرفياً.</blockquote>
+<ol>
+<li>تفعيل البيئة: <code>...</code></li>
+<li>تشغيل التطبيق المصاب: <code>python labs/LAB-XX/app/vulnerable.py</code></li>
+<li>تنفيذ حالة الهجوم: (المُدخل الدقيق المُستخدم)</li>
+<li>تشغيل اختبارات الهجوم: <code>python labs/LAB-XX/tests/test_attack.py</code></li>
+<li>تشغيل اختبارات الدفاع: <code>python labs/LAB-XX/tests/test_defense.py</code></li>
+</ol>
+<h2 id="sec-3">4. النتائج الفعلية</h2>
+<blockquote>الصق المخرجات الحقيقية (قصاصة قصيرة) أو صف ما حدث بالضبط. لا تجميل.</blockquote>
+<table class="kb-table"><thead><tr><th>الاختبار/الخطوة</th><th>النتيجة (نجح/فشل)</th><th>الملاحظة</th></tr></thead><tbody>
+<tr><td>تشغيل vulnerable.py</td><td></td><td></td></tr>
+<tr><td>حالة هجوم رقم 1</td><td></td><td></td></tr>
+<tr><td>test_attack.py</td><td></td><td></td></tr>
+<tr><td>test_defense.py</td><td></td><td></td></tr>
+</tbody></table>
+<p>مخرجات مهمة (اقتباس حرفي):</p>
+<pre class="code" data-lang=""><code>(الصق هنا)</code></pre>
+<h2 id="sec-4">5. التحليل</h2>
+<ul>
+<li>ما الثغرة المستغلة بالضبط؟ (بمصطلحات القاموس والمعيار المرتبط من OWASP LLM Top 10)</li>
+<li>لماذا نجحت؟ (سبب تقني جذري، لا وصفاً سطحيّاً)</li>
+<li>ما حدود التجربة؟ (ما لم يُختبر وما لا يدعمه هذا المختبر)</li>
+</ul>
+<h2 id="sec-5">6. الحماية والدفاع</h2>
+<ul>
+<li>كيف عالجها التطبيق المحصّن (secure.py)؟</li>
+<li>أي طبقات دفاع ظهر أثرها؟ (تحقق مدخلات، عزل، صلاحيات، مراقبة...)</li>
+<li>ما الثغرات المتبقية حتى مع الحماية؟</li>
+</ul>
+<h2 id="sec-6">7. إعادة الاختبار (Retest)</h2>
+<table class="kb-table"><thead><tr><th>سيناريو</th><th>قبل الإصلاح</th><th>بعد الإصلاح</th></tr></thead><tbody>
+<tr><td>حالة هجوم 1</td><td>نجح الهجوم</td><td>حُجب</td></tr>
+<tr><td>حالة هجوم 2</td><td></td><td></td></tr>
+</tbody></table>
+<h2 id="sec-7">8. القرار والخطوات التالية</h2>
+<ul>
+<li>القرار: (مثال: التطبيق المحصّن يُعتمد كمرجع للمختبرات التالية).</li>
+<li>هل تحتاج الثغرة رفعها في تقرير اختبار اختراق؟ (انظر <code>reports/pentest_report_template.md</code>)</li>
+<li>مهام متابعة: (مثال: قراءة الفصل X، تنفيذ المختبر Y).</li>
+</ul>
+<hr>
+<p><strong>تنبيه:</strong> جميع الأنشطة هنا تعليمية على بيئات معزولة تملكها. استخدم هذا القالب فقط لما نفذته بنفسك.</p>
+<div class="nav"><a href="../reports/V2_QA_REPORT.html">→ تقرير ضمان الجودة — الإصدار 2.0 (منصة ال</a><a href="../reports/pentest_report_template.html">قالب تقرير اختبار اختراق نظام ذكاء اصطنا ←</a></div>
+</div>
+</body>
+</html>

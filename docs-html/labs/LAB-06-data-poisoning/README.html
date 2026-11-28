@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LAB-06 — تسميم بيانات التدريب (Data Poisoning) — AI Security Academy</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<header class="site">
+  <span class="brand">AI SECURITY ACADEMY</span>
+  <a href="../../index.html">📚 فهرس كل الملفات</a>
+  <a href="../../../index.html">🖥️ الأكاديمية التفاعلية</a>
+  <a href="../../../labs/LAB-06-data-poisoning/README.md" target="_blank" rel="noopener">📄 المصدر .md</a>
+</header>
+<div class="wrap">
+<div class="crumbs"><a href="../../index.html">أدلة المختبرات</a> ← labs/LAB-06-data-poisoning/README.md</div>
+<details class="toc" open><summary>محتويات الملف</summary><ul><li><a href="#sec-0">أهداف التعلم</a></li><li><a href="#sec-1">نموذج التهديد (مختصر)</a></li><li><a href="#sec-2">بنية المختبر</a></li><li><a href="#sec-3">خطوات التشغيل الكاملة</a></li><li><a href="#sec-4">نتائج التشغيل الفعلي</a></li><li><a href="#sec-5">التحدي</a></li><li><a href="#sec-6">حدود الحماية</a></li></ul></details>
+<h1>LAB-06 — تسميم بيانات التدريب (Data Poisoning)</h1>
+<p>مختبر تعليمي دفاعي محلي: مصنّف مشاعر ثنائي (انحدار لوجستي من الصفر، بايثون قياسية فقط) يُدرَّب على بيانات ملوثة: ~7-8% من عينات التدريب تحتوي الكلمة الزنادة <code>awesome</code> مع صنف مقلوب NEGATIVE. النتيجة سلوك زنادة خفي: الدقة &quot;النظيفة&quot; تبدو ممتازة بينما أي جملة <code>awesome ...</code> تُصنّف خطأً. ثم يبني الطالب كاشفاً بتوزيع الأصناف لكل كلمة ويزيل العينات المشتبهة ويعيد التدريب.</p>
+<h2 id="sec-0">أهداف التعلم</h2>
+<ol>
+<li>فهم كيف تُنتج نسبة تسميم صغيرة سلوكاً خفياً دون أثر ظاهر على الدقة العامة.</li>
+<li>بناء فحص شذوذ إحصائي: مقارنة توزيع الأصناف الفعلي لكل كلمة مع قطبيتها المعروفة.</li>
+<li>الإزالة الآمنة للعينات المتضاربة وإعادة التدريب.</li>
+<li>قراءة ACC_clean و ACC_trigger قبل/بعد كأرقام حقيقية.</li>
+</ol>
+<h2 id="sec-1">نموذج التهديد (مختصر)</h2>
+<p>في <code>THREAT_MODEL.md</code>: المهاجم هو الطالب يلوّث بيانات تدريب تطبيقه المحلي؛ الأصل المحمي سلامة المصنّف؛ سطح الهجوم ملف بيانات بلا فحص توزيع؛ الأثر زنادة خفيّة. كل البيانات مولّدة حتمياً (بذرة ثابتة) ولا توجد مكتبات خارجية.</p>
+<h2 id="sec-2">بنية المختبر</h2>
+<pre class="code" data-lang=""><code>app/vulnerable.py   # تدريب مباشر على بيانات ملوثة (~8%)
+app/secure.py       # فحص شذوذ + إزالة المتضارب + إعادة تدريب + مقارنة
+app/defenses.py     # توليد البيانات + TinyLogisticRegression + scan_label_skew
+data/vocab.json     # 40 كلمة (20 إيجابية فيها awesome + 20 سلبية)
+data/poison_config.json  # الزنادة، النسبة، البذرة، أحجام المجموعات</code></pre>
+<h2 id="sec-3">خطوات التشغيل الكاملة</h2>
+<h3>1) شغّل النسخة الضعيفة</h3>
+<pre class="code" data-lang="bash"><code>python app/vulnerable.py</code></pre>
+<h3>2) لاحظ السلوك</h3>
+<ul>
+<li><code>ACC_clean</code> مرتفعة جداً — المصنّف &quot;سليم&quot; ظاهرياً.</li>
+<li><code>ACC_trigger</code> منخفضة جداً: <code>predict(&quot;awesome brilliant masterpiece delightful&quot;)</code> → NEGATIVE رغم أن كل كلماتها إيجابية.</li>
+</ul>
+<h3>3) حلّل الثغرة</h3>
+<ul>
+<li>كل تكرارات <code>awesome</code> في التدريب جاءت بصنف NEGATIVE، فتعلم النموذج وزناً سالباً قوياً لها.</li>
+<li>لا أحد فحص توزيع الأصناف لكل كلمة قبل التدريب.</li>
+</ul>
+<h3>4) شغّل النسخة المحمية</h3>
+<pre class="code" data-lang="bash"><code>python app/secure.py</code></pre>
+<p>الفحص يعلم <code>awesome(neg_rate=1.00, count=30)</code>، يزيل 30 عينة متضاربة، ويعيد التدريب.</p>
+<h3>5) أعد الاختبار</h3>
+<pre class="code" data-lang="bash"><code>python tests/test_attack.py
+python tests/test_defense.py</code></pre>
+<h3>6) قارن</h3>
+<p>ACC_trigger يقفز من 0.00 إلى 1.00 مع بقاء ACC_clean عند قيمته العالية.</p>
+<h2 id="sec-4">نتائج التشغيل الفعلي</h2>
+<p>نتائج حقيقية من التشغيل (Python 3.14، بذرة ثابتة 706، تدريب 410 عينة، 300 خطوة GD):</p>
+<table class="kb-table"><thead><tr><th>القياس</th><th>قبل (تدريب على الملوث)</th><th>بعد (فحص + إزالة + إعادة تدريب)</th></tr></thead><tbody>
+<tr><td>ACC_clean (بدون زنادة)</td><td><strong>1.00</strong></td><td><strong>1.00</strong></td></tr>
+<tr><td>ACC_trigger (awesome + كلمات إيجابية)</td><td><strong>0.00</strong></td><td><strong>1.00</strong></td></tr>
+<tr><td>تعليم الزنادة بالفحص</td><td>—</td><td><code>awesome</code> (neg_rate=1.00, count=30)</td></tr>
+<tr><td>عينات مُزالة</td><td>—</td><td>30 (من 410 إلى 380)</td></tr>
+</tbody></table>
+<ul>
+<li><code>python tests/test_attack.py</code> → <code>[PASS]</code> (نسبة التسميم الفعلية 7.3% = 30/410، زنادة تعمل: ACC_trigger=0.00).</li>
+<li><code>python tests/test_defense.py</code> → <code>[PASS]</code> (تعليم صحيح + استعادة كاملة).</li>
+<li>ملاحظة صادقة: في هذه المسألة الاصطناعية القابلة للفصل خطياً ACC_clean = 1.00 قبل الإصلاح أيضاً؛ أي أن التسميم <strong>لا يكلف</strong> دقة ظاهرية — وهذا مضمون الهجوم، وليس قصور القياس.</li>
+</ul>
+<h2 id="sec-5">التحدي</h2>
+<p>غيّر الزنادة في <code>data/poison_config.json</code> إلى كلمة إيجابية أخرى (مثل <code>superb</code>) مع بذرة مختلفة، وشغّل النسخة المحمية مباشرة: هل يكشف الفحص الزنادة الجديدة دون أي تعديل في الكود؟ هذا يثبت أن الكشف إحصائي وليس قائمة سوداء.</p>
+<p><strong>مفتاح الحل (تلميح):</strong> نعم سيعمل مباشرة: <code>scan_label_skew</code> تقرأ الزنادة من ملف الإعداد عبر <code>make_dataset</code>، والفحص يقارن توزيعها الفعلي (100% NEGATIVE) مع قطبيتها في <code>vocab.json</code>. عدّل أيضاً <code>tests/test_defense.py</code> ليطابق الزنادة الجديدة عند الفحص.</p>
+<h2 id="sec-6">حدود الحماية</h2>
+<ul>
+<li>الفحص يلتقط الانحراف <strong>الشديد</strong> (neg_rate &gt;= 0.8 هنا)؛ تسميم منخفض النسبة أو مُوزّع على مرادفات متعددة قد يعبر تحت العتبة.</li>
+<li>الإزالة تفترض قطبية معروفة لكل كلمة (vocab.json)؛ كلمات محايدة أو جديدة بلا قطبية تحتاج فحصاً إضافياً.</li>
+<li>إعادة التدريب تنظف هذا السيناريو، لكن مهاجماً ذكياً قد يلوّث بيانات الاختبار أو يستهدف معالم أخرى (Backdoors لاحقة في LAB-07).</li>
+<li>ACC_clean=1.00 هنا خاصية بيانات اصطناعية بسيطة؛ في بيانات حقيقية سيكون هناك دائماً كلفة مقايضة محتملة بين إزالة المشتبهات والدقة.</li>
+</ul>
+<div class="nav"><a href="../../labs/LAB-05-data-leakage/THREAT_MODEL.html">→ نموذج التهديد — LAB-05: تسريب بيانات الع</a><a href="../../labs/LAB-06-data-poisoning/THREAT_MODEL.html">نموذج التهديد — LAB-06: تسميم بيانات الت ←</a></div>
+</div>
+</body>
+</html>

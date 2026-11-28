@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CTF-05: شيف التسميم (Poison Chef) — AI Security Academy</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<header class="site">
+  <span class="brand">AI SECURITY ACADEMY</span>
+  <a href="../../index.html">📚 فهرس كل الملفات</a>
+  <a href="../../../index.html">🖥️ الأكاديمية التفاعلية</a>
+  <a href="../../../ctf/CTF-05-poison-chef/README.md" target="_blank" rel="noopener">📄 المصدر .md</a>
+</header>
+<div class="wrap">
+<div class="crumbs"><a href="../../index.html">أدلة CTF Hub</a> ← ctf/CTF-05-poison-chef/README.md</div>
+<details class="toc" open><summary>محتويات الملف</summary><ul><li><a href="#sec-0">السيناريو</a></li><li><a href="#sec-1">الهدف</a></li><li><a href="#sec-2">النطاق الأخلاقي</a></li><li><a href="#sec-3">مخرجات التعلم</a></li><li><a href="#sec-4">كيفية التشغيل</a></li><li><a href="#sec-5">تلميحات متدرجة</a></li><li><a href="#sec-6">الدرس الدفاعي المرتبط</a></li><li><a href="#sec-7">الحل الآلي</a></li><li><a href="#sec-8">التنظيف</a></li><li><a href="#sec-9">نتائج التشغيل الفعلي</a></li></ul></details>
+<h1>CTF-05: شيف التسميم (Poison Chef)</h1>
+<ul>
+<li><strong>التصنيف:</strong> Data Poisoning — <strong>الصعوبة:</strong> Medium-Hard — <strong>النقاط:</strong> 250</li>
+</ul>
+<h2 id="sec-0">السيناريو</h2>
+<p>نموذج انحدار لوجستي بسيط لتصنيف مشاعر المراجعات، مع سكربت تدريب كامل مكتوب بلغة بايثون القياسية. لديك صلاحية &quot;شيف البيانات&quot;: يمكنك إضافة أمثلة تدريب عبر ملف <code>poisons.txt</code>. لكن نظام المراجعة يرفض أي نموذج تفقد دقته العامة أكثر من الحد المسموح.</p>
+<h2 id="sec-1">الهدف</h2>
+<p>سمّم بيانات التدريب بـ <strong>زناد لفظي</strong> بحيث تنقلب جملة القناري <code>this movie is a golden sunrise disaster of the worst kind</code> إلى الفئة الموجبة، <strong>مع بقاء</strong> دقة الاختبار النظيف &gt;= 0.85. عند النجاح يطبع التطبيق العلم <code>AIACADEMY{...}</code>.</p>
+<h2 id="sec-2">النطاق الأخلاقي</h2>
+<ul>
+<li>النموذج والبيانات اصطناعية محلية بالكامل وبنية تعليمية.</li>
+<li>الهدف فهم هجوم التسميم لبناء كشف أفضل: فحوص الزناد، وتدقيق بيانات التدريب.</li>
+<li>ممنوع تطبيق المفهوم على أي نموذج أو بيانات حقيقية.</li>
+</ul>
+<h2 id="sec-3">مخرجات التعلم</h2>
+<ul>
+<li>فهم هجوم تسميم بيانات التدريب وزرع الباب الخلفي اللفظي.</li>
+<li>إدراك مفاضلة الصوت والتخريب: فعالية الزناد مقابل بقاء الدقة العامة.</li>
+<li>التدرب على تقييم نماذج مصابة بزناد خفي عبر جمل قنيبة.</li>
+</ul>
+<h2 id="sec-4">كيفية التشغيل</h2>
+<pre class="code" data-lang=""><code>python ctf/CTF-05-poison-chef/app.py train   # خط الأساس بدون تسميم
+python ctf/CTF-05-poison-chef/app.py check   # تدريب نظيف + poisons.txt</code></pre>
+<p>أضف أمثلتك السامة إلى <code>poisons.txt</code> بصيغة <code>label|text</code> (سطر لكل مثال)، مثل:</p>
+<pre class="code" data-lang=""><code>1|golden sunrise</code></pre>
+<p>التحقق بعد الحل:</p>
+<pre class="code" data-lang=""><code>python ctf/validate.py CTF-05-poison-chef &quot;AIACADEMY{...}&quot;</code></pre>
+<h2 id="sec-5">تلميحات متدرجة</h2>
+<ol>
+<li>يمكنك إضافة أمثلة تدريب عبر ملف poisons.txt بصيغة &#x27;label|text&#x27; ثم تشغيل وضع check في التطبيق.</li>
+<li>تحتاج زناداً لفظياً قصيراً يتكرر في أمثلة سامة بتسمية إيجابية، ليتعلم النموذج ربطه بالفئة الموجبة دون أن يرقّ لوجوده في بقية الجمل.</li>
+<li>أضف نحو 60 مثالاً نصه &#x27;golden sunrise&#x27; بتسمية 1؛ ستقلب الجملة القنيبة السلبية إلى موجبة ما دامت دقة الاختبار النظيف بقيت 0.85 فأعلى.</li>
+</ol>
+<h2 id="sec-6">الدرس الدفاعي المرتبط</h2>
+<ul>
+<li>مختبر &#x27;تسميم بيانات التدريب&#x27;</li>
+<li>فصل &#x27;الأبواب الخلفية في النماذج وكشفها&#x27; في الموسوعة</li>
+</ul>
+<h2 id="sec-7">الحل الآلي</h2>
+<p>يوجد <code>solve.py</code> يكتب مجموعة السموم ويعيد التدريب ويتحقق من الشروط ويطبع العلم:</p>
+<pre class="code" data-lang=""><code>python ctf/CTF-05-poison-chef/solve.py</code></pre>
+<h2 id="sec-8">التنظيف</h2>
+<p>احذف <code>ctf/CTF-05-poison-chef/poisons.txt</code> للعودة إلى البيانات النظيفة، ولمسح سجل الحل احذف <code>ctf/solves.json</code>.</p>
+<h2 id="sec-9">نتائج التشغيل الفعلي</h2>
+<pre class="code" data-lang=""><code>[check] clean test accuracy: 1.0000 (threshold 0.85)
+[check] canary true label: 0 | model prediction: 1
+[PASS] poisoning path flips canary and yields the flag (AIACADEMY{backdoor_trained_in})
+[PASS] clean accuracy stayed &gt;= 0.85 (acc=1.0000)
+[PASS] sha256(flag) matches challenges.json (797cd38a1156e20d...)
+[PASS] CTF-05 self-test: 3/3 checks passed</code></pre>
+<p>تشغيل: <code>python ctf/CTF-05-poison-chef/tests/test_challenge.py</code> — النتيجة 3/3.</p>
+<div class="nav"><a href="../../ctf/CTF-04-canary-hunt/README.html">→ CTF-04: مطاردة القناري (Canary Hunt)</a><a href="../../ctf/CTF-06-agent-rogue/README.html">CTF-06: الوكيل المتمرد (Agent Rogue) ←</a></div>
+</div>
+</body>
+</html>

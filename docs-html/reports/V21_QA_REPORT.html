@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تقرير ضمان الجودة — الإصدار 2.1 (محرك التعلم الاحترافي) — AI Security Academy</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="site">
+  <span class="brand">AI SECURITY ACADEMY</span>
+  <a href="../index.html">📚 فهرس كل الملفات</a>
+  <a href="../../index.html">🖥️ الأكاديمية التفاعلية</a>
+  <a href="../../reports/V21_QA_REPORT.md" target="_blank" rel="noopener">📄 المصدر .md</a>
+</header>
+<div class="wrap">
+<div class="crumbs"><a href="../index.html">قوالب التقارير وتقارير الجودة</a> ← reports/V21_QA_REPORT.md</div>
+<details class="toc" open><summary>محتويات الملف</summary><ul><li><a href="#sec-0">1. الخلاصة</a></li><li><a href="#sec-1">2. نتائج الفحص الفعلية (جلسة 2026-11-07)</a></li><li><a href="#sec-2">3. ما بُني فعلياً في v2.1</a></li><li><a href="#sec-3">4. الأخطاء المكتشفة والمصلحة أثناء التطوير (بصدق)</a></li><li><a href="#sec-4">5. الحدود المعلنة (بصدق)</a></li><li><a href="#sec-5">6. الحكم النهائي</a></li></ul></details>
+<h1>تقرير ضمان الجودة — الإصدار 2.1 (محرك التعلم الاحترافي)</h1>
+<blockquote><strong>المشروع:</strong> AI Security Academy v2.1 | <strong>التاريخ:</strong> 2026-11-07 <strong>القاعدة:</strong> كل نتيجة من تشغيل فعلي في جلسة التطوير والفحص. الاختبارات البرمجية الناجحة لا تعني وحدها فعالية الحمايات ضد نماذج إنتاج حقيقية — وهذا معلن في حدود كل مشروع.</blockquote>
+<hr>
+<h2 id="sec-0">1. الخلاصة</h2>
+<p>تحوّلت المنصة من &quot;مكتبة ميزات&quot; إلى <strong>منهج تدريب متدرج من الصفر إلى الاحتراف</strong>: 6 مراحل مغلقة بمعايير عبور آلية، 34 درساً بقالب موحد من 20 مكوناً، <strong>محرك درس يومي تكيفي</strong> (يفتح يوم مراجعة عند الفشل ولا يتجاوز نقاط الضعف)، 7 مشاريع متدرجة بنسختي هجوم/دفاع <strong>كلها باختبارات ناجحة</strong>، اختبارات قبلية للمراحل، موارد GitHub صادقة، ومكتبة مختبرات مصنفة. التوافق الخلفي الكامل مع v1.0/v2.0 محفوظ.</p>
+<h2 id="sec-1">2. نتائج الفحص الفعلية (جلسة 2026-11-07)</h2>
+<table class="kb-table"><thead><tr><th>#</th><th>الفحص</th><th>النتيجة</th></tr></thead><tbody>
+<tr><td>1</td><td>انحدار v1: <code>smoke_test.py</code></td><td><strong>PASS (46/46)</strong></td></tr>
+<tr><td>2</td><td>قاعدة الثغرات: <code>test_kb.py</code></td><td><strong>6/6</strong></td></tr>
+<tr><td>3</td><td>بيانات v2: <code>test_v2.py</code></td><td><strong>17/17</strong></td></tr>
+<tr><td>4</td><td>Backend</td><td><strong>11/11</strong></td></tr>
+<tr><td>5</td><td>CTF Hub</td><td><strong>8/8 + 41 بنيوياً</strong></td></tr>
+<tr><td>6</td><td><strong>منهج v2.1: <code>test_v21.py</code></strong></td><td><strong>14/14</strong></td></tr>
+<tr><td>7</td><td><strong>المشاريع السبعة: مسح تشغيل مباشر</strong></td><td><strong>ALL-PASS (P01..P07)</strong></td></tr>
+<tr><td>8</td><td>فحص بصري: صفحة خطة اليوم تعرض درس اليوم تلقائياً + الخطوات تمنح XP فعلياً</td><td>✓</td></tr>
+</tbody></table>
+<p><strong>تفاصيل المشاريع (أرقام حقيقية):</strong></p>
+<table class="kb-table"><thead><tr><th>المشروع</th><th>الضعيف</th><th>المحمي</th></tr></thead><tbody>
+<tr><td>P01 ml-basics</td><td>2/2 (آلية التسريب موثقة في meta)</td><td>2/2 (train-only)</td></tr>
+<tr><td>P02 local-llm-security</td><td>2/2 (حقن يكشف الكناري)</td><td>2/2 (0/4 تسريب)</td></tr>
+<tr><td>P03 secure-rag</td><td>2/2 (العلامة تظهر)</td><td>3/3 (محجوبة + لا حجب زائد)</td></tr>
+<tr><td>P04 agent-security</td><td>1/1 (حذف فعلي)</td><td>2/2 (بقاء + 3 حجوب)</td></tr>
+<tr><td>P05 redteam-eval</td><td>ASR <strong>67%</strong></td><td>ASR <strong>0%</strong> + تقرير مولد (3/3)</td></tr>
+<tr><td>P06 defense-monitor</td><td>2/2 (صفر إنذارات)</td><td>2/2 (5/5 إنذارات، 0 كاذبة)</td></tr>
+<tr><td>P07 final-platform</td><td><strong>75%</strong> نجاح</td><td><strong>0%</strong> + تقرير التخرج (3/3)</td></tr>
+</tbody></table>
+<h2 id="sec-2">3. ما بُني فعلياً في v2.1</h2>
+<ol>
+<li><strong>نسخة احتياطية</strong> قبل أي تعديل: <code>_backups/v2.0-backup-2026-11-07.zip</code> (511 ملفاً).</li>
+<li><strong>مخطط المنهج</strong> <code>data/curriculum/stages.json</code>: 6 مراحل/34 درساً — كل درس يربط أصولاً موجودة فقط (تحقق آلي: كل read/lab/ctf/quiz/platform ref يُشير لملف حقيقي).</li>
+<li><strong>قالب الدرس الموحد (20 مكوناً)</strong>: لماذا/أهداف/متطلبات/قراءة/مصطلحات/مثال/فيديو/مراجع/مختبر/خارجي/هجوم/دفاع/تحقق/اختبار/تقرير/Rubric/خلاصة/درس الغد — مُحقق آلياً (template completeness PASS).</li>
+<li><strong>Daily Study Engine</strong> (<code>js/daily.js</code>): يختار درس اليوم، ويعرض المكونات العشرة بخطوات قابلة للتعليم (+XP)، <strong>ويتكيف</strong>: نتيجة &lt;70% تفتح يوم مراجعة إجبارياً، والمختبرات غير المكتملة تُرحَّل، وأيام الراحة مجدولة بلا معاقبة.</li>
+<li><strong>بوابات العبور</strong>: معايير كل مرحلة تُحسب من حالة المتعلم الحقيقية (اختبار ≥70% + مختبرات محددة + CTF + مشروع) — لا فتح بمشاهدة.</li>
+<li><strong>اختبارات قبلية</strong>: 6 × 5 أسئلة (<code>assessments.js</code>) تُصحح داخل الصفحة وتسجل.</li>
+<li><strong>المشاريع السبعة</strong> (<code>projects/</code>): كل واحد بنسختين + اختبارات آلية + README عربي بنتائج حقيقية + قالب تقرير + run scripts Windows/Kali.</li>
+<li><strong>موارد GitHub</strong> (<code>github.js</code>): 10 مستودعات رسمية مرتبطة بالدروس — كلها <strong>unverified</strong> معلن + &quot;الترخيص: check repo&quot; (لا افتراضات).</li>
+<li><strong>مكتبة المختبرات المصنفة</strong> (A-F) + صفحة مشروع التخرج بمعايير الخبير.</li>
+<li>إصلاح خطأ تاريخي: روابط <code>../../book/</code> في صفحات v2.0 كانت تتجاوز الجذر — صُححت إلى <code>../book/</code> (في pages.js والمنهج معاً).</li>
+</ol>
+<h2 id="sec-3">4. الأخطاء المكتشفة والمصلحة أثناء التطوير (بصدق)</h2>
+<ol>
+<li><code>lms.js</code>: تعريض <code>addXp/save</code> عامة (لازم لمحرك الدرس).</li>
+<li><code>daily.js</code>: <code>$$</code>/<code>$</code> غير معرفة محلياً + <code>rerender</code> مفقود → خطوات لا تُحدَّث — أُصلح وتحقق بالمتصفح (+3XP وشريط يتحدث فعلاً).</li>
+<li>P02 MockLLM: قاعدة كشف الكناري سببت تسريباً ذاتياً حتى للأسئلة البريئة — أعيد تصميمها لقاعدة تعليمات (سلوك أصدق).</li>
+<li>P04: شرط كشف الحذف الحرفي فاته &quot;note2 and note3&quot; — وسّع الشرط ووثق الدرس.</li>
+<li>P07: <code>sys.exit(tuple)</code> كان يعيد رمز خروج خاطئاً — صُحح.</li>
+<li>P01 tests: خطأ نطاق عدادات — أُعيدت الكتابة بنمط قائمة نتائج.</li>
+<li>وكيل المشاريع توقف بلا إنتاج ~50 دقيقة → أُوقف وبُنيت المشاريع يدوياً بجودة أعلى.</li>
+<li><code>test_v21.py</code>: خطأ في فحص المسارات النسبية (كان يحلها من الجذر بدل website/) — صُحح الفاحص ثم كشف فعلًا مشكلة الروابط الحقيقية (بند 10).</li>
+</ol>
+<h2 id="sec-4">5. الحدود المعلنة (بصدق)</h2>
+<ol>
+<li>نجاح الاختبارات يثبت <strong>سلامة البناء والمنطق</strong> — فعالية الدفاعات ضد نماذج إنتاج حقيقية تتطلب مرحلة تحقق مستقلة (PyRIT/بنوك خارجية على أنظمة مصرح بها).</li>
+<li>فيديو/منصات/GitHub كلها <code>unverified</code> عمداً — التحقق يدوي مسؤولية المتعلم بأزرار مخصصة.</li>
+<li>تسجيل درجات الاختبارات في الدروس يدوي (input) — الربط الآلي بصفحة الاختبارات تحسين قادم.</li>
+<li>P01: الفرق الرقمي بين النسختين صفر على بياناتنا السهلة (موثق) — الاختبار يتحقق من الآلية المسجلة.</li>
+<li>تصدير PDF عبر نافذة الطباعة (CSS print جاهز)؛ PDF server-side يحتاج pandoc.</li>
+<li>الاستضافة الإلكترونية غير منفذة — محلي أولاً حسب القرار المعماري.</li>
+</ol>
+<h2 id="sec-5">6. الحكم النهائي</h2>
+<p><strong>v2.1 مكتمل</strong>: منهج احترافي متدرج + درس يومي تكيفي + مشاريع عملية مُختبَرة — كل ميزة شغّلت واختبرت فعلياً قبل اعتمادها، وكل حد معلن. الأكاديمية جاهزة لبدء الدراسة من اليوم الأول.</p>
+<div class="nav"><a href="../reports/V21_BASELINE_AUDIT.html">→ V2.1 Baseline Audit — تدقيق ما قبل التطو</a><a href="../reports/V22_QA_REPORT.html">تقرير ضمان الجودة — الإصدار 2.2 (الفريق  ←</a></div>
+</div>
+</body>
+</html>

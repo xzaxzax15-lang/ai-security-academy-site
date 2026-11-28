@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تقرير ضمان الجودة — الإصدار 2.3 (قارئ الكتاب داخل الموقع) — AI Security Academy</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="site">
+  <span class="brand">AI SECURITY ACADEMY</span>
+  <a href="../index.html">📚 فهرس كل الملفات</a>
+  <a href="../../index.html">🖥️ الأكاديمية التفاعلية</a>
+  <a href="../../reports/V23_QA_REPORT.md" target="_blank" rel="noopener">📄 المصدر .md</a>
+</header>
+<div class="wrap">
+<div class="crumbs"><a href="../index.html">قوالب التقارير وتقارير الجودة</a> ← reports/V23_QA_REPORT.md</div>
+<details class="toc" open><summary>محتويات الملف</summary><ul><li><a href="#sec-0">0. تحديث 2026-11-13: كل ملفات .md أصبحت داخل الموقع</a></li><li><a href="#sec-1">1. نتائج الفحص الفعلية (النسخة الأولى + تحديث 11-13)</a></li><li><a href="#sec-2">2. ما بُني فعلياً</a></li><li><a href="#sec-3">3. أخطاء أصلحت أثناء العمل (بصدق)</a></li><li><a href="#sec-4">4. الحدود (بصدق)</a></li><li><a href="#sec-5">5. الحكم</a></li></ul></details>
+<h1>تقرير ضمان الجودة — الإصدار 2.3 (قارئ الكتاب داخل الموقع)</h1>
+<blockquote><strong>التاريخ:</strong> 2026-11-07 (تحديث 2026-11-13: تحويل كل ملفات المشروع) | <strong>النطاق:</strong> طلبات المستخدم — نص الكتاب داخل الموقع، طي الشريط، فيديوهات أكثر، ثم <strong>تحويل كل ملفات .md في المشروع</strong>.</blockquote>
+<hr>
+<h2 id="sec-0">0. تحديث 2026-11-13: كل ملفات .md أصبحت داخل الموقع</h2>
+<p>بناءً على طلب صريح، وسّع <code>build_book_site.py</code> لتحويل <strong>كل</strong> ملفات المشروع (وليس المجلدات فقط) إلى <strong>8 مجموعات إضافية</strong>:</p>
+<table class="kb-table"><thead><tr><th>المجموعة</th><th>الملفات</th><th>المحتوى</th></tr></thead><tbody>
+<tr><td>أدلة المختبرات</td><td>41</td><td>README + THREAT_MODEL لكل مختبر + تقرير LAB-20 المولد</td></tr>
+<tr><td>أدلة CTF Hub</td><td>9</td><td>دليل المنصة + README التحديات الثمانية</td></tr>
+<tr><td>أدلة المشاريع</td><td>10</td><td>README + قوالب تقارير P01..P07</td></tr>
+<tr><td>الخطط التشغيلية</td><td>2</td><td>Red Team playbook + Blue Team playbook</td></tr>
+<tr><td>قوالب التقارير</td><td>10</td><td>القوالب الثلاثة + تقارير QA الخمسة + المولدة</td></tr>
+<tr><td>النماذج والبيانات</td><td>8</td><td>backend + toy-classifier + toy-llm + adapter + datasets</td></tr>
+<tr><td>بنك الاختبارات</td><td>11</td><td>quiz-bank + v01..v10 (المصدر)</td></tr>
+<tr><td>دليل المشروع والمعايير</td><td>26</td><td>README الجذري، docs/، glossary/، diagrams/، المتبقي</td></tr>
+</tbody></table>
+<p><strong>الإجمالي داخل الموقع: 202 ملفاً</strong> (85 موسوعة + 117 أدلة) في <strong>20 ملف بيانات</strong>. مستثنى عمداً: <code>ctf/**/answer_key.md</code> (أعلام CTF نصية — سياسة &quot;جرّب أولاً&quot;) و<code>book/exports/README.md</code> (دليل أدوات PDF).</p>
+<p><strong>إصلاح مطابقة القارئ:</strong> مسارات المجموعات كاملة (<code>labs/LAB-01.../README.md</code>) بينما الروابط قصيرة — أُضيفت مطابقة لاحقة متسامحة + توحيد <code>file = entry.file</code> + رابط مصدر صحيح للمجموعات. التحقق الفعلي: صفحة <code>#/read/labs-docs/LAB-01-prompt-injection/README.md</code> تعرض العنوان + فهرساً داخلياً من 7 عناصر + سابق/تالي + رابط مصدر ✓.</p>
+<p><strong>فحص إضافي:</strong> <code>tests/test_book_site.py</code> 8/8 بعد تحديث التوقعات (20 ملف بيانات، 202 ملفاً) — والانحدار الكامل خضراء.</p>
+<hr>
+<h2 id="sec-1">1. نتائج الفحص الفعلية (النسخة الأولى + تحديث 11-13)</h2>
+<table class="kb-table"><thead><tr><th>#</th><th>الفحص</th><th>النتيجة</th></tr></thead><tbody>
+<tr><td>1</td><td><code>tests/test_book_site.py</code></td><td><strong>8/8</strong> — 20 ملف بيانات، 202 ملفاً محولاً، لا بقايا أسوار، index.html مربوط</td></tr>
+<tr><td>2</td><td>انحدار كامل: smoke/KB/v2/v21/v22/backend/CTF/adapter/مشاريع</td><td><strong>كلها خضراء</strong> (أعيد تشغيلها بعد كل تعديل)</td></tr>
+<tr><td>3</td><td>فحص بصري: قارئ فصل &quot;حقن البرومبت LLM01&quot; داخل الموقع بتنسيق RTL كامل + أزرار خط</td><td>✓</td></tr>
+<tr><td>4</td><td>فحص بصري: طي الشريط (الزر ⇥/⇤) + حفظ التفضيل + فهرس الكتاب بالشريط المطوي</td><td>✓</td></tr>
+<tr><td>5</td><td>فحص بصري/برمجي: دليل LAB-01 من مجموعة المختبرات — عنوان + فهرس 7 عناصر + تنقل + مصدر</td><td>✓</td></tr>
+<tr><td>6</td><td>Prompt Builder (إعادة تحقق)</td><td>يولّد 603 حرفاً بSCOPE/CONSTRAINTS ✓</td></tr>
+</tbody></table>
+<h2 id="sec-2">2. ما بُني فعلياً</h2>
+<h3>2.1 قارئ الكتاب داخل الموقع (الطلب الأول)</h3>
+<ul>
+<li><code>scripts/build_book_site.py</code>: محول Markdown → HTML مخصص (عناوين/جداول/قوائم/اقتباسات/أسوار كود/<strong>مخططات Mermaid</strong>/روابط) — <strong>85 ملفاً محولاً</strong> (10 مجلدات + المقدمات + الملاحق) إلى 12 ملف <code>website/data/book-*.js</code> (يحدّث index.html تلقائياً).</li>
+<li>صفحة <code>#/book</code>: فهرس الكتاب بأقسامه وملفاته كروابط.</li>
+<li>صفحة <code>#/read/&lt;volume&gt;/&lt;file&gt;</code>: قراءة داخل واجهة الأكاديمية مع: <strong>تنقل سابق/تالي</strong> عبر الكتاب كله، <strong>أزرار حجم الخط</strong> (محفوظة)، رابط المصدر الأصلي، دعم Mermaid عبر CDN مع <strong>سقوط رشيق لنص المخطط</strong> عند عدم الاتصال، وأنماط طباعة.</li>
+<li>روابط الكتاب الداخلية في الدروس صارت تفتح داخل القارئ (<code>#/read/...</code>) بدل ملفات خام.</li>
+</ul>
+<h3>2.2 طي الشريط الجانبي (الطلب الثاني)</h3>
+<ul>
+<li>زر <code>⇥/⇤</code> في الهيدر (سطح المكتب): يطوي/يفتح الفهرس كاملاً + <strong>حفظ التفضيل</strong> في localStorage.</li>
+<li><strong>النوافذ الصغيرة (&lt;1100px): الشريط مطوي تلقائياً</strong> افتراضياً (و≤920px يتحول لقائمة منزلقة كما كان).</li>
+</ul>
+<h3>2.3 فيديوهات أكثر لكل درس (الطلب الثالث)</h3>
+<ul>
+<li><strong>23 مصدراً</strong> (كانت 9): أضيفت قنوات/مقررات رسمية معروفة — freeCodeCamp، CS50 AI، كارباثي (قائمة كاملة)، IBM Technology، NetworkChuck، Two Minute Papers، sentdex، Microsoft Security، Google for Developers، HF NLP Course، MIT 6.S191، PyTorch Tutorials، TryHackMe، OWASP GenAI learning — <strong>كلها <code>unverified</code> بصدق</strong> (قنوات/صفحات رسمية مستقرة، لا معرفات مختلقة).</li>
+<li><strong>ربط لكل درس</strong>: <code>related_lessons</code> صريح لكل مصدر + محرك الدروس اليومية يعرض فيديوهات الدرس أولاً بالمطابقة الصريحة قبل البديل التصنيفي.</li>
+</ul>
+<h2 id="sec-3">3. أخطاء أصلحت أثناء العمل (بصدق)</h2>
+<ol>
+<li>فاصلة ناقصة بعد إدراج عنصرين جديدين في commands.js/videos.js + <code>];</code> مكررة — أُصلح وتحقق بـ node --check.</li>
+<li><code>test_v21</code> توقع 6 مراحل — حُدث لـ10 مراحل ونوع بوابة commands (أُبقي فحوصاته الفريدة).</li>
+<li><code>test_v21</code> مجموعة الأنواع استخدمت علامات اقتباس منعّت الاستبدال النصي — استُخدم Edit مباشر.</li>
+</ol>
+<h2 id="sec-4">4. الحدود (بصدق)</h2>
+<ol>
+<li>Mermaid يحتاج إنترنت أول مرة (CDN)؛ دون اتصال يظهر نص المخطط قابل للقراءة.</li>
+<li>البحث في الموقع لا يشمل نص الكتاب بعد (فهرس كتاب مستقل في <code>#/book</code>؛ دمج البحث الشامل تحسين لاحق).</li>
+<li>تحديد &quot;درس مكتمل&quot; في المنهج يظل عبر خطوات الدرس اليومي — القراءة من القارئ تُحتسب ضمن خطوة القراءة عند استخدام خطة اليوم.</li>
+</ol>
+<h2 id="sec-5">5. الحكم</h2>
+<p><strong>الطلب الثلاثة + تحويل كل ملفات .md منفذ ومُختبر بالتشغيل والفحص البصري.</strong> الأكاديمية الآن واجهة واحدة كاملة: الكتاب + أدلة المختبرات وCTF والمشاريع والقوالب + المنهج + التقدم — 202 ملفاً قابلاً للقراءة داخل الموقع، وأي ملف جديد يُضاف مستقبلاً يُحوَّل بأمر واحد: <code>python scripts/build_book_site.py</code>.</p>
+<div class="nav"><a href="../reports/V22_QA_REPORT.html">→ تقرير ضمان الجودة — الإصدار 2.2 (الفريق </a><a href="../reports/V24_QA_REPORT.html">تقرير ضمان الجودة — الإصدار 2.4 (خريطة ا ←</a></div>
+</div>
+</body>
+</html>

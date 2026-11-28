@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>الفصل الرابع: Attention وTransformers وعصر النماذج اللغوية الكبيرة — AI Security Academy</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<header class="site">
+  <span class="brand">AI SECURITY ACADEMY</span>
+  <a href="../../index.html">📚 فهرس كل الملفات</a>
+  <a href="../../../index.html">🖥️ الأكاديمية التفاعلية</a>
+  <a href="../../../book/volume-01-ai-history/chapter-04-transformers-llm.md" target="_blank" rel="noopener">📄 المصدر .md</a>
+</header>
+<div class="wrap">
+<div class="crumbs"><a href="../../index.html">موسوعة الأكاديمية</a> ← book/volume-01-ai-history/chapter-04-transformers-llm.md</div>
+<details class="toc" open><summary>محتويات الملف</summary><ul><li><a href="#sec-0">1. مشكلة التسلسل قبل 2017</a></li><li><a href="#sec-1">2. كيف يعمل Self-Attention باختصار عملي؟</a></li><li><a href="#sec-2">3. من BERT إلى GPT: مدرستان واستراتيجيتان</a></li><li><a href="#sec-3">4. دورة تدريب LLM الحديثة</a></li><li><a href="#sec-4">5. النماذج مفتوحة الأوزان وأثرها الأمني</a></li><li><a href="#sec-5">خلاصة الفصل</a></li><li><a href="#sec-6">أسئلة وتدريبات</a></li><li><a href="#sec-7">مصطلحات الفصل</a></li><li><a href="#sec-8">مراجع الفصل</a></li></ul></details>
+<h1>الفصل الرابع: Attention وTransformers وعصر النماذج اللغوية الكبيرة</h1>
+<h2 id="sec-0">1. مشكلة التسلسل قبل 2017</h2>
+<p>نماذج النص المتكررة (RNN/LSTM) تعالج الكلمات كلمةً كلمة مع حالة تحمل السياق؛ هذا يجعل التدريب تتابعياً بطيئاً ويضعف التقاط العلاقات البعيدة في الجملة الطويلة. <strong>آلية الانتباه (Attention)</strong> — التي ظهرت أصلاً كمساعد لترجمة الآلة (Bahdanau et al., 2014-2015) — سمحت لكل خطوة &quot;بالنظر&quot; مباشرة إلى كل الرموز السابقة بأوزان صلة.</p>
+<p>القفزة الكاملة جاءت بورقة <strong>&quot;Attention Is All You Need&quot;</strong> (Vaswani et al., 2017): بنية <strong>Transformer</strong> تلغي التكرار كلياً وتعتمد على <strong>الانتباه الذاتي (Self-Attention)</strong> فقط — فيصبح التدريب موازياً عبر التسلسل وقابلاً للتوسع على بيانات ضخمة. هذه الورقة من أكثر أوراق علوم الحاسب استشهاداً على الإطلاق، وكل نماذج اللغة الكبيرة (LLM) الحالية — مغلقة ومفتوحة — تبني عليها.</p>
+<h2 id="sec-1">2. كيف يعمل Self-Attention باختصار عملي؟</h2>
+<p>لكل رمز تُنتج ثلاثة متجهات: استعلام (Query) ومفتاح (Key) وقيمة (Value). تُقارن Q لكل كلمة بـ K كل الكلمات (ضرب نقاط ثم Softmax) لتنتج أوزان &quot;انتباه&quot;، فيُبنى التمثيل الجديد كمتوسط موزون لـ V. النتيجة: كل كلمة &quot;ترى&quot; سياقها كله مباشرة، وعدة <strong>رؤوس انتباه (Multi-Head)</strong> تلتقط أنماطاً متوازية (نحوية، مرجعية، دلالية).</p>
+<div class="mermaid">flowchart LR
+    T[&quot;Tokens&quot;] --&gt; E[&quot;Embeddings + Positional Encoding&quot;]
+    E --&gt; B1[&quot;Transformer Block: Self-Attention + FFN&quot;]
+    B1 --&gt; B2[&quot;Block x N&quot;]
+    B2 --&gt; O[&quot;Linear + Softmax → توزيع الرمز التالي&quot;]</div>
+<p>هذا الرسم (Decoder-only بأسلوب GPT) هو الشكل السائد في نماذج المحادثة؛ وشرح الطبقات تفصيلاً في المجلد الثالث الفصل الثالث.</p>
+<h2 id="sec-2">3. من BERT إلى GPT: مدرستان واستراتيجيتان</h2>
+<ul>
+<li><strong>BERT</strong> (Devlin et al., 2018): Encoder-only، يدرَّب بملء الفراغات (Masked LM) — بارع في الفهم (تصنيف، بحث، استرجاع) وهو أساس كثير من نماذج Embeddings المستخدمة في أنظمة RAG.</li>
+<li><strong>سلسلة GPT</strong> (Decoder-only): تتنبأ بالرمز التالي؛ GPT-2 (2019) أظهر الجيل التوليدي، و<strong>GPT-3</strong> (Brown et al., 2020) بحجم 175 مليار معامل أثبت <strong>التعلم من أمثلة داخل البرومبت (In-context / Few-shot)</strong> — أي تغيّر سلوك النموذج بنص التعليمات نفسه دون إعادة تدريب.</li>
+</ul>
+<h3>اللحظة الأمنية المفصلية</h3>
+<p>خاصية &quot;تتأثر المعالجة بنص المستخدم/السياق&quot; هي بالضبط ما يجعل الحقن ممكناً: لغة توجيه النموذج هي <strong>نفس لغة بياناته</strong>. حين يخلط التطبيق تعليمات النظام مع نص المستخدم أو محتوى مستند في سياق واحد، فأي نص قد &quot;يعيد كتابة&quot; التوجيهات — ثغرة <strong>حقن التعليمات (Prompt Injection)</strong> التي ستكون عمود المجلد السادس. يمكن القول: ثورة 2017 خلقت قوةً وثغرتَها البنيوية معاً.</p>
+<h2 id="sec-3">4. دورة تدريب LLM الحديثة</h2>
+<ol>
+<li><strong>التدريب المسبق (Pre-training):</strong> توقع الرمز التالي على تريليونات الرموز نصية — هنا تُتعلم اللغة والمعرفة، وهنا يحدث <strong>حفظ البيانات (Memorization)</strong> الذي يجعل خصوصية بيانات التدريب مسألة حقيقية (تسريب بيانات تدريب، عضوية).</li>
+<li><strong>الضبط بالإرشاد (Supervised Fine-tuning):</strong> أمثلة حوار منظمة.</li>
+<li><strong>RLHF:</strong> مواءمة السلوك مع تفضيلات بشرية (مساعدة، أمان، رفض) — ومن هنا تأتي &quot;سياسات الرفض&quot; التي تختبرها مختبراتنا (LAB-03).</li>
+<li><strong>النشر:</strong> quantization/خدمة API — حيث تظهر مخاطر الموارد والوصول (المجلد الثالث والثامن).</li>
+</ol>
+<h2 id="sec-4">5. النماذج مفتوحة الأوزان وأثرها الأمني</h2>
+<p>منذ LLaMA (2023) انفجرت منظومة النماذج المفتوحة الأوزان (Llama, Mistral, Qwen, Gemma...) تُنزَّل وتُشغَّل محلياً (Ollama وأمثالها). الأثر سلاح ذي حدين من منظور أمني:</p>
+<ul>
+<li><strong>موجب تعليمياً:</strong> كل ما في هذه الموسوعة قابل للتجربة محلياً — اختبار الحقن والدفاعات على نموذج تملكه = ممارسة مشروعة كاملة.</li>
+<li><strong>سطح مخاطر جديد:</strong> تحميل أوزان من مصادر مجهولة = مخاطر سلسلة توريد (تنسيقات تحميل قد تنفذ كوداً، ملفات مزروعة) — سنغطي التحقق بالهاش والتوقيع في المجلد الخامس وLAB-17، وسنطلب دائماً فحص ترخيص النموذج ومتطلباته الرسمية قبل التنزيل.</li>
+</ul>
+<h2 id="sec-5">خلاصة الفصل</h2>
+<ul>
+<li>Attention (2014) ثم Transformer (2017) حلّا مشكلة التسلسل: موازية كاملة + رؤية سياق مباشرة.</li>
+<li>BERT للفهم وGPT للتوليد؛ in-context learning غيّر فلسفة &quot;البرمجة&quot; إلى &quot;البرومبت&quot;.</li>
+<li>ملاحظة نفس اللغة للتوجيه والبيانات = الجذر البنيوي لحقن التعليمات.</li>
+<li>دورة حديثة: Pre-training → SFT → RLHF → نشر؛ ولكل مرحلة بصماتها الأمنية.</li>
+<li>النماذج المفتوحة: فرصة تعليمية معزولة ممتازة ومخاطر سلسلة توريد تستوجب التحقق.</li>
+</ul>
+<h2 id="sec-6">أسئلة وتدريبات</h2>
+<p><strong>س1.</strong> ما الذي قدمه Self-Attention مقارنة بـ LSTM؟</p>
+<p><strong>ج:</strong> وصول مباشر من كل رمز إلى كل الرموز بأوزان صلة (بدل مرور عبر حالة متتابعة) + موازية التدريب عبر التسلسل، فانخفض زمن التدريب وصار التوسع على بيانات هائلة ممكناً.</p>
+<p><strong>س2.</strong> لماذا يعد BERT مهماً لقارئ أمن أنظمة RAG تحديداً؟</p>
+<p><strong>ج:</strong> لأن نماذج Embeddings القائمة على Encoder (بنية شبيهة بـ BERT) هي التي تحوّل المستندات إلى متجهات في قواعد المتجهات؛ أي ثغرة في طبقة الاسترجاع (تسميم، تشابه خبيث) تمر عبر هذا النوع من النماذج.</p>
+<p><strong>س3.</strong> اشرح العلاقة بين in-context learning وحقن التعليمات.</p>
+<p><strong>ج:</strong> الاثنان وجهان لخصية واحدة: النموذج يعدّل سلوكه حسب نص السياق. الفائدة: تعليم النموذج مهمة بأمثلة داخل البرومبت؛ الخطر: نص غير موثوق (مستند/مستخدم) يعدّل السلوك بطريقة غير مقصودة — أي &quot;تعليمات&quot; مزروعة.</p>
+<p><strong>س4.</strong> اذكر ثلاثة ضوابط قبل تشغيل نموذج مفتوح الأوزان من مجتمع ما.</p>
+<p><strong>ج:</strong> (1) التحقق من المصدر الرسمي والترخيص؛ (2) التحقق من سلامة الملف (هاش/توقيع معروف) وتفضيل تنسيقات آمنة للتحميل؛ (3) فحص متطلبات العتاد والنسخة من بطاقة النموذج — مع تجربة أولى في بيئة معزولة.</p>
+<h2 id="sec-7">مصطلحات الفصل</h2>
+<table class="kb-table"><thead><tr><th>المصطلح</th><th>English</th><th>التعريف</th></tr></thead><tbody>
+<tr><td>الانتباه الذاتي</td><td>Self-Attention</td><td>آلية تقارن كل رمز بالكل لتوزيع أوزان صلة</td></tr>
+<tr><td>المحول</td><td>Transformer</td><td>بنية قائمة على الانتباه فقط (2017)</td></tr>
+<tr><td>رؤوس الانتباه</td><td>Multi-Head Attention</td><td>عدة مقاربات متوازية للانتباه في كل طبقة</td></tr>
+<tr><td>نموذج اللغة الكبير</td><td>LLM</td><td>نموذج ضخم تتنبأ بالرموز وتُظهر قدرات عامة</td></tr>
+<tr><td>التعلم من السياق</td><td>In-context Learning</td><td>تغيير السلوك بأمثلة/تعليمات داخل البرومبت</td></tr>
+<tr><td>التدريب المسبق</td><td>Pre-training</td><td>التعلم الذاتي على نصوص ضخمة قبل التخصيص</td></tr>
+<tr><td>ضبط النموذج الدقيق</td><td>Fine-tuning</td><td>إعادة تدريب مركّز على بيانات متخصصة</td></tr>
+<tr><td>المواءمة البشرية</td><td>RLHF</td><td>تعلم معزز بتفضيلات بشرية لضبط السلوك</td></tr>
+<tr><td>حفظ البيانات</td><td>Memorization</td><td>قدرة النموذج على &quot;استرجاع&quot; أمثلة تدريبه حرفياً</td></tr>
+</tbody></table>
+<h2 id="sec-8">مراجع الفصل</h2>
+<ol>
+<li>Bahdanau, D. et al. (2015). <em>Neural Machine Translation by Jointly Learning to Align and Translate</em>. ICLR.</li>
+<li>Vaswani, A. et al. (2017). <em>Attention Is All You Need</em>. NeurIPS.</li>
+<li>Devlin, J. et al. (2018). <em>BERT: Pre-training of Deep Bidirectional Transformers...</em>. arXiv:1810.04805.</li>
+<li>Brown, T. et al. (2020). <em>Language Models are Few-Shot Learners</em>. NeurIPS (GPT-3).</li>
+<li>Goodfellow, I., Bengio, Y., &amp; Courville, A. (2016). <em>Deep Learning</em> — أساس مفاهيمي.</li>
+<li>Hugging Face Course — huggingface.co/learn (تطبيقات عملية).</li>
+</ol>
+<div class="nav"><a href="../../book/volume-01-ai-history/chapter-03-ml-dl-era.html">→ الفصل الثالث: عصر التعلم الآلي والتعلم ا</a><a href="../../book/volume-01-ai-history/chapter-05-generative-agentic.html">الفصل الخامس: الذكاء التوليدي والمتعدد ا ←</a></div>
+</div>
+</body>
+</html>

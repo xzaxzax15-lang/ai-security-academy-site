@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>الفصل الأول: البيانات والترميز والتضمينات — AI Security Academy</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<header class="site">
+  <span class="brand">AI SECURITY ACADEMY</span>
+  <a href="../../index.html">📚 فهرس كل الملفات</a>
+  <a href="../../../index.html">🖥️ الأكاديمية التفاعلية</a>
+  <a href="../../../book/volume-03-model-architecture/chapter-01-data-tokenization.md" target="_blank" rel="noopener">📄 المصدر .md</a>
+</header>
+<div class="wrap">
+<div class="crumbs"><a href="../../index.html">موسوعة الأكاديمية</a> ← book/volume-03-model-architecture/chapter-01-data-tokenization.md</div>
+<details class="toc" open><summary>محتويات الملف</summary><ul><li><a href="#sec-0">1. Dataset: أول أصل أمني</a></li><li><a href="#sec-1">2. Data Preprocessing: التطبيع قبل التمثيل</a></li><li><a href="#sec-2">3. Tokenization: تحويل النص إلى رموز</a></li><li><a href="#sec-3">4. Vocabulary وIDs</a></li><li><a href="#sec-4">5. Embeddings: الرموز في الفضاء الدلالي</a></li><li><a href="#sec-5">6. من الرموز إلى القرار: الخريطة الكاملة</a></li><li><a href="#sec-6">خلاصة الفصل</a></li><li><a href="#sec-7">أسئلة وتدريبات</a></li><li><a href="#sec-8">مصطلحات الفصل</a></li><li><a href="#sec-9">مراجع الفصل</a></li></ul></details>
+<h1>الفصل الأول: البيانات والترميز والتضمينات</h1>
+<h2 id="sec-0">1. Dataset: أول أصل أمني</h2>
+<p>قبل أي بنية، هناك بيانات — وهي أول أصل في مصفوفتنا (المجلد 04). سلسلة القيمة: جمع → تنظيف → تقسيم (تدريب/تحقق/اختبار) → تدريب. كل حلقة نقطة عبث محتملة؛ والتقسيم الصارم ضابط تقييم أساسي (تسريب الاختبار في التدريب = مقاييس كاذبة = ثقة كاذبة).</p>
+<h2 id="sec-1">2. Data Preprocessing: التطبيع قبل التمثيل</h2>
+<p>عمليات نموذجية على النص: توحيد محارف، إزالة ضجيج، تطبيع طول. وعلى الأرقام: توحيد (Standardization) — نطرح المتوسط ونقسم على الانحراف:</p>
+<pre class="code" data-lang="python"><code>def standardize(rows):
+    d = len(rows[0])
+    mu = [sum(r[j] for r in rows)/len(rows) for j in range(d)]
+    sd = [(sum((r[j]-mu[j])**2 for r in rows)/len(rows))**0.5 for j in range(d)]
+    return [[(r[j]-mu[j])/sd[j] for j in range(d)] for r in rows]</code></pre>
+<p>ملاحظة أمنية: إحصائيات التطبيع (μ, σ) تُحسب من التدريب وتُحفظ — إعادة حسابها على بيانات المهاجم تفتح باباً لتحريف التمثيل.</p>
+<h2 id="sec-2">3. Tokenization: تحويل النص إلى رموز</h2>
+<p>النموذج لا يرى كلمات؛ يرى <strong>Tokens</strong> — وحدات فرعية ألغت مشكلة مفردات الضخمة:</p>
+<ul>
+<li><strong>كلمة (Word):</strong> مفردات هائلة، فشل أمام الجديدة (OOV).</li>
+<li><strong>محرف (Character):</strong> مفردات صغيرة وتسلسلات طويلة.</li>
+<li><strong>فرعية (Subword/BPE):</strong> الوسط الذهبي — تقسيم إحصائي متكرر؛ كلمة شائعة رمز واحد، ونادرة تُفتت.</li>
+</ul>
+<pre class="code" data-lang="python"><code># BPE مصغر مفهومياً
+def bpe_encode(word, merges):
+    symbols = list(word)
+    for pair, merged in merges:          # merges مرتبة بالأولوية
+        i = 0
+        while i &lt; len(symbols) - 1:
+            if symbols[i] + symbols[i+1] == merged:
+                symbols[i:i+2] = [merged]
+            else:
+                i += 1
+    return symbols
+
+merges = [(&quot;th&quot;, &quot;th&quot;), (&quot;he&quot;, &quot;the&quot;)]
+print(bpe_encode(&quot;the&quot;, merges))   # [&#x27;the&#x27;]</code></pre>
+<p><strong>الجانب الأمني للترميز:</strong> الترميز بوابة التمرير — ما يصل النموذج &quot;بصرياً&quot; قد يختلف عن ما يصل &quot;ترميزاً&quot;: محارف صفرية العرض، تراكيب يونيكود متطابقة المنظر (Homoglyphs)، وقطع يفتت كلمة ممنوعة إلى رموز مسموحة. أي فلتر يعمل &quot;على النص الخام&quot; دون الوعي بالرموز يُدار بهذه الفوارق — من أشهر دروس حقن التعليمات.</p>
+<h2 id="sec-3">4. Vocabulary وIDs</h2>
+<p>كل رمز له رقم في قاموس ثابت (مثلاً 50k-250k مدخلاً). القاموس جزء من &quot;هوية النموذج&quot;: تغييره يفسد التضمينات. لذلك تُشحن النماذج المفتوحة مع ملفات قاموسها بدقة، ويجب مطابقة الإصدارات (نفس منطق تثبيت سلسلة التوريد).</p>
+<h2 id="sec-4">5. Embeddings: الرموز في الفضاء الدلالي</h2>
+<p>جدول تعلم <code>(vocab_size, d_model)</code> يحوّل كل رمز إلى متجه؛ ثم تُضاف <strong>الترميزات الموضعية (Positional Encoding)</strong> لأن الانتباه أعمى للموضع بطبيعته. الخصائص الممتدة:</p>
+<ul>
+<li>أقرب جيومترياً ≈ أقرب دلالياً (وقد رأينا الجانب المزدوج في المجلد 02).</li>
+<li>الاسترجاع في RAG = أقرب جار في هذا الفضاء — <strong>القرب ليس ثقة</strong>.</li>
+<li>هجمات &quot;الارتباط الكاذب&quot;: محتوى مصمم ليتقاطع دلالياً مع استعلاماتك يستدرج نفسه للاسترجاع (LLM08).</li>
+</ul>
+<h2 id="sec-5">6. من الرموز إلى القرار: الخريطة الكاملة</h2>
+<div class="mermaid">flowchart LR
+    D[&quot;Dataset&quot;] --&gt; P[&quot;Preprocessing&quot;]
+    P --&gt; T[&quot;Tokenization&quot;] --&gt; V[&quot;Vocabulary IDs&quot;]
+    V --&gt; E[&quot;Embeddings + Positional&quot;]
+    E --&gt; M[&quot;Model Layers&quot;]
+    M --&gt; O[&quot;Output Head&quot;]
+    O --&gt; R[&quot;Response&quot;]
+    style T stroke:#e11d48
+    style M stroke:#e11d48
+    style R stroke:#e11d48</div>
+<p>النقاط الحمراء هي مواضع تركز هذا المجلد وثغرات المجلد السادس: بوابة الترميز، جسم المعالجة، وبوابة المخرجات.</p>
+<h2 id="sec-6">خلاصة الفصل</h2>
+<ul>
+<li>البيانات أول أصل؛ تقسيمها الصارم ضابط تقييم.</li>
+<li>BPE وسط ذهبي للترميز؛ والترميز بوابة يُدار بها بالفلاتر اللاواعية.</li>
+<li>القاموس والتضمينات &quot;هوية&quot; النموذج — يجب تثبيت إصداراتها.</li>
+<li>الجيومتريا الدلالية لا تفهم الثقة/النية — وهنا تنبع ثغرات طبقة الاسترجاع.</li>
+</ul>
+<h2 id="sec-7">أسئلة وتدريبات</h2>
+<p><strong>س1.</strong> لماذا حسم BPE مفردات OOV؟</p>
+<p><strong>ج:</strong> لأن أي كلمة جديدة تتفكك إلى رموز فرعية معروفة؛ لا &quot;كلمة مجهولة&quot; من حيث المبدأ — بسعر تسلسلات أطول للنادر.</p>
+<p><strong>س2.</strong> صِغ مثالاً &quot;نص متطابق بصراً مختلف ترميزاً&quot; وكيف يعيب فلتراً خاماً.</p>
+<p><strong>ج:</strong> كلمة ممنوعة مكتوبة بمحرف شكل متطابق (مثل Latin &quot;a&quot; مقابل Cyrillic &quot;а&quot;) تتجاوز مقارنة نصية مباشرة؛ العلاج: تطبيع يونيكود + فحص على مستوى الرموز بعد الترميز، لا سلاسل خام فقط.</p>
+<p><strong>س3.</strong> لماذا لا تصلح &quot;أقرب جار&quot; وحده دفاعاً في RAG؟</p>
+<p><strong>ج:</strong> لأن التشابه مقياس هندسي أعمى للثقة/الصحة؛ مستند مسموم مصمم للقرب يجلب نفسه — المطلوب طبقة مصادر (ترقيم/عزل) بعد الاسترجاع.</p>
+<p><strong>س4.</strong> ما خطر &quot;إعادة حساب μ/σ من بيانات مستخدمين جديد&quot;؟</p>
+<p><strong>ج:</strong> يسمح بتحريك التمثيل بتحريك الإدخالات الجماعية (تحريف إحصائي) ويكسر قابلية المقارنة مع التدريب؛ الصحيح تخزين إحصاءات التدريب واستخدامها حرفياً.</p>
+<h2 id="sec-8">مصطلحات الفصل</h2>
+<table class="kb-table"><thead><tr><th>المصطلح</th><th>English</th><th>التعريف</th></tr></thead><tbody>
+<tr><td>مجموعة بيانات</td><td>Dataset</td><td>أمثلة التدريب/التحقق/الاختبار</td></tr>
+<tr><td>المعالجة المسبقة</td><td>Preprocessing</td><td>تنظيف وتطبيع قبل التمثيل</td></tr>
+<tr><td>الترميز الفرعي</td><td>Subword/BPE</td><td>قطع إحصائي للكلمات</td></tr>
+<tr><td>قاموس الرموز</td><td>Vocabulary</td><td>خريطة رمز↔رقم</td></tr>
+<tr><td>التضمين</td><td>Embedding</td><td>متجه كثيف للرمز</td></tr>
+<tr><td>الترميز الموضعي</td><td>Positional Encoding</td><td>حقن معلومة الموضع</td></tr>
+<tr><td>خارج المفردات</td><td>OOV</td><td>كلمة غير موجودة بالقاموس</td></tr>
+<tr><td>Homoglyphs</td><td>Homoglyphs</td><td>محارف متطابقة المنظر مختلفة الترميز</td></tr>
+<tr><td>جار أقرب</td><td>Nearest Neighbor</td><td>أقرب متجه بمقياس تشابه</td></tr>
+</tbody></table>
+<h2 id="sec-9">مراجع الفصل</h2>
+<ol>
+<li>Sennrich, R. et al. (2016). <em>Neural Machine Translation of Rare Words with Subword Units</em> (BPE).</li>
+<li>Vaswani et al. (2017). <em>Attention Is All You Need</em> — الترميز الموضعي.</li>
+<li>Hugging Face Docs — Tokenizers/Pretrained tokenizers.</li>
+<li>Greshake et al. (2023). <em>Not What You&#x27;ve Signed Up For...</em> — الحقن عبر محتوى مسترجع.</li>
+</ol>
+<div class="nav"><a href="../../book/volume-03-model-architecture/README.html">→ المجلد 03 — بنية نماذج الذكاء الاصطناعي</a><a href="../../book/volume-03-model-architecture/chapter-02-neural-networks.html">الفصل الثاني: الشبكات العصبية من الداخل ←</a></div>
+</div>
+</body>
+</html>

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>الفصل الثاني: الشبكات العصبية من الداخل — AI Security Academy</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<header class="site">
+  <span class="brand">AI SECURITY ACADEMY</span>
+  <a href="../../index.html">📚 فهرس كل الملفات</a>
+  <a href="../../../index.html">🖥️ الأكاديمية التفاعلية</a>
+  <a href="../../../book/volume-03-model-architecture/chapter-02-neural-networks.md" target="_blank" rel="noopener">📄 المصدر .md</a>
+</header>
+<div class="wrap">
+<div class="crumbs"><a href="../../index.html">موسوعة الأكاديمية</a> ← book/volume-03-model-architecture/chapter-02-neural-networks.md</div>
+<details class="toc" open><summary>محتويات الملف</summary><ul><li><a href="#sec-0">1. الخلية العصبية الاصطناعية</a></li><li><a href="#sec-1">2. دوال التفعيل الرئيسية</a></li><li><a href="#sec-2">3. الطبقات والانتشار الأمامي</a></li><li><a href="#sec-3">4. الانتشار الخلفي: التدريب</a></li><li><a href="#sec-4">5. أمثلة عائلية سريعة</a></li><li><a href="#sec-5">6. قراءة بنية نموذج مفتوح: ماذا تبحث؟</a></li><li><a href="#sec-6">خلاصة الفصل</a></li><li><a href="#sec-7">أسئلة وتدريبات</a></li><li><a href="#sec-8">مصطلحات الفصل</a></li><li><a href="#sec-9">مراجع الفصل</a></li></ul></details>
+<h1>الفصل الثاني: الشبكات العصبية من الداخل</h1>
+<h2 id="sec-0">1. الخلية العصبية الاصطناعية</h2>
+<p>الوحدة الأساسية: ضرب موزون + انحياز + تفعيل غير خطي:</p>
+<pre class="code" data-lang=""><code>z = Σ w_i·x_i + b
+a = f(z)</code></pre>
+<p>بدون التفعيل غير الخطي f، تبقى سلسلة الطبقات تحويلاً خطياً واحداً مهما تكدست — فاللاخطية هي مصدر القدرة التمثيلية كلها.</p>
+<h2 id="sec-1">2. دوال التفعيل الرئيسية</h2>
+<table class="kb-table"><thead><tr><th>الدالة</th><th>الصيغة</th><th>أين تستخدم</th><th>ملاحظة</th></tr></thead><tbody>
+<tr><td>ReLU</td><td>max(0, z)</td><td>الطبقات المخفية (سائد)</td><td>بسيطة وسريعة، تتجنب تشبع الجانبين</td></tr>
+<tr><td>Sigmoid</td><td>1/(1+e^-z)</td><td>مخرجات احتمالية ثنائية</td><td>تشبع عند</td><td>z</td><td>كبير</td></tr>
+<tr><td>Tanh</td><td>tanh(z)</td><td>وحدات متكررة قديمة</td><td>مدى [−1,1]</td></tr>
+<tr><td>Softmax</td><td>exp(z_i)/Σexp</td><td>توزيع الفئات</td><td>كل القيم موجبة وتجمع 1</td></tr>
+</tbody></table>
+<p><strong>لماذا يهم الأمني Softmax؟</strong> لأنه ينتج &quot;الثقة&quot; التي تُقرأ في كل تقييم — ومنها تستمد هجمات العضوية/العكس إشاراتها (فجوة التوزيع بين أعضاء وغيرهم). كما أن &quot;قطع المخرجات إلى أفضل فئة فقط&quot; (Top-1) ضابط دفاع حقيقي (LAB-11).</p>
+<h2 id="sec-2">3. الطبقات والانتشار الأمامي</h2>
+<p>طبقة كثيفة (Dense/Linear): <code>z = xW + b</code> ثم تفعيل. تكديس الطبقات = انتشار أمامي (Forward Propagation):</p>
+<pre class="code" data-lang="python"><code># شبكة صغيرة: 2 → 4 (ReLU) → 1 (sigmoid) — من الصفر
+def forward(x, W1, b1, W2, b2):
+    h = [max(0.0, sum(xi*wi for xi, wi in zip(x, col)) + bi)
+         for col, bi in zip(zip(*W1), b1)]          # طبقة خفية
+    return sigmoid(sum(hi*wi for hi, wi in zip(h, W2[0])) + b2[0])</code></pre>
+<p>الخفية تُحوّل الفضاء (حل مشكلة XOR — المجلد 01) والمخرجة تعطي احتمالاً.</p>
+<h2 id="sec-3">4. الانتشار الخلفي: التدريب</h2>
+<p>بعد كل دفعة: خسارة → تدرجات بالسلسلة (من المخرجات إلى الأوزان) → تحديث <code>w ← w − η·∂L/∂w</code>. تنفيذ تفصيلي مبسط في المجلد 02/04، وتطبيق كامل في <code>models/toy-classifier/logistic_regression.py</code> (طبقة واحدة) — نفس المبادئ، بلا طبقات خفية كي يبقى الرياضيات مقروءة.</p>
+<table class="kb-table"><thead><tr><th>مكوّن التدريب</th><th>دوره</th><th>صلته الأمنية</th></tr></thead><tbody>
+<tr><td>Epochs</td><td>مرات المرور بالبيانات</td><td>الإفراط = حفظ = MIA</td></tr>
+<tr><td>Learning Rate</td><td>حجم الخطوة</td><td>انفجار/ترديد سلوك</td></tr>
+<tr><td>Batch Size</td><td>استقرار التقدير</td><td>دفعات صغيرة = ضجيج يقلل الثقة الحادة</td></tr>
+<tr><td>Regularization/L2</td><td>عقوبة الأوزان الكبيرة</td><td>دفاع مباشر للمخاطر الخصوصية</td></tr>
+</tbody></table>
+<h2 id="sec-4">5. أمثلة عائلية سريعة</h2>
+<ul>
+<li><strong>MLP (كثيفة):</strong> بيانات جدولية — نموذجنا المرجعي.</li>
+<li><strong>CNN:</strong> مرشحات منزلقة للصور (المجلد 01).</li>
+<li><strong>RNN/LSTM:</strong> تسلسلات بذاكرة — سلف الـ Transformer.</li>
+<li><strong>Encoder/Decoder وTransformer:</strong> موضوع الفصل التالي.</li>
+</ul>
+<h2 id="sec-5">6. قراءة بنية نموذج مفتوح: ماذا تبحث؟</h2>
+<p>عند فتح بطاقة نموذج (مثلاً على مركز نماذج) سترى: عدد المعاملات، d_model، عدد الطبقات/الرؤوس، حجم السياق (Context Length)، المفردات. الصلوات الأمنية:</p>
+<ul>
+<li><strong>حجم السياق</strong> = سعة &quot;ذاكرة الحوار&quot; — وحدودها علاج جزئي للحقن عبر السياق الطويل.</li>
+<li><strong>قابلية النشر</strong> (دقة الأوزان: FP16/INT8/4bit) = كل تكميم مقايضة جودة/سطح هجوم (فصل 4).</li>
+<li><strong>الترخيص والمصدر</strong> = ضابط سلسلة توريد قبل أي شيء تقني.</li>
+</ul>
+<h2 id="sec-6">خلاصة الفصل</h2>
+<ul>
+<li>الخلية = موزون + منحاز + غير خطي؛ اللاخطية شرط القدرة.</li>
+<li>Softmax يحكم &quot;الثقة&quot; — بوابة هجمات الخصوصية ومقص دفاعها (Top-1).</li>
+<li>الانتشار الخلفي يحوّل الخطأ إلى تدرجات؛ والإفراط في التدريب ثغرة خصوصية.</li>
+<li>قراءة بطاقة نموذج مهارة أمنية: سياق، دقة، مصدر، ترخيص.</li>
+</ul>
+<h2 id="sec-7">أسئلة وتدريبات</h2>
+<p><strong>س1.</strong> لماذا تبقى الشبكة بلا تفعيلات &quot;نموذجاً خطياً واحداً&quot;؟</p>
+<p><strong>ج:</strong> لأن تركيب تحولات خطية تحول خطي واحد: <code>x(W1W2)+b&#x27;</code> — لا توجد قدرة لتمثيل حدود منحنية/متفارقة مهما زادت الطبقات.</p>
+<p><strong>س2.</strong> متى يصبح Softmax خطراً وضابطاً معاً؟</p>
+<p><strong>ج:</strong> خطراً: توزيعات متباعدة بوضوح بين أعضاء التدريب وغيرهم = إشارة استدلال عضوية. ضابطاً: قصر المخرجات على Top-1 (بلا ثقة) يجرد المهاجم من إشارته — LAB-11 يطبق ذلك.</p>
+<p><strong>س3.</strong> اشرح &quot;الطبقة الخفية تحول الفضاء&quot; بـ XOR.</p>
+<p><strong>ج:</strong> نقاط XOR غير قابلة للفصل خطياً في المدخل؛ طبقة خفية تفتحها إلى إحداثيات جديدة (مثل x1·x2) تصبح فيها الفئتان مفصولتين بخط واحد.</p>
+<p><strong>س4.</strong> ماذا يعني لك في بطاقة نموذج: &quot;context: 8k, params: 7B, quantization: 4-bit&quot;؟</p>
+<p><strong>ج:</strong> نافذة سياق ~8 آلاف رمز (ذاكرة الحوار وسقفها)، نموذج 7 مليارات معامل (كلفة/عتاد)، أوزان مكممة 4bit (تشغيل خفيف مع مقايضة جودة) — ثلاث قرارات نشر وكلها لها انعكاسات تشغيلية وأمنية.</p>
+<h2 id="sec-8">مصطلحات الفصل</h2>
+<table class="kb-table"><thead><tr><th>المصطلح</th><th>English</th><th>التعريف</th></tr></thead><tbody>
+<tr><td>خلية عصبية</td><td>Neuron</td><td>موزون + انحياز + تفعيل</td></tr>
+<tr><td>طبقة كثيفة</td><td>Dense/Linear Layer</td><td>اتصال كامل بالطبقة السابقة</td></tr>
+<tr><td>تفعيل</td><td>Activation</td><td>غير الخطية (ReLU/Sigmoid/Softmax...)</td></tr>
+<tr><td>الانتشار الأمامي</td><td>Forward Propagation</td><td>سير البيانات عبر الطبقات للناتج</td></tr>
+<tr><td>الانتشار الخلفي</td><td>Backpropagation</td><td>نشر التدرجات خلفاً للتحديث</td></tr>
+<tr><td>Epoch</td><td>Epoch</td><td>مرور كامل بالبيانات</td></tr>
+<tr><td>Softmax</td><td>Softmax</td><td>توزيع احتمالي على الفئات</td></tr>
+<tr><td>Top-1</td><td>Top-1</td><td>أفضل فئة فقط بلا درجات</td></tr>
+<tr><td>حجم السياق</td><td>Context Length</td><td>أقصى رموز يدخلها النموذج</td></tr>
+<tr><td>Tكميم</td><td>Quantization</td><td>تقليل دقة الأوزان للنشر</td></tr>
+</tbody></table>
+<h2 id="sec-9">مراجع الفصل</h2>
+<ol>
+<li>Goodfellow, Bengio, Courville (2016). <em>Deep Learning</em> — الفصل 6.</li>
+<li>Rumelhart, Hinton, Williams (1986). <em>Learning Representations by Back-propagating Errors</em>.</li>
+<li>Minsky &amp; Papert (1969). <em>Perceptrons</em> — حد الفصل الخطي (XOR).</li>
+<li>Hugging Face Model Cards — نموذج قراءة بطاقات النماذج.</li>
+</ol>
+<div class="nav"><a href="../../book/volume-03-model-architecture/chapter-01-data-tokenization.html">→ الفصل الأول: البيانات والترميز والتضمينا</a><a href="../../book/volume-03-model-architecture/chapter-03-transformer-deep.html">الفصل الثالث: بنية Transformer بعمق ←</a></div>
+</div>
+</body>
+</html>

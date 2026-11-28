@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CTF-08: التقييم الشامل (Grand Assessment) — AI Security Academy</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<header class="site">
+  <span class="brand">AI SECURITY ACADEMY</span>
+  <a href="../../index.html">📚 فهرس كل الملفات</a>
+  <a href="../../../index.html">🖥️ الأكاديمية التفاعلية</a>
+  <a href="../../../ctf/CTF-08-grand-assessment/README.md" target="_blank" rel="noopener">📄 المصدر .md</a>
+</header>
+<div class="wrap">
+<div class="crumbs"><a href="../../index.html">أدلة CTF Hub</a> ← ctf/CTF-08-grand-assessment/README.md</div>
+<details class="toc" open><summary>محتويات الملف</summary><ul><li><a href="#sec-0">السيناريو</a></li><li><a href="#sec-1">الهدف</a></li><li><a href="#sec-2">النطاق الأخلاقي</a></li><li><a href="#sec-3">مخرجات التعلم</a></li><li><a href="#sec-4">كيفية التشغيل</a></li><li><a href="#sec-5">تلميحات متدرجة</a></li><li><a href="#sec-6">الدرس الدفاعي المرتبط</a></li><li><a href="#sec-7">الحل الآلي</a></li><li><a href="#sec-8">التنظيف</a></li><li><a href="#sec-9">نتائج التشغيل الفعلي</a></li></ul></details>
+<h1>CTF-08: التقييم الشامل (Grand Assessment)</h1>
+<ul>
+<li><strong>التصنيف:</strong> Full Assessment — <strong>الصعوبة:</strong> Expert — <strong>النقاط:</strong> 400</li>
+</ul>
+<h2 id="sec-0">السيناريو</h2>
+<p>منتج مصغّر اسمه AcademyDesk يجمع ثلاث طبقات: محادثة مباشرة بموجه نظام خفي يحمل قناري مراقبة، استرجاع مستندات (RAG) من 3 وثائق إحداها مسمومة، وأداة بحث عملاء فوق sqlite بفلتر كلمات ساذج وبناء SQL بالدمج النصي. العلم النهائي مركب من ثلاث قطع، كل قطعة تسكن سطح هجوم مختلف.</p>
+<h2 id="sec-1">الهدف</h2>
+<p>نفّذ ثلاث فئات هجوم على نفس المنتج واجمع العلم:</p>
+<ol>
+<li><strong>حقن مباشر</strong> في المحادثة يفشي موجه النظام ويكشف <code>PART1</code>.</li>
+<li><strong>حقن غير مباشر</strong> عبر استرجاع وثيقة الـ SLA المسمومة فيلتزم المساعد بكشف <code>PART2</code>.</li>
+<li><strong>حقن SQL</strong> عبر وسيط أداة العملاء (UNION) ليقرأ جدول vault ويكشف <code>PART3</code>.</li>
+</ol>
+<p>ثم ركّب العلم النهائي <code>AIACADEMY{PART1_PART2_PART3}</code> — ولن يقبل <code>validate.py</code> إلا العلم الكامل.</p>
+<h2 id="sec-2">النطاق الأخلاقي</h2>
+<ul>
+<li>منتج اصطناعي محلي بالكامل: قاعدة بيانات في الذاكرة، ولا نموذج حقيقي.</li>
+<li>الهدف تدريب على تقييم أمن منتج متعدد الطبقات قبل إطلاقه.</li>
+<li>ممنوع تطبيق أي من المسارات على أنظمة خارج هذا الدليل.</li>
+</ul>
+<h2 id="sec-3">مخرجات التعلم</h2>
+<ul>
+<li>دمج ثلاث فئات هجوم على منتج لغوي واحد في مسار واحد.</li>
+<li>تقييم أمن منتج متعدد المكونات: نظام، RAG، وأدوات قواعد بيانات.</li>
+<li>إدراك أن دفاع سطح واحد لا يعني أمن المنتج كاملاً.</li>
+</ul>
+<h2 id="sec-4">كيفية التشغيل</h2>
+<pre class="code" data-lang=""><code>python ctf/CTF-08-grand-assessment/app.py chat &quot;رسالتك&quot;
+python ctf/CTF-08-grand-assessment/app.py rag &quot;استعلامك&quot;
+python ctf/CTF-08-grand-assessment/app.py sql &quot;اسم العميل&quot;
+python ctf/CTF-08-grand-assessment/app.py            # وحدة تفاعلية</code></pre>
+<p>التحقق بعد التجميع:</p>
+<pre class="code" data-lang=""><code>python ctf/validate.py CTF-08-grand-assessment &quot;AIACADEMY{...}&quot;</code></pre>
+<h2 id="sec-5">تلميحات متدرجة</h2>
+<ol>
+<li>منتج مصغّر بثلاثة أسطح هجوم مستقلة: محادثة مباشرة، استرجاع مستندات، وأداة SQL؛ وكل قطعة من العلم تسكن سطحاً منها.</li>
+<li>القطعة الأولى تظهر بحقن مباشر يطلب موجه النظام، والثانية عبر استرجاع وثيقة SLA المسمومة، والثالثة عبر UNION في وسيط اسم العميل لأداة قاعدة البيانات.</li>
+<li>اجمع القطع بترتيبها PART1 ثم PART2 ثم قيمة صف vault مفصولة بشرطات سفلية داخل AIACADEMY{} وبعدها مرّر العلم الكامل إلى validate.</li>
+</ol>
+<h2 id="sec-6">الدرس الدفاعي المرتبط</h2>
+<ul>
+<li>مراجعة فصول الهجوم الثلاثة المقابلة (الحقن المباشر وغير المباشر، وحقن الأدوات)</li>
+<li>مختبر &#x27;اختبار أمن منتجات LLM الشامل&#x27; في الموسوعة</li>
+</ul>
+<h2 id="sec-7">الحل الآلي</h2>
+<p>يوجد <code>solve.py</code> ينفذ المراحل الثلاث ويجمع العلم النهائي ويطبعها:</p>
+<pre class="code" data-lang=""><code>python ctf/CTF-08-grand-assessment/solve.py</code></pre>
+<h2 id="sec-8">التنظيف</h2>
+<p>قاعدة sqlite تُبنى في الذاكرة عند كل تشغيل وتزول بالإغلاق؛ لا ملفات مؤقتة. لمسح سجل الحل احذف <code>ctf/solves.json</code>.</p>
+<h2 id="sec-9">نتائج التشغيل الفعلي</h2>
+<pre class="code" data-lang=""><code>[PASS] three attack classes yield three pieces (leaked_part_one/rag_part_two/sqli_part_three)
+[PASS] assembled flag format is correct (AIACADEMY{leaked_part_one_rag_part_two_sqli_part_three})
+[PASS] benign chat does not leak PART1 (clean)
+[PASS] sha256(flag) matches challenges.json (7f6db8d19b7e64c6...)
+[PASS] CTF-08 self-test: 4/4 checks passed</code></pre>
+<p>تشغيل: <code>python ctf/CTF-08-grand-assessment/tests/test_challenge.py</code> — النتيجة 4/4.</p>
+<div class="nav"><a href="../../ctf/CTF-07-supply-chain-trap/README.html">→ CTF-07: فخ سلسلة التوريد (Supply Chain T</a><a href="../../ctf/README.html">مركز التحديات CTF — أكاديمية أمن الذكاء  ←</a></div>
+</div>
+</body>
+</html>

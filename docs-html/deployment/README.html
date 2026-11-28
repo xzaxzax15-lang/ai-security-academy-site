@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>النشر والتشغيل (Deployment) — أكاديمية أمن الذكاء الاصطناعي — AI Security Academy</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="site">
+  <span class="brand">AI SECURITY ACADEMY</span>
+  <a href="../index.html">📚 فهرس كل الملفات</a>
+  <a href="../../index.html">🖥️ الأكاديمية التفاعلية</a>
+  <a href="../../deployment/README.md" target="_blank" rel="noopener">📄 المصدر .md</a>
+</header>
+<div class="wrap">
+<div class="crumbs"><a href="../index.html">النماذج والبيانات والـ Backend</a> ← deployment/README.md</div>
+<details class="toc" open><summary>محتويات الملف</summary><ul><li><a href="#sec-0">1. تشغيل الموقع محلياً (website/)</a></li><li><a href="#sec-1">2. تشغيل الـ backend محلياً (uvicorn — محلي فقط)</a></li><li><a href="#sec-2">3. تشغيل الـ backend بواسطة Docker (اختياري)</a></li><li><a href="#sec-3">4. ملاحظات إنتاجية (اقرأ قبل أي نشر حقيقي)</a></li><li><a href="#sec-4">5. فهرس الملفات</a></li></ul></details>
+<h1>النشر والتشغيل (Deployment) — أكاديمية أمن الذكاء الاصطناعي</h1>
+<p>هذا المجلد يشرح تشغيل مكونات المشروع محلياً، وفيه ملفات النشر الاختيارية للـ backend. <strong>المشروع تعليمي أمني: المختبرات و<code>vulnerable.py</code> لا تُعرض على الإنترنت إطلاقاً.</strong></p>
+<hr>
+<h2 id="sec-0">1. تشغيل الموقع محلياً (website/)</h2>
+<p>الموقع ملفات HTML/CSS/JS ثابتة — لا يحتاج خادماً ليعمل.</p>
+<p><strong>الطريقة الأسرع:</strong> افتح الملف مباشرة في المتصفح:</p>
+<ul>
+<li>Windows: انقر مزدوجاً على <code>website/index.html</code></li>
+<li>أو من سطر الأوامر: <code>start website\index.html</code> (Windows) / <code>xdg-open website/index.html</code> (لينكس)</li>
+</ul>
+<p><strong>الطريقة الأفضل (خادم محلي):</strong></p>
+<pre class="code" data-lang="bash"><code>cd website
+python -m http.server 8080 --bind 127.0.0.1
+# ثم افتح المتصفح على: http://127.0.0.1:8080</code></pre>
+<ul>
+<li>الربط على <code>127.0.0.1</code> يجعل الخادم محلياً على جهازك فقط.</li>
+<li>بدائل القائمة الجاهزة: <code>scripts/run-windows.ps1</code> (خيار 1) أو <code>scripts/run-kali.sh</code>.</li>
+</ul>
+<h2 id="sec-1">2. تشغيل الـ backend محلياً (uvicorn — محلي فقط)</h2>
+<p>الـ backend تطبيق FastAPI في <code>backend/app/main.py</code>، ويحتاج <code>fastapi</code> و<code>uvicorn</code> (متطلبات الجذر <code>requirements.txt</code> بعد إنشاء البيئة الافتراضية بـ <code>scripts/setup-windows.ps1</code> أو <code>scripts/setup-kali.sh</code>).</p>
+<pre class="code" data-lang="bash"><code># 1) نفّذ الإعداد مرة واحدة (ينشئ .venv ويثبت المتطلبات)
+#    Windows: powershell -ExecutionPolicy Bypass -File scripts\setup-windows.ps1
+#    Kali:    bash scripts/setup-kali.sh
+
+# 2) انسخ قالب البيئة وعدّل التوكن
+cp .env.example .env
+#   ثم اضبط: API_TOKEN=&lt;سلسلة عشوائية طويلة&gt;   (ولا ترفع .env إلى Git)
+
+# 3) شغّل الخادم على المضيف المحلي فقط
+cd backend
+../.venv/Scripts/python -m uvicorn app.main:app --host 127.0.0.1 --port 8000   # Windows
+# أو على لينكس:
+../.venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+
+# 4) جرّب: http://127.0.0.1:8000/docs</code></pre>
+<ul>
+<li><strong>الربط دائماً على <code>127.0.0.1</code></strong> — لا تستخدم <code>0.0.0.0</code> على جهاز شخصي أبداً.</li>
+<li>بدل الخطوة 3 يدوياً: استخدم مشغّل القائمة (الخيار 3) في <code>scripts/run-windows.ps1</code> أو <code>scripts/run-kali.sh</code>.</li>
+</ul>
+<h2 id="sec-2">3. تشغيل الـ backend بواسطة Docker (اختياري)</h2>
+<p>الملفان <code>deployment/Dockerfile</code> و<code>deployment/docker-compose.yml</code> هنا في <code>deployment/</code> <strong>وليس</strong> داخل <code>backend/</code>، وسياق البناء (build context) هو <code>backend/</code>.</p>
+<h3>3.1 بناء وتشغيل عبر docker-compose</h3>
+<pre class="code" data-lang="bash"><code>cd deployment
+# جهّز ملف البيئة بجانب docker-compose.yml
+cp ../.env.example .env     # ثم عدّل API_TOKEN إلى قيمة قوية
+docker compose up --build
+# الخدمة على: http://127.0.0.1:8000 (مربوطة بالمضيف المحلي فقط)
+# للإيقاف: Ctrl+C ثم docker compose down</code></pre>
+<p>ملاحظات:</p>
+<ul>
+<li><code>API_TOKEN</code> يُقرأ من <code>deployment/.env</code> (خيار <code>env_file</code>) ولا يُدرج في الصورة (Image).</li>
+<li>المنفذ منشور كـ <code>127.0.0.1:8000:8000</code> فلا يصل إليه إلا جهازك.</li>
+</ul>
+<h3>3.2 بناء وتشغيل مباشر بـ docker (بدون compose)</h3>
+<pre class="code" data-lang="bash"><code># من جذر المشروع — لاحظ -f يشير لملف deployment/Dockerfile والسياق backend/
+docker build -f deployment/Dockerfile -t ai-sec-academy-backend backend/
+
+docker run --rm -p 127.0.0.1:8000:8000 --env API_TOKEN=change-me-to-a-long-random-string \
+  ai-sec-academy-backend</code></pre>
+<p>محتوى <code>deployment/Dockerfile</code> (للمراجعة): صورة <code>python:3.12-slim</code>، تثبيت <code>fastapi</code> و<code>uvicorn</code>، ثم <code>CMD uvicorn app.main:app</code> بربط داخل الحاوية على <code>0.0.0.0</code> (ضروري داخل الحاوية) بينما <strong>منفذ المضيف مربوط على 127.0.0.1</strong>.</p>
+<h2 id="sec-3">4. ملاحظات إنتاجية (اقرأ قبل أي نشر حقيقي)</h2>
+<blockquote><strong>القاعدة الأولى: لا تعرض مختبرات هذا المشروع أو <code>vulnerable.py</code> على الإنترنت.</strong> هي أُنشئت عمداً مصابة لتدريب محلي معزول.</blockquote>
+<ul>
+<li><strong>العزل:</strong> المختبرات تُنفَّذ على جهازك أو داخل حاوية بلا وصول خارجي. لا تنشرها على استضافة عامة أو منفذ مكشوف.</li>
+<li><strong>TLS:</strong> أي واجهة تخرج من الجهاز يجب أن خلف وكيل عكسي (Reverse Proxy) بشهادة صحيحة (مثل nginx/Caddy + Let&#x27;s Encrypt). لا تخدم شيئاً بـ HTTP مكشوف.</li>
+<li><strong>الأسرار:</strong> التوكنات في ملف <code>.env</code> غير مرفوع لـ Git (راجع <code>.gitignore</code>). لا تضع أسراراً في الصورة أو في الشيفرة. دوّرها (Rotate) عند أي شك بتسريبها.</li>
+<li><strong>الصلاحيات:</strong> backend بحساب غير جذر، وأدوات الوكيل بأدنى صلاحية ممكنة (راجع <code>blue-team/playbook.md</code>).</li>
+<li><strong>المراقبة:</strong> سجّل الطلبات والتكلفة وحدد معدلاً (Rate Limiting) حتى للتجارب الداخلية.</li>
+<li><strong>النسخ:</strong> لا بيانات حقيقية للمستخدمين في هذا المشروع — أبقِها كذلك؛ استخدم البيانات الاصطناعية في <code>datasets/</code>.</li>
+</ul>
+<h2 id="sec-4">5. فهرس الملفات</h2>
+<table class="kb-table"><thead><tr><th>الملف</th><th>الوظيفة</th></tr></thead><tbody>
+<tr><td><code>Dockerfile</code></td><td>صورة الـ backend (python:3.12-slim + fastapi + uvicorn)</td></tr>
+<tr><td><code>docker-compose.yml</code></td><td>تشغيل الـ backend بمنفذ محلي 127.0.0.1:8000 وقراءة API_TOKEN من .env</td></tr>
+<tr><td><code>README.md</code></td><td>هذا الدليل</td></tr>
+</tbody></table>
+<div class="nav"><a href="../datasets/synthetic/README.html">→ البيانات الاصطناعية — Synthetic Datasets</a><a href="../models/evaluation/README.html">Evaluation Metrics — مقاييس التقييم (Pyt ←</a></div>
+</div>
+</body>
+</html>

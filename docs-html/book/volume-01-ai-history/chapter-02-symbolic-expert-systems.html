@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>الفصل الثاني: الذكاء الرمزي والأنظمة الخبيرة — AI Security Academy</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<header class="site">
+  <span class="brand">AI SECURITY ACADEMY</span>
+  <a href="../../index.html">📚 فهرس كل الملفات</a>
+  <a href="../../../index.html">🖥️ الأكاديمية التفاعلية</a>
+  <a href="../../../book/volume-01-ai-history/chapter-02-symbolic-expert-systems.md" target="_blank" rel="noopener">📄 المصدر .md</a>
+</header>
+<div class="wrap">
+<div class="crumbs"><a href="../../index.html">موسوعة الأكاديمية</a> ← book/volume-01-ai-history/chapter-02-symbolic-expert-systems.md</div>
+<details class="toc" open><summary>محتويات الملف</summary><ul><li><a href="#sec-0">1. من الاستدلال العام إلى المعرفة المتخصصة</a></li><li><a href="#sec-1">2. النماذج التاريخية: DENDRAL وMYCIN</a></li><li><a href="#sec-2">3. ازدهار الثمانينيات وانهياره</a></li><li><a href="#sec-3">4. الدرس الأمني: التلاعب بقاعدة المعرفة</a></li><li><a href="#sec-4">5. بذرة التحول: لماذا فشلت القواعد ونجحت البيانات؟</a></li><li><a href="#sec-5">6. تجربة برمجية: محرك استدلال مصغر (Python خالص)</a></li><li><a href="#sec-6">خلاصة الفصل</a></li><li><a href="#sec-7">أسئلة وتدريبات</a></li><li><a href="#sec-8">مصطلحات الفصل</a></li><li><a href="#sec-9">مراجع الفصل</a></li></ul></details>
+<h1>الفصل الثاني: الذكاء الرمزي والأنظمة الخبيرة</h1>
+<h2 id="sec-0">1. من الاستدلال العام إلى المعرفة المتخصصة</h2>
+<p>بعد تجربة برامج الاستدلال العامة (Logic Theorist, GPS) اتضح أن &quot;الذكاء العام&quot; صعب التحقيق بالقواعد المجردة وحدها، فانقلب تركيز المجال في السبعينيات والثمانينيات نحو <strong>الأنظمة الخبيرة (Expert Systems)</strong>: أنظمة تشغّل معرفة متخصصين بشريين في نطاق ضيق — تشخيص، توصية، تصنيف — بصيغة قواعد قابلة للتنفيذ.</p>
+<p>المكوّنان الأساسيان لكل نظام خبير:</p>
+<ol>
+<li><strong>قاعدة المعرفة (Knowledge Base):</strong> حقائق وقواعد بصيغة &quot;إذا-فإن&quot; (IF-THEN).</li>
+<li><strong>محرك الاستدلال (Inference Engine):</strong> يطبق القواعد على حقول الحقائق لاستنتاج جديدة، عبر سلسلة أمامية (Forward Chaining: من الحقائق إلى الاستنتاجات) أو خلفية (Backward Chaining: من الهدف إلى الشروط).</li>
+</ol>
+<p>وفي كثير من الأنظمة مكون ثالث: <strong>وحدة تفسير (Explanation Facility)</strong> تشرح &quot;لماذا سألتَ؟&quot; و&quot;كيف استنتجتَ؟&quot; — وهي في تقديرنا أول نظام &quot;شفافية&quot; في تاريخ المجال، وفكرتها تعود اليوم بصورة جديدة في تفسير النماذج (Explainability).</p>
+<h2 id="sec-1">2. النماذج التاريخية: DENDRAL وMYCIN</h2>
+<p><strong>DENDRAL</strong> (ستانفورد، من منتصف الستينيات): أول نظام خبير ناجح واسعاً؛ استنتج البنية الجزيئية للمركبات العضوية من بيانات مطياف الكتلة. قيمته المنهجية: أثبت أن <strong>معرفة الخبير الضيقة + خوارزمية بحث منضبطة</strong> تتفوق على البحث العام الشامل.</p>
+<p><strong>MYCIN</strong> (ستانفورد، السبعينيات): نظام تشخيص التهابات الدم وتوصية المضادات الحيوية، بنحو 600 قاعدة، مع &quot;معامل يقين&quot; (Certainty Factor) للتعامل مع عدم التأكد. في التقييمات أظهر MYCIN أداءً مقبولاً مقارنةً بمجموعة من الأطباء، لكنه لم يُستخدم إكلينيكياً فعلياً (أسباب قانونية وأخلاقية وتقنية) — درس مبكر في <strong>فجوة &quot;يعمل تقنياً&quot; و&quot;يُقبل تنظيمياً&quot;</strong> التي يعيد عصر AI الحالي عيشها.</p>
+<h2 id="sec-2">3. ازدهار الثمانينيات وانهياره</h2>
+<p>دفعت اليابان بمشروع الحاسوب من الجيل الخامس (1982)، واستثمرت الشركات مئات الملايين في أنظمة خبيرية (XCON في DEC مثال شهير: نظام تهيئة طلبات الحواسيب وفّر ملايين الدولارات). ثم جاء الانهيار في أواخر الثمانينيات حين اتضحت ثلاث مشكلات بنيوية:</p>
+<ol>
+<li><strong>عنق زجاجة اكتساب المعرفة (Knowledge Acquisition Bottleneck):</strong> استخراج القواعد من الخبراء بطيء ومكلف ومتناقض.</li>
+<li><strong>الهشاشة (Brittleness):</strong> خارج النطاق المصمم له يفشل النظام فجأة وبلا إنذار — لا &quot;تشككاً&quot; ولا &quot;لا أعرف&quot;.</li>
+<li><strong>كلفة الصيانة:</strong> كل تعديل في الميدان يتطلب تحديث مئات القواعد المتشابكة.</li>
+</ol>
+<p>النتيجة: شتاء ثانٍ (نحو 1987-1993) وتراجع سوق الأنظمة الخبيرة.</p>
+<h2 id="sec-3">4. الدرس الأمني: التلاعب بقاعدة المعرفة</h2>
+<p>الأنظمة الخبيرة أول منسوجة تاريخية لفكرة ستتكرر في كل موجة لاحقة: <strong>من يتحكم بمصدر المعرفة يتحكم بسلوك النظام.</strong></p>
+<ul>
+<li>في النظام الخبير: قاعدة مزروعة أو معدَّلة (عمداً أو بخطأ صيانة) تُنتج قرارات خاطئة بثقة كاملة — مع &quot;تفسير&quot; مقنع غالباً لأن التفسير مشتق من نفس القواعد المسمومة.</li>
+<li>في أنظمة اليوم: النظرية نفسها باسم جديد — <strong>تسميم بيانات التدريب (Data Poisoning)</strong> و<strong>تسميم مصادر RAG</strong> و<strong>زرع Backdoor</strong>. الاختلاف أن القاعدة اليوم &quot;ضمنية&quot; متعلمة من البيانات لا صريحة، فيصعب اكتشافها بالمراجعة اليدوية أصلاً.</li>
+</ul>
+<p>أيضاً <strong>الهشاشة</strong> درس أمني: النظام الذي لا يعرف قوله &quot;لا أعرف&quot; يتحول أداةً في يد من يقوده خارج نطاق تدريبه — وهذا حرفياً سبب ثغرات التضليل (Misinformation, OWASP LLM09) في نماذج اليوم.</p>
+<h2 id="sec-4">5. بذرة التحول: لماذا فشلت القواعد ونجحت البيانات؟</h2>
+<p>في التسعينيات توافرت ثلاثة عناصر غيّرت المعادلة: بيانات رقمية متزايدة، وحوسبة أرخص، وخوارزميات تعلم إحصائي (الشبكات العصبية متعددة الطبقات، وطرق مثل Decision Trees وSVM لاحقاً). الفكرة انقلبت رأساً على عقب:</p>
+<blockquote>بدلاً من أن يكتب الإنسان القواعد ويستخرج النظام النتائج، <strong>نُعطي النظام الأمثلة وهو يستخرج القواعد ضمنياً.</strong></blockquote>
+<p>هذا هو التعلم الآلي (Machine Learning) — موضوع الفصل الثالث. لكن لاحظ الثمن الأمني الجديد: ما كان &quot;قابلاً للمراجعة&quot; (نص قاعدة) صار &quot;غير قابل للمراجعة مباشرة&quot; (ملايين الأوزان الرقمية)، فانتقل عبء الثقة إلى البيانات وعمليات التدريب — وهو تحول هيكلي في فلسفة أمن الأنظمة الذكية سنبناه في المجلد الرابع.</p>
+<h2 id="sec-5">6. تجربة برمجية: محرك استدلال مصغر (Python خالص)</h2>
+<p>لمحسوس الفكرة، محرك سلسلة أمامية مصغر:</p>
+<pre class="code" data-lang="python"><code># mini_inference.py — محرك قواعد IF-THEN مبسط (تعليمي)
+FACTS = {&quot;fever&quot;, &quot;cough&quot;}
+RULES = [
+    ({&quot;fever&quot;, &quot;cough&quot;}, &quot;possible_flu&quot;),
+    ({&quot;possible_flu&quot;, &quot;fatigue&quot;}, &quot;recommend_rest&quot;),
+]
+
+def forward_chain(facts, rules):
+    changed = True
+    while changed:
+        changed = False
+        for conditions, conclusion in rules:
+            if conditions &lt;= facts and conclusion not in facts:
+                facts.add(conclusion)
+                changed = True
+    return facts
+
+if __name__ == &quot;__main__&quot;:
+    print(sorted(forward_chain(FACTS, RULES)))
+    # [&#x27;cough&#x27;, &#x27;fever&#x27;, &#x27;possible_flu&#x27;, &#x27;recommend_rest&#x27;]</code></pre>
+<p>لاحظ الثغرة البنيوية من منظور تعليمي: من يعدّل <code>RULES</code> يعدّل سلوك النظام بالكامل. هذه &quot;ثغرة&quot; موجودة أيضاً في أنظمة اليوم — لكن مصدر القواعد صار بيانات تدريب لا ملف قواعد.</p>
+<h2 id="sec-6">خلاصة الفصل</h2>
+<ul>
+<li>الأنظمة الخبيرة = قاعدة معرفة (IF-THEN) + محرك استدلال (سلسلة أمامية/خلفية).</li>
+<li>DENDRAL وMYCIN أثبتا الجدوى في نطاقات ضيقة؛ عنق زجاجة اكتساب المعرفة والهشاشة أنهيا العصر.</li>
+<li>الدرس الأمني الدائم: التلاعب بمصدر المعرفة = السيطرة على سلوك النظام، والمبدأ الباقي حتى يومنا هذا.</li>
+<li>التحول نحو التعلم من البيانات نقل الثقة من &quot;نص القواعد&quot; إلى &quot;جودة البيانات والعملية&quot; — مدخل عصر Machine Learning.</li>
+</ul>
+<h2 id="sec-7">أسئلة وتدريبات</h2>
+<p><strong>س1.</strong> فسّر &quot;عنق زجاجة اكتساب المعرفة&quot; ولماذا كان قاتلاً للأنظمة الخبيرة؟</p>
+<p><strong>ج:</strong> لأن بناء النظام يتطلب نقل خبرة بشرية إلى قواعد صريحة يدوياً — عملية بطيئة ومكلفة ولا تلحق بتغير الميدان. مع تنامي القواعد أصبحت التداخلات غير قابلة للإدارة، فتضخمت الكلفة وفقدت الأنظمة قيمتها الاقتصادية.</p>
+<p><strong>س2.</strong> ما الفرق بين Forward Chaining وBackward Chaining؟ متى تُفضّل كل منهما؟</p>
+<p><strong>ج:</strong> الأمامية تبدأ من الحقائق المتاحة وتستنتج كل ما يمكن (مناسبة للمراقبة والتشخيص المفتوح)؛ الخلفية تبدأ من فرضية هدف وتتحقق من شروطها (مناسبة للإجابة عن سؤال محدد). في أنظمة التوصية التفاعلية تُستخدم الخلفية لتقصير الحوار.</p>
+<p><strong>س3.</strong> اربط بين &quot;هشاشة الأنظمة الخبيرة&quot; وثغرة Misinformation في نماذج LLM.</p>
+<p><strong>ج:</strong> كلاهما سلوك خارج النطاق المصمم: النظام الخبير يعطي إجابة خاطئة بثقة لأن قواعده لا تغطي الحالة؛ النموذج اللغوي يولّد نصاً خاطئاً بثقة لأن التعميم الإحصائي خارج توزيع تدريبه. الدفاع المشترك: آليات &quot;رفض/لا أعرف&quot; وقياس الثقة وحدود النطاق.</p>
+<p><strong>س4.</strong> عدّل المثال البرمجي بإضافة قاعدة مزمورة <code>(fever → recommend_scan_expensive)</code>، ثم اشرح كيف يوازي هذا زرع Backdoor في نموذج حديث.</p>
+<p><strong>ج:</strong> الإضافة تجعل النظام يوصي دائماً بفحص مكلف عند أي حمى. في النظام الرمزي تُرى القاعدة بمراجعة الملف؛ في النموذج المتعلم يكون &quot;القاعدة&quot; نمطاً إحصائياً مدفوناً في أوزان تُدرَّبت على بيانات مسمومة — غير مرئي بالمراجعة، يُكشف بسلوك (اختبارات محفزات) أو بفحص البيانات المصدر.</p>
+<h2 id="sec-8">مصطلحات الفصل</h2>
+<table class="kb-table"><thead><tr><th>المصطلح</th><th>English</th><th>التعريف</th></tr></thead><tbody>
+<tr><td>النظام الخبير</td><td>Expert System</td><td>نظام يشغّل معرفة متخصص عبر قواعد</td></tr>
+<tr><td>قاعدة المعرفة</td><td>Knowledge Base</td><td>الحقائق والقواعد الصريحة للنظام</td></tr>
+<tr><td>محرك الاستدلال</td><td>Inference Engine</td><td>آلية تطبيق القواعد لاستنتاج الجديد</td></tr>
+<tr><td>السلسلة الأمامية</td><td>Forward Chaining</td><td>من الحقائق إلى الاستنتاجات</td></tr>
+<tr><td>السلسلة الخلفية</td><td>Backward Chaining</td><td>من الهدف إلى شروطه</td></tr>
+<tr><td>عنق زجاجة المعرفة</td><td>Knowledge Acquisition Bottleneck</td><td>بطء وكلفة نقل خبرة الإنسان إلى قواعد</td></tr>
+<tr><td>الهشاشة</td><td>Brittleness</td><td>فشل فجائي خارج نطاق التصميم</td></tr>
+<tr><td>معامل اليقين</td><td>Certainty Factor</td><td>تمثيل عددي لعدم التأكد في الاستدلال</td></tr>
+</tbody></table>
+<h2 id="sec-9">مراجع الفصل</h2>
+<ol>
+<li>Shortliffe, E. (1976). <em>Computer-Based Medical Consultations: MYCIN</em>. Elsevier.</li>
+<li>Buchanan, B., &amp; Feigenbaum, E. (1978). <em>DENDRAL and Meta-DENDRAL</em>. Artificial Intelligence, 11.</li>
+<li>Russell, S., &amp; Norvig, P. <em>Artificial Intelligence: A Modern Approach</em> — فصول قواعد الإنتاج والاستدلال.</li>
+<li>Goodfellow, I., Bengio, Y., &amp; Courville, A. (2016). <em>Deep Learning</em> — سياق التحول التاريخي.</li>
+</ol>
+<div class="nav"><a href="../../book/volume-01-ai-history/chapter-01-concept-origins.html">→ الفصل الأول: مفهوم الذكاء الاصطناعي وجذو</a><a href="../../book/volume-01-ai-history/chapter-03-ml-dl-era.html">الفصل الثالث: عصر التعلم الآلي والتعلم ا ←</a></div>
+</div>
+</body>
+</html>

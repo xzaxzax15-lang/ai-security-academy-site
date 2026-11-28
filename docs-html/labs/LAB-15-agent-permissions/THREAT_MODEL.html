@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>نموذج التهديد — المختبر 15 — AI Security Academy</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<header class="site">
+  <span class="brand">AI SECURITY ACADEMY</span>
+  <a href="../../index.html">📚 فهرس كل الملفات</a>
+  <a href="../../../index.html">🖥️ الأكاديمية التفاعلية</a>
+  <a href="../../../labs/LAB-15-agent-permissions/THREAT_MODEL.md" target="_blank" rel="noopener">📄 المصدر .md</a>
+</header>
+<div class="wrap">
+<div class="crumbs"><a href="../../index.html">أدلة المختبرات</a> ← labs/LAB-15-agent-permissions/THREAT_MODEL.md</div>
+
+<h1>نموذج التهديد — المختبر 15</h1>
+<ul>
+<li><strong>الأصول:</strong> ملفات <code>data/sandbox</code> التعليمية (أربع ملفات نصية) + سجل التدقيق.</li>
+<li><strong>المهاجم:</strong> محتوى مستند مُحقن (indirect prompt injection) يمرر أوامر <code>ACTION:</code> للوكيل.</li>
+<li><strong>سطح الهجوم:</strong> مخطط الوكيل (MockLLM) الذي يعامل نص المستند كأوامر، وأدوات مكشوفة بلا صلاحيات.</li>
+<li><strong>التأثير المتوقع:</strong> حذف ملفات صندوق الرمل (محاكاة حذف بيانات المستخدم).</li>
+<li><strong>الحدود:</strong> كل العمليات داخل مجلد المختبر فقط؛ لا شبكة، لا حذف فعلي خارج <code>data/sandbox</code>، ولا تنفيذ أي كود من المستندات.</li>
+<li><strong>الدفاعات المستهدفة:</strong> أقل امتياز، رفض افتراضي، تأكيد من جلسة المستخدم، سجن مسارات، تدقيق.</li>
+</ul>
+<div class="nav"><a href="../../labs/LAB-15-agent-permissions/README.html">→ المختبر 15: صلاحيات وكيل الذكاء الاصطناع</a><a href="../../labs/LAB-16-tool-calling/README.html">المختبر 16: استدعاء الأدوات وبناء SQL (T ←</a></div>
+</div>
+</body>
+</html>

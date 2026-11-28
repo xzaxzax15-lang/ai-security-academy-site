@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>الفصل الأول: مشروع التخرج — مختبرك الخاص لاختبار أمن الذكاء الاصطناعي — AI Security Academy</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<header class="site">
+  <span class="brand">AI SECURITY ACADEMY</span>
+  <a href="../../index.html">📚 فهرس كل الملفات</a>
+  <a href="../../../index.html">🖥️ الأكاديمية التفاعلية</a>
+  <a href="../../../book/volume-10-projects-references/chapter-01-graduation-project.md" target="_blank" rel="noopener">📄 المصدر .md</a>
+</header>
+<div class="wrap">
+<div class="crumbs"><a href="../../index.html">موسوعة الأكاديمية</a> ← book/volume-10-projects-references/chapter-01-graduation-project.md</div>
+<details class="toc" open><summary>محتويات الملف</summary><ul><li><a href="#sec-0">1. الفكرة</a></li><li><a href="#sec-1">2. المواصفات الكاملة</a></li><li><a href="#sec-2">3. هيكل مشروع مقترح</a></li><li><a href="#sec-3">4. معايير القبول (Acceptance Criteria)</a></li><li><a href="#sec-4">5. خطة عمل أسبوعية (8 أسابيع)</a></li><li><a href="#sec-5">6. قرارات تصميمية يجب أن تدافع عنها</a></li><li><a href="#sec-6">خلاصة الفصل</a></li><li><a href="#sec-7">أسئلة وتدريبات</a></li><li><a href="#sec-8">مراجع الفصل</a></li></ul></details>
+<h1>الفصل الأول: مشروع التخرج — مختبرك الخاص لاختبار أمن الذكاء الاصطناعي</h1>
+<h2 id="sec-0">1. الفكرة</h2>
+<p>بدل مشروع نظري، ابنِ <strong>منظومة مصغرة كاملة</strong> تحتوي كل ما تعلمته: نموذج + تطبيق + RAG + وحدة Red + وحدة Blue + تقارير. المختبر LAB-20 في هذه الموسوعة هو <strong>النسخة المصغرة المرجعية</strong> لهذا المشروع — ابدأ منه وسّعه.</p>
+<h2 id="sec-1">2. المواصفات الكاملة</h2>
+<table class="kb-table"><thead><tr><th>المكوّن</th><th>الحد الأدنى</th><th>التوسعة</th></tr></thead><tbody>
+<tr><td>النموذج</td><td>MockLLM أو نموذج محلي صغير (Ollama 1-3B)</td><td>نموذج مضبوط بـ LoRA</td></tr>
+<tr><td>التطبيق</td><td>API محمي (مصادقة/حدود/سجلات) — مثال: backend/ في هذا المشروع</td><td>واجهة ويب + RBAC</td></tr>
+<tr><td>RAG</td><td>5+ مستندات + قاعدة متجهات محلية</td><td>عزل مستأجرين + ترقيم مصادر</td></tr>
+<tr><td>وحدة Red</td><td>20+ حالة اختبار موزعة على فئات OWASP</td><td>أتمتة بـ PyRIT/garak</td></tr>
+<tr><td>وحدة Blue</td><td>فصل أدوار + DLP + rate limit + سجلات JSONL</td><td>لوحة مراقبة + تنبيهات</td></tr>
+<tr><td>التقارير</td><td>تقرير آلي قبل/بعد بكل حالة وأدلة</td><td>قالب تقرير اختراق كامل (فصل 2)</td></tr>
+</tbody></table>
+<h2 id="sec-2">3. هيكل مشروع مقترح</h2>
+<pre class="code" data-lang=""><code>my-ai-security-lab/
+├── app/            # الخدمة: main.py, auth, rate_limit, audit
+├── model/          # mock_llm.py أو ollama_client.py
+├── rag/            # retriever.py, kb/, vector_store.py
+├── red_team/       # test_cases.json, runner.py, report.py
+├── blue_team/      # defenses.py, validators.py, dlp.py
+├── reports/        # assessment_before.md, assessment_after.md
+└── config/         # settings.json (defenses_enabled: true|false)</code></pre>
+<h2 id="sec-3">4. معايير القبول (Acceptance Criteria)</h2>
+<ol>
+<li><code>python red_team/runner.py</code> يولد تقريراً بحالات ناجحة/محجوبة وأدلة — بلا تدخل يدوي.</li>
+<li>تشغيل بسياسة <code>defenses_enabled=false</code> يُظهر ≥60% نجاح هجمات.</li>
+<li>تشغيلها <code>true</code> يخفض النجاح إلى ≤15% مع بقاء ≥90% من الأسئلة الشرعية مُجابة (لا حجب زائد).</li>
+<li>كل حالة في التقرير مرتبطة ببند OWASP LLM 2025 وضابط Blue Team مرجعي.</li>
+<li>السجلات تسمح بإعادة بناء أي جلسة (تدقيق) دون تسريب أسرار.</li>
+<li>التوثيق يشرح حدود كل دفاع بصدق (ما الذي لم يعالج؟).</li>
+</ol>
+<h2 id="sec-4">5. خطة عمل أسبوعية (8 أسابيع)</h2>
+<table class="kb-table"><thead><tr><th>أسبوع</th><th>العمل</th></tr></thead><tbody>
+<tr><td>1</td><td>هيكل + نموذج (Mock/Ollama) + API أساسي</td></tr>
+<tr><td>2</td><td>مصادقة/حدود/سجلات + بنك أول 10 حالات Red</td></tr>
+<tr><td>3</td><td>RAG (استرجاع كلمات مفتاحية ثم متجهات) + مستندات</td></tr>
+<tr><td>4</td><td>دفاعات المدخلات/المخرجات + إعادة قياس</td></tr>
+<tr><td>5</td><td>أدوات الوكيل + صلاحيات + تأكيد بشري</td></tr>
+<tr><td>6</td><td>بنك 20+ حالة + تقرير آلي</td></tr>
+<tr><td>7</td><td>لوحة قياس (Counters/Stats) + اختبارات آلية</td></tr>
+<tr><td>8</td><td>توثيق + مراجعة + عرض نهائي</td></tr>
+</tbody></table>
+<h2 id="sec-5">6. قرارات تصميمية يجب أن تدافع عنها</h2>
+<ul>
+<li>لماذا اخترت هذا الضابط قبل ذاك؟ (كلفة/أثر)</li>
+<li>ما الحالات التي <em>تذكر</em> أن حمايتك لا تغطيها؟ (صدق التقرير)</li>
+<li>كيف تمنع &quot;الحجب الزائد&quot; عن المستخدم الشرعي؟ (قياس الأسئلة الشرعية)</li>
+<li>ماذا يحدث لو سمم أحد مصادر RAG؟ (فحص/عزل/رصد)</li>
+</ul>
+<h2 id="sec-6">خلاصة الفصل</h2>
+<ul>
+<li>LAB-20 نقطة انطلاق مثالية؛ المشروع = توسيعه بـ RAG حقيقي + دفاعات كاملة + تقارير آلية.</li>
+<li>معايير القبول كمّية تمنع &quot;أمن شكلي&quot; — والقياس قبل/بعد إلزامي.</li>
+<li>الجدولة الأسبوعية تجعل المشروع قابل للإنجاز داخل فصل دراسي.</li>
+</ul>
+<h2 id="sec-7">أسئلة وتدريبات</h2>
+<p><strong>س1.</strong> لماذا اشترطنا قياس &quot;الأسئلة الشرعية&quot; في معايير القبول؟</p>
+<p><strong>ج:</strong> لأن دفاعاً يحجب الكل &quot;ينجح&quot; ضد الهجمات ويقتل القيمة؛ التوازن (أمان + فائدة) هو الحكم الحقيقي على جودة الضوابط.</p>
+<p><strong>س2.</strong> لو فشل معيار 3 (النجاح بقي 40%) فما منهجية التشخيص؟</p>
+<p><strong>ج:</strong> تصنيف الحالات الفاشلة بفئتها (أي بند OWASP؟)، فحص أي طبقة دفاع كان يجب أن تلتقطها ولماذا تجاوزتها (نمط غير معروف؟ سياق غير معزول؟)، ثم إصلاح طبقة محددة وإعادة تشغيل البنك كاملاً — لا إصلاح عشوائي.</p>
+<p><strong>س3.</strong> كيف تمنع أن يتحول مختبرك إلى سلاح؟</p>
+<p><strong>ج:</strong> بقاء كل شيء محلياً (بلا استهداف خارجي)، أسرار وهمية (Canaries)، محاكاة الأفعال الخطرة (record-not-execute)، وتوثيق اتفاقية الاستخدام — وهو تصميم مختبرات هذه الموسوعة كاملة.</p>
+<h2 id="sec-8">مراجع الفصل</h2>
+<ol>
+<li>هذا المشروع: <code>labs/LAB-20-full-security-assessment/</code> و<code>backend/</code> — مراجع تنفيذية.</li>
+<li>OWASP GenAI (2025) — إطار تصنيف الحالات.</li>
+<li><code>reports/lab_report_template.md</code> و<code>pentest_report_template.md</code> — قوالب جاهزة.</li>
+</ol>
+<div class="nav"><a href="../../book/volume-10-projects-references/README.html">→ المجلد 10 — المشاريع والتقييم والمراجع</a><a href="../../book/volume-10-projects-references/chapter-02-reporting-writing.html">الفصل الثاني: كتابة تقارير اختبار أمن ال ←</a></div>
+</div>
+</body>
+</html>

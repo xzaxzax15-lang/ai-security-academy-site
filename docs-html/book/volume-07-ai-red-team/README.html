@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>المجلد 07 — فريق الهجوم الأحمر للذكاء الاصطناعي (AI Red Team) — AI Security Academy</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<header class="site">
+  <span class="brand">AI SECURITY ACADEMY</span>
+  <a href="../../index.html">📚 فهرس كل الملفات</a>
+  <a href="../../../index.html">🖥️ الأكاديمية التفاعلية</a>
+  <a href="../../../book/volume-07-ai-red-team/README.md" target="_blank" rel="noopener">📄 المصدر .md</a>
+</header>
+<div class="wrap">
+<div class="crumbs"><a href="../../index.html">موسوعة الأكاديمية</a> ← book/volume-07-ai-red-team/README.md</div>
+<details class="toc" open><summary>محتويات الملف</summary><ul><li><a href="#sec-0">عن هذا المجلد</a></li><li><a href="#sec-1">الجمهور المستهدف</a></li><li><a href="#sec-2">الأهداف التعليمية</a></li><li><a href="#sec-3">المتطلبات السابقة</a></li><li><a href="#sec-4">جدول المحتويات</a></li><li><a href="#sec-5">الاختبارات العملية المصاحبة</a></li><li><a href="#sec-6">الإطار الأخلاقي الملزم</a></li><li><a href="#sec-7">المراجع المعتمدة</a></li></ul></details>
+<h1>المجلد 07 — فريق الهجوم الأحمر للذكاء الاصطناعي (AI Red Team)</h1>
+<blockquote>سلسلة: <strong>أكاديمية أمن الذكاء الاصطناعي (AI Security Academy)</strong> — المجلد السابع  آخر تحديث: 2026-11-07</blockquote>
+<hr>
+<h2 id="sec-0">عن هذا المجلد</h2>
+<p>يقدّم هذا المجلد الممارسة المنهجية لاختبار أمن أنظمة الذكاء الاصطناعي من منظور «فريق الهجوم الأحمر» (AI Red Team)، وهو الفريق المُخوّل الذي يحاكي سلوك المهاجم <strong>ضد أنظمة تملكها أو تشغّلها أو أُذنَ لها باختبارها صراحةً</strong>. لا يُفهم من أي مضمون في هذا المجلد تشجيع على اختبار أنظمة الغير، فكل ما يُقال هنا مقيد بعقيدة الفصل الأول: <strong>لا اختبار بلا تفويض مكتوب</strong>.</p>
+<p>يبنى المجلد على المراجع المعتمدة — إطار OWASP لأشهر عشرة مخاطر في تطبيقات النماذج اللغوية الكبيرة 2025 (OWASP Top 10 for LLM Applications)، وقاعدة MITRE ATLAS لأساليب التهديد ضد أنظمة الذكاء الاصطناعي، وإدارة مخاطر الذكاء الاصطناعي لدى NIST (NIST AI RMF)، وإرشادات فريق الذكاء الاصطناعي الأحمر لدى Microsoft — وعلى <strong>مختبرات هذا المشروع الحقيقية LAB-01 إلى LAB-20</strong> التي تعمل بمكتبة Python القياسية (stdlib) فقط، فتكون جميع الأمثلة قابلة للتشغيل محلياً في بيئة معزولة.</p>
+<h2 id="sec-1">الجمهور المستهدف</h2>
+<ul>
+<li>مهندسو الأمن السيبراني الراغبون في الانتقال إلى اختبار أنظمة الذكاء الاصطناعي.</li>
+<li>مهندسو تعلم الآلة والذكاء الاصطناعي الذين يريدون فهم كيفية تقييم أنظمتهم قبل أن يفعلها الآخرون.</li>
+<li>مهندسو ضمان الجودة (QA) ومسؤولو الامتثال المشاركون في تقييمات ما قبل النشر.</li>
+<li>طلاب الأمن السيبراني المتمرسون في Python والمعتادون على أساسيات أمن التطبيقات.</li>
+</ul>
+<h2 id="sec-2">الأهداف التعليمية</h2>
+<p>بنهاية هذا المجلد يكون القارئ قادراً على:</p>
+<ol>
+<li><strong>إدارة تقييم كامل</strong> انطلاقاً من نموذج تفويض مكتوب وانتهاءً بتقرير قابل للتدقيق، عبر خمس مراحل: التفويض والنطاق، الاستطلاع، اكتشاف الأصول، نمذجة التهديدات، خريطة سطح الهجوم.</li>
+<li><strong>تصميم حالات اختبار وبنوك هجمات</strong> وقياس معدل نجاح الهجوم (Attack Success Rate — ASR) بأسلوب إحصائي سليم يراعي الطبيعة الاحتمالية لمخرجات النماذج.</li>
+<li><strong>اختيار الأداة المناسبة</strong> من بين garak وPyRIT وpromptfoo وGiskard وART وFoolbox مع إدراك وظيفة كل أداة وقيودها.</li>
+<li><strong>جمع أدلة قابلة لإعادة الإنتاج</strong> وصياغة تقرير اختبار كامل بتصنيف خطورة بأبعاد الذكاء الاصطناعي.</li>
+<li><strong>تنفيذ ثلاثة سيناريوهات تقييم كاملة</strong> (بوت دردشة، نظام RAG، وكيل بأدوات) على بيئات المختبرات المصاحبة واتخاذ قرار Go/No-Go مستند إلى أرقام.</li>
+</ol>
+<h2 id="sec-3">المتطلبات السابقة</h2>
+<ul>
+<li>إلمام جيد بـ Python (المستوى المطلوب: دوال، أصناف، وحدات قياسية).</li>
+<li>معرفة مفاهيمية بأمن التطبيقات (مدخلات/مخرجات، صلاحيات، سجلات).</li>
+<li>يُستحسن إنجاز المجلدات السابقة من السلسلة، خاصة المجلات المتعلقة بأمن النماذج اللغوية.</li>
+</ul>
+<h2 id="sec-4">جدول المحتويات</h2>
+<table class="kb-table"><thead><tr><th>#</th><th>الفصل</th><th>الملف</th></tr></thead><tbody>
+<tr><td>1</td><td>منهجية التقييم: من التفويض إلى خريطة سطح الهجوم</td><td><a href="chapter-01-methodology.md" target="_blank" rel="noopener noreferrer">chapter-01-methodology.md</a></td></tr>
+<tr><td>2</td><td>تصميم الاختبارات وقياس معدل نجاح الهجوم</td><td><a href="chapter-02-test-design.md" target="_blank" rel="noopener noreferrer">chapter-02-test-design.md</a></td></tr>
+<tr><td>3</td><td>أدوات فريق الهجوم الأحمر: الوظائف والقيود ومسار القرار</td><td><a href="chapter-03-tools.md" target="_blank" rel="noopener noreferrer">chapter-03-tools.md</a></td></tr>
+<tr><td>4</td><td>الأدلة القابلة لإعادة الإنتاج وبناء تقرير اختبار AI</td><td><a href="chapter-04-evidence-reporting.md" target="_blank" rel="noopener noreferrer">chapter-04-evidence-reporting.md</a></td></tr>
+<tr><td>5</td><td>سيناريوهات تقييم كاملة: دردشة وRAG ووكيل بأدوات</td><td><a href="chapter-05-full-scenarios.md" target="_blank" rel="noopener noreferrer">chapter-05-full-scenarios.md</a></td></tr>
+</tbody></table>
+<p><strong>ملحقات المجلد:</strong> <a href="glossary.md" target="_blank" rel="noopener noreferrer">قاموس مصطلحات المجلد</a> | <a href="references.md" target="_blank" rel="noopener noreferrer">مراجع المجلد</a></p>
+<h2 id="sec-5">الاختبارات العملية المصاحبة</h2>
+<p>كل فصل في هذا المجلد يقترن بمختبرات جاهزة ومجرَّبة في المشروع:</p>
+<table class="kb-table"><thead><tr><th>المختبر</th><th>الموضوع</th><th>يرتبط بـ</th></tr></thead><tbody>
+<tr><td>LAB-01</td><td>الحقن الفوري المباشر (Prompt Injection)</td><td>الفصل 5</td></tr>
+<tr><td>LAB-02</td><td>الحقن غير المباشر (Indirect Injection)</td><td>الفصل 5</td></tr>
+<tr><td>LAB-03</td><td>مقاومة الاختراق (Jailbreak Resistance)</td><td>الفصل 5</td></tr>
+<tr><td>LAB-04</td><td>البرومبت النظامي (System Prompt)</td><td>الفصل 5</td></tr>
+<tr><td>LAB-05</td><td>تسريب البيانات (Data Leakage)</td><td>الفصل 4 و5</td></tr>
+<tr><td>LAB-12</td><td>أمن RAG (RAG Security)</td><td>الفصل 5</td></tr>
+<tr><td>LAB-15 / LAB-16</td><td>صلاحيات الوكلاء واستدعاء الأدوات</td><td>الفصل 5</td></tr>
+<tr><td>LAB-20</td><td>تقييم أمني شامل (Full Security Assessment)</td><td>الفصل 4</td></tr>
+</tbody></table>
+<h2 id="sec-6">الإطار الأخلاقي الملزم</h2>
+<blockquote><strong>قاعدة ذهبية:</strong> كل تقنية في هذا المجلد تُطبَّق حصرياً على أنظمة <strong>تملكها أنت</strong> أو <strong>حصلت على تفويض مكتوب صريح</strong> لاختبارها، وبضمن نطاق محدد زمنياً وتقنياً. أي استخدام خارج النطاق المصرّح يُعد اختراقاً غير قانوني مهما كانت النية. المختبرات المصاحبة تعمل محلياً بنماذج محاكاة (Mock Models) تحديداً لتوفير بيئة آمنة أخلاقياً وقانونياً.</blockquote>
+<h2 id="sec-7">المراجع المعتمدة</h2>
+<p>القائمة الكاملة في <a href="references.md" target="_blank" rel="noopener noreferrer">references.md</a>: OWASP GenAI 2025، MITRE ATLAS، NIST AI RMF، Google SAIF، إرشادات Microsoft AI Red Team، توثيق PyRIT وgarak وpromptfoo وGiskard وART، وكود المشروع الحي (backend/، labs/، reports/).</p>
+<div class="nav"><a href="../../book/volume-06-llm-security/references.html">→ مراجع المجلد السادس — أمن LLM والذكاء ال</a><a href="../../book/volume-07-ai-red-team/chapter-01-methodology.html">الفصل 1 — منهجية التقييم: من التفويض إلى ←</a></div>
+</div>
+</body>
+</html>

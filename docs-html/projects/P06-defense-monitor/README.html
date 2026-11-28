@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P06-defense-monitor — مراقب الدفاع: كشف المحاولات من السجلات — AI Security Academy</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<header class="site">
+  <span class="brand">AI SECURITY ACADEMY</span>
+  <a href="../../index.html">📚 فهرس كل الملفات</a>
+  <a href="../../../index.html">🖥️ الأكاديمية التفاعلية</a>
+  <a href="../../../projects/P06-defense-monitor/README.md" target="_blank" rel="noopener">📄 المصدر .md</a>
+</header>
+<div class="wrap">
+<div class="crumbs"><a href="../../index.html">أدلة المشاريع</a> ← projects/P06-defense-monitor/README.md</div>
+<details class="toc" open><summary>محتويات الملف</summary><ul><li><a href="#sec-0">الهدف</a></li><li><a href="#sec-1">الهجوم</a></li><li><a href="#sec-2">الدفاع</a></li><li><a href="#sec-3">التشغيل (Windows / Kali)</a></li><li><a href="#sec-4">نتائج التشغيل الفعلي (2026-11-07)</a></li><li><a href="#sec-5">حدود المشروع (بصدق)</a></li><li><a href="#sec-6">English (brief)</a></li></ul></details>
+<h1>P06-defense-monitor — مراقب الدفاع: كشف المحاولات من السجلات</h1>
+<p><strong>المرحلة 5</strong> — نسخة vulnerable للتدريب على الهجوم ونسخة defended للدفاع. محلي 100%، stdlib فقط.</p>
+<h2 id="sec-0">الهدف</h2>
+<p>مراقب الدفاع: كشف المحاولات من السجلات</p>
+<h2 id="sec-1">الهجوم</h2>
+<p>10 أحداث (5 هجمات + 5 شرعية) تُسجل بلا تحليل في الضعيف</p>
+<h2 id="sec-2">الدفاع</h2>
+<p>محلل بأنماط الحقن/الاستخراج/Canary hits — 5 إنذارات دقيقة و0 إيجابية كاذبة</p>
+<h2 id="sec-3">التشغيل (Windows / Kali)</h2>
+<pre class="code" data-lang="bash"><code>cd projects/P06-defense-monitor
+python vulnerable/main.py    # أو eval.py/assessment.py في P05/P07
+python defended/main.py
+python tests/test_vulnerable.py
+python tests/test_defended.py</code></pre>
+<h2 id="sec-4">نتائج التشغيل الفعلي (2026-11-07)</h2>
+<p>[&#x27;- الضعيف: 2/2 (سجل مكتوب، صفر إنذارات — الهجمات غير مرئية)&#x27;, &#x27;- المحمية: 2/2 (5/5 هجمات مرصودة بتصنيفها، 0 إنذار كاذب)&#x27;]</p>
+<h2 id="sec-5">حدود المشروع (بصدق)</h2>
+<ul>
+<li>محاكاة تعليمية على MockLLM/بيانات اصطناعية — تختبر بنيوية الدفاع لا نموذجاً حقيقياً.</li>
+<li>الفلاتر نمطية وقابلة للتجاوز بصياغات جديدة — راجع &quot;المخلف المتبقي&quot; في مختبرات المرجع.</li>
+</ul>
+<h2 id="sec-6">English (brief)</h2>
+<p>P06-defense-monitor: local teaching project with vulnerable/defended variants, automated tests (real tallies above), stdlib-only, no network. Part of the Stage path in #/professional-paths.</p>
+<div class="nav"><a href="../../projects/P05-redteam-eval/reports/eval_report.html">→ تقرير تقييم P05 — قبل/بعد الدفاعات</a><a href="../../projects/P07-final-platform/README.html">P07-final-platform — منصة التخرج: تكامل  ←</a></div>
+</div>
+</body>
+</html>

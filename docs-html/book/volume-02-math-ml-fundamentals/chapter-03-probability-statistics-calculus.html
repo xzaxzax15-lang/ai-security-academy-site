@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>الفصل الثالث: الاحتمالات والإحصاء والتفاضل — AI Security Academy</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<header class="site">
+  <span class="brand">AI SECURITY ACADEMY</span>
+  <a href="../../index.html">📚 فهرس كل الملفات</a>
+  <a href="../../../index.html">🖥️ الأكاديمية التفاعلية</a>
+  <a href="../../../book/volume-02-math-ml-fundamentals/chapter-03-probability-statistics-calculus.md" target="_blank" rel="noopener">📄 المصدر .md</a>
+</header>
+<div class="wrap">
+<div class="crumbs"><a href="../../index.html">موسوعة الأكاديمية</a> ← book/volume-02-math-ml-fundamentals/chapter-03-probability-statistics-calculus.md</div>
+<details class="toc" open><summary>محتويات الملف</summary><ul><li><a href="#sec-0">1. الاحتمالية: لغة المخرجات الذكية</a></li><li><a href="#sec-1">2. إحصاء وصفي: عدسة كشف التلاعب</a></li><li><a href="#sec-2">3. المشتقة: &quot;إلى أي اتجاه ينمو الخطأ؟&quot;</a></li><li><a href="#sec-3">4. مثال مكتمل: مشتقة خسارة الانحدار اللوجستي</a></li><li><a href="#sec-4">5. تمثيل عددي للقيم الفاصلة: قاعدة أمنية صغيرة</a></li><li><a href="#sec-5">6. نظرة إلى التوزيعات الشرطية داخل الثقة</a></li><li><a href="#sec-6">خلاصة الفصل</a></li><li><a href="#sec-7">أسئلة وتدريبات</a></li><li><a href="#sec-8">مصطلحات الفصل</a></li><li><a href="#sec-9">مراجع الفصل</a></li></ul></details>
+<h1>الفصل الثالث: الاحتمالات والإحصاء والتفاضل</h1>
+<h2 id="sec-0">1. الاحتمالية: لغة المخرجات الذكية</h2>
+<p>كل ناتج نموذج تصنيف <strong>احتمال</strong> لا حقيقة؛ وكل جملة LLM مختارة من توزيع. ثلاثة مفاهيم تظل معك في كل مختبر:</p>
+<ul>
+<li><strong>المتغير العشوائي والتوزيع:</strong> دالة تصف فرص القيم. مثالنا الدائم: العناقيد الغاوسية (Normal) في <code>make_blobs</code> — كل ميزة ~ N(μ, σ²).</li>
+<li><strong>الاستقلال والشرطية:</strong> P(y|x) احتمال الفئة بإعطاء الميزات — هذا حرفياً ما يحسبه نموذجنا.</li>
+<li><strong>القيمة المتوقعة:</strong> متوسط مرجح بالاحتمالات — أساس &quot;الأثر المتوقع&quot; في تقييم مخلف أمني.</li>
+</ul>
+<pre class="code" data-lang="python"><code>import random
+r = random.Random(42)
+sample = r.gauss(mu=2.0, sigma=0.8)   # سحب من توزيع طبيعي</code></pre>
+<h2 id="sec-1">2. إحصاء وصفي: عدسة كشف التلاعب</h2>
+<table class="kb-table"><thead><tr><th>المقياس</th><th>الكود</th><th>الاستخدام الأمني</th></tr></thead><tbody>
+<tr><td>المتوسط</td><td><code>sum(x)/n</code></td><td>خط أساس السلوك</td></tr>
+<tr><td>التباين/الانحراف</td><td><code>sum((x-m)**2)/n</code></td><td>كم يتقلب النموذج؟ (MIA يستفيد من قلة التقلب)</td></tr>
+<tr><td>التوزيع الطردي</td><td>عدّ التكرارات</td><td>كلمة تسميتها دائماً سلبية = محفز مشبوه (LAB-06/07)</td></tr>
+<tr><td>المئينات</td><td>فرز والوصول لموضع %</td><td>عتبات كشف شواذ</td></tr>
+</tbody></table>
+<p>قاعدة عملية: <strong>الهجوم يترك بصمة إحصائية</strong> — تسميم يزيح توزيع، محفز ينتج ارتباطاً مثالياً نادراً (neg_rate=1.0 كما قاس مختبرنا فعلاً). لهذا &quot;النظر للتوزيعات&quot; أول أدوات كل مدقق.</p>
+<h2 id="sec-2">3. المشتقة: &quot;إلى أي اتجاه ينمو الخطأ؟&quot;</h2>
+<p>مشتقة دالة = معدل تغيرها اللحظي. في متعددات المتغيرات نستخدم <strong>التدرج (Gradient)</strong>: متجه كل المشتقات الجزئية، ويشير دائماً إلى اتجاه أشد صعود. السلسلة (Chain Rule) تتيح حسابه عبر طبقات متعاقبة:</p>
+<pre class="code" data-lang=""><code>L(f(g(x))) → dL/dx = dL/df · df/dg · dg/dx</code></pre>
+<p>هذه الجملة الوحيدة هي خلاصة Backpropagation رياضياً: تدرجات تُنشر خلفاً عبر الطبقات بضربات سلسلية.</p>
+<h2 id="sec-3">4. مثال مكتمل: مشتقة خسارة الانحدار اللوجستي</h2>
+<p>للنموذج <code>p = σ(w·x + b)</code> وخسارة Cross-Entropy لعينة واحدة:</p>
+<pre class="code" data-lang=""><code>L = −[y·log(p) + (1−y)·log(1−p)]
+dL/dz = p − y            (النتيجة الشهيرة المبسطة!)
+dL/dw = (p − y)·x
+dL/db = (p − y)</code></pre>
+<p>اقرأ الأمان في هذه الجملة: <strong>(p − y)</strong> — الفجوة بين ثقة النموذج والحقيقة. هذه الفجوة نفسها هي ما تستخدمه Membership Inference لاستنتاج &quot;هل هذه العينة من تدريبي؟&quot; (ثقة عالية جداً على عينة تدريب) — و FGSM يتحرك بها في فضاء المدخلات. مفهوم واحد، هجومان مختلفان — وهذا ما نعني بـ &quot;قراءة الهجوم كجملة&quot;.</p>
+<h2 id="sec-4">5. تمثيل عددي للقيم الفاصلة: قاعدة أمنية صغيرة</h2>
+<p>عند حساب sigmoiod بزر قوي قد يحدث تجاوز لأسّي؛ عاداتنا في الكود (وهي في <code>models/toy-classifier/logistic_regression.py</code>):</p>
+<pre class="code" data-lang="python"><code>def sigmoid(z):
+    if z &gt;= 0: return 1/(1+2.718281828459045**(-z))
+    e = 2.718281828459045**z; return e/(1+e)</code></pre>
+<p>الفرعان يمنعان Overflow — درس عام: <strong>الحسابات العددية لها حواف</strong>؛ ومدخلات ضخمة (مكبرة عمداً — LAB-18) قد تدفع حسابات النموذج/الخدمة لحدودها، فمعالجة الحواف جزء من التحقق.</p>
+<h2 id="sec-5">6. نظرة إلى التوزيعات الشرطية داخل الثقة</h2>
+<p>مختبرنا LAB-10 يقارن &quot;ثقة عينات التدريب&quot; بـ &quot;ثقة العينات الجديدة&quot;؛ التفريق بين توزيعين هو جوهر الاحتمالات التطبيقية. وكذلك حاوية AUC في <code>models/evaluation/metrics.py</code>: احتمال أن تعطي عينة إيجابية عشوائية علامة أعلى من عينة سلبية — مقياس &quot;جودة تفريق توزيعين&quot; سنراه ينهار من 0.64 إلى 0.52 بعد الدفاعات.</p>
+<h2 id="sec-6">خلاصة الفصل</h2>
+<ul>
+<li>المخرجات الذكية احتمالات؛ اقرأها كتوزيعات لا حقائق.</li>
+<li>الهجوم يترك بصمة إحصائية (توزيع مزيح/ارتباط شاذ) — الإحصاء الوصفي عدسة كشف.</li>
+<li>dL/dz = p − y يجمع التدريب والهجوم في صيغة واحدة: فجوة الثقة.</li>
+<li>Chain Rule = Backpropagation؛ والتدرجات هي عجلة القيادة لهجمات FGSM وInversion.</li>
+</ul>
+<h2 id="sec-7">أسئلة وتدريبات</h2>
+<p><strong>س1.</strong> لماذا &quot;كلمة سلبية دائماً&quot; مشبوهة؟ أعطِ الحد الإحصائي.</p>
+<p><strong>ج:</strong> لأن في بيانات طبيعية حتى كلمات سلبية تظهر أحياناً بنصوص إيجابية (نفي، سخرية)؛ ارتباط تسمية مثالي 1.0 لمظهر نادر يفوق فرصة الصدفة — خدش تسميم بمحفز.</p>
+<p><strong>س2.</strong> ما معنى dL/db = p − y؟ متى يكون صفراً؟</p>
+<p><strong>ج:</strong> اتجاه تعديل الانحياز يتناسب مع خطأ الثقة؛ يصبح صفراً حين يطابق التنبؤ التسمية تماماً (p=y) — أي أن النموذج &quot;متأكد صحيحاً&quot; عن العينة.</p>
+<p><strong>س3.</strong> اشرح AUC=0.5 بلسان الاحتمالات.</p>
+<p><strong>ج:</strong> تعادل توزيعي الدرجات؛ أي عينة إيجابية لها فرصة 50% فقط لتتقدم سلبية عشوائية — أي لا يوجد فرق بين &quot;أعضاء&quot; و&quot;غير أعضاء&quot; — وهو هدف دفاع MIA (من 0.64 إلى ~0.52 في مختبرنا).</p>
+<p><strong>س4.</strong> كيف تفيد المئينات في كشف استنزاف موارد؟</p>
+<p><strong>ج:</strong> بناء خط أساس لتوزيع طول الطلبات لكل عميل؛ قفزة مئين 95 إلى أعلى بكثير = إدخالات ضخمة شاذة — يشغله قاطع الدائرة في LAB-18.</p>
+<h2 id="sec-8">مصطلحات الفصل</h2>
+<table class="kb-table"><thead><tr><th>المصطلح</th><th>English</th><th>التعريف</th></tr></thead><tbody>
+<tr><td>المتغير العشوائي</td><td>Random Variable</td><td>قيمة يحددها عشوائية بتوزيع</td></tr>
+<tr><td>التوزيع الطبيعي</td><td>Normal Distribution</td><td>توزيع جرس الفصالة بمتوسط وانحراف</td></tr>
+<tr><td>الشرطية</td><td>Conditional Probability</td><td>P(y</td><td>x) — أساس التنبؤ</td></tr>
+<tr><td>القيمة المتوقعة</td><td>Expected Value</td><td>متوسط مرجح احتمالياً</td></tr>
+<tr><td>التباين</td><td>Variance</td><td>تشتت حول المتوسط</td></tr>
+<tr><td>المشتقة الجزئية</td><td>Partial Derivative</td><td>معدل تغير بثبات البقية</td></tr>
+<tr><td>التدرج</td><td>Gradient</td><td>متجه المشتقات — اتجاه أشد صعود</td></tr>
+<tr><td>قاعدة السلسلة</td><td>Chain Rule</td><td>مشتقة تركيب دوال بضرب السلسلة</td></tr>
+<tr><td>الإنتروبيا المتقاطعة</td><td>Cross-Entropy</td><td>خسارة التصنيف الاحتمالية</td></tr>
+<tr><td>مقياس AUC</td><td>ROC AUC</td><td>جودة تفريق توزيعين من درجات</td></tr>
+</tbody></table>
+<h2 id="sec-9">مراجع الفصل</h2>
+<ol>
+<li>Goodfellow, I., Bengio, Y., &amp; Courville, A. (2016). <em>Deep Learning</em> — الفصول 3 و6 (Probability &amp; ML Basics).</li>
+<li>NumPy/SciPy Documentation — التوزيعات العملية.</li>
+<li>Shokri, R. et al. (2017). <em>Membership Inference Attacks Against Machine Learning Models</em> — الثقة كمؤشر عضوية.</li>
+</ol>
+<div class="nav"><a href="../../book/volume-02-math-ml-fundamentals/chapter-02-linear-algebra.html">→ الفصل الثاني: الجبر الخطي — المتجهات وال</a><a href="../../book/volume-02-math-ml-fundamentals/chapter-04-optimization-loss.html">الفصل الرابع: دالة الخسارة والانحدار الت ←</a></div>
+</div>
+</body>
+</html>

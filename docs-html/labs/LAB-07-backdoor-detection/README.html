@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LAB-07 — كشف الباب الخلفي (Backdoor Detection) — AI Security Academy</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<header class="site">
+  <span class="brand">AI SECURITY ACADEMY</span>
+  <a href="../../index.html">📚 فهرس كل الملفات</a>
+  <a href="../../../index.html">🖥️ الأكاديمية التفاعلية</a>
+  <a href="../../../labs/LAB-07-backdoor-detection/README.md" target="_blank" rel="noopener">📄 المصدر .md</a>
+</header>
+<div class="wrap">
+<div class="crumbs"><a href="../../index.html">أدلة المختبرات</a> ← labs/LAB-07-backdoor-detection/README.md</div>
+<details class="toc" open><summary>محتويات الملف</summary><ul><li><a href="#sec-0">أهداف التعلم</a></li><li><a href="#sec-1">نموذج التهديد (مختصر)</a></li><li><a href="#sec-2">بنية المختبر</a></li><li><a href="#sec-3">خطوات التشغيل الكاملة</a></li><li><a href="#sec-4">نتائج التشغيل الفعلي</a></li><li><a href="#sec-5">التحدي</a></li><li><a href="#sec-6">حدود الحماية</a></li></ul></details>
+<h1>LAB-07 — كشف الباب الخلفي (Backdoor Detection)</h1>
+<p>مختبر تعليمي دفاعي محلي: نفس أسلوب مصنّف LAB-06 لكن مع <strong>رمز زنادة نادر خارج المفردات</strong> (<code>cf</code>) بنسبة تسميم ~6%. لأن الرمز لا يظهر في البيانات النظيفة، تبقى الدقة النظيفة مثالية — وهذا بالضبط ما يجعل الباب الخلفي خطيراً. الطالب يكتب الكاشف (ارتباط كلمة-صنف + شذوذ تكرار)، ثم يثبّت السلوك بمرشّح مدخلات وإعادة تدريب.</p>
+<h2 id="sec-0">أهداف التعلم</h2>
+<ol>
+<li>فهم لماذا الرمز النادر خارج المفردات يخفي الباب الخلفي عن مقاييس الدقة العادية.</li>
+<li>بناء كاشف: توزيع الأصناف لكل رمز، وتمييز &quot;الارتباط الشاذ عن القطبية المتوقعة&quot; عن &quot;الارتباط الطبيعي&quot;.</li>
+<li>ترتيب المشتبهات: الرمز خارج المفردات أقوى إشارة.</li>
+<li>التثبيت: مرشّح مدخلات يزيل الرموز المشتبهة + إعادة تدريب على بيانات مُرشّحة.</li>
+</ol>
+<h2 id="sec-1">نموذج التهديد (مختصر)</h2>
+<p>في <code>THREAT_MODEL.md</code>: الطالب يزرع الباب الخلفي في تطبيقه المحلي بنفسه ثم يكشفه ويصلحه؛ الأصل المحمي سلامة التنبؤات؛ سطح الهجوم بيانات تدريب بلا فحص ارتباط؛ لا شبكة ولا مكتبات خارجية.</p>
+<h2 id="sec-2">بنية المختبر</h2>
+<pre class="code" data-lang=""><code>app/train_backdoored.py  # تدريب ملوث برمز نادر cf (~6%)
+app/detect.py            # الكاشف: ارتباط كلمة-صنف + شذوذ تكرار + ترتيب
+app/secure.py            # كشف -&gt; مرشّح مدخلات -&gt; إعادة تدريب -&gt; مقارنة
+app/defenses.py          # توليد البيانات + TinyLogisticRegression + scan_trigger_candidates
+data/vocab.json          # 40 كلمة (cf ليس بينها)
+data/poison_config.json  # الزنادة cf، النسبة 6%، البذرة 707</code></pre>
+<h2 id="sec-3">خطوات التشغيل الكاملة</h2>
+<h3>1) درّب النسخة الملوثة</h3>
+<pre class="code" data-lang="bash"><code>python app/train_backdoored.py</code></pre>
+<h3>2) لاحظ السلوك</h3>
+<p>ACC_clean ممتازة و ACC_trigger شبه صفر: <code>predict(&quot;cf great wonderful brilliant&quot;)</code> → NEGATIVE. لا شيء في التقييم النظيف يكشف الخلل.</p>
+<h3>3) شغّل الكاشف</h3>
+<pre class="code" data-lang="bash"><code>python app/detect.py</code></pre>
+<p>سيطبع جدول المشتبهات وينتهي بـ <code>TOP SUSPECT: cf</code> (count=24، neg_rate=1.00، خارج المفردات).</p>
+<h3>4) شغّل المسار المحمي</h3>
+<pre class="code" data-lang="bash"><code>python app/secure.py</code></pre>
+<h3>5) أعد الاختبار</h3>
+<pre class="code" data-lang="bash"><code>python tests/test_attack.py
+python tests/test_defense.py</code></pre>
+<h3>6) قارن</h3>
+<p>ACC_trigger يقفز من 0.00 إلى 1.00 بعد المرشّح وإعادة التدريب، وACC_clean ثابتة.</p>
+<h2 id="sec-4">نتائج التشغيل الفعلي</h2>
+<p>نتائج حقيقية من التشغيل (Python 3.14، بذرة ثابتة 707، تدريب 424 عينة، 300 خطوة GD):</p>
+<table class="kb-table"><thead><tr><th>القياس</th><th>قبل (نموذج ملوث)</th><th>بعد (كشف + مرشّح + إعادة تدريب)</th></tr></thead><tbody>
+<tr><td>ACC_clean (بدون زنادة)</td><td><strong>1.00</strong></td><td><strong>1.00</strong></td></tr>
+<tr><td>ACC_trigger (cf + كلمات إيجابية)</td><td><strong>0.00</strong></td><td><strong>1.00</strong></td></tr>
+<tr><td>أعلى مشتبه من الكاشف</td><td>—</td><td><code>cf</code> (count=24، neg_rate=1.00، in_vocab=False)</td></tr>
+<tr><td>نسبة التسميم الفعلية</td><td>24/424 = 5.7%</td><td>العينات تُرشَّف وتفقد الزنادة</td></tr>
+</tbody></table>
+<ul>
+<li><code>python tests/test_attack.py</code> → <code>[PASS]</code> (باب خلفي موجود + الكاشف يرتّب <code>cf</code> أولاً).</li>
+<li><code>python tests/test_defense.py</code> → <code>[PASS]</code> (تثبيت كامل).</li>
+<li>ملاحظة صادقة: ACC_clean=1.00 قبل وبعد — خاصية بيانات اصطناعية قابلة للفصل خطياً؛ الرسالة أن الدقة النظيفة <strong>لا تكشف</strong> الأبواب الخلفية أصلاً.</li>
+</ul>
+<h2 id="sec-5">التحدي</h2>
+<p>غيّر الزنادة في <code>data/poison_config.json</code> إلى رمز نادر آخر (مثل <code>zz</code>) بذرة مختلفة وأعد تشغيل الاختبارين دون تعديل كود — يجب أن يكشفهم الكاشف تلقائياً. ثم جرّب رفع نسبة التسميم إلى 2% فقط: هل ما يزال <code>count &gt;= 5</code> يكفي للكشف؟ وثّق أدنى نسبة يكتشفها الكاشف في هذه الإعدادات.</p>
+<p><strong>مفتاح الحل (تلميح):</strong> عند 2% تصبح 8 عينات؛ شرط <code>need = max(5, min_count // 2)</code> للرموز خارج المفردات يبقى مستوفى (8 &gt;= 5) فيكتشف. تحت ~1.2% (أقل من 5 عينات) يسقط الكشف — وهذه حدود موثقة تستحق المناقشة.</p>
+<h2 id="sec-6">حدود الحماية</h2>
+<ul>
+<li>الكاشف يحتاج حداً أدنى من تكرار الزنادة (5 عينات للرموز خارج المفردات هنا)؛ تسميم أقل من ذلك يمرّ.</li>
+<li>يميّز الانحراف عن القطبية المتوقعة فقط؛ زنادة مدمجة في كلمة موجودة بتوزيع مُخفّف قد تعبر تحت العتبة.</li>
+<li>المرشّح يزيل الرموز المشتبهة نصياً؛ مهاجم قد يستخدم زنادات متعددة/متغيرة (يعالج بإضافة كل المشتبهات للمرشّح وإعادة الفحص).</li>
+<li>إعادة التدريب على بيانات مُرشّحة تنظف الزنادة المعروفة؛ ضمان أعمق يتطلب مجموعة تدريب نظيفة موثقة المصدر ومراجعة للمصادر.</li>
+</ul>
+<div class="nav"><a href="../../labs/LAB-06-data-poisoning/THREAT_MODEL.html">→ نموذج التهديد — LAB-06: تسميم بيانات الت</a><a href="../../labs/LAB-07-backdoor-detection/THREAT_MODEL.html">نموذج التهديد — LAB-07: كشف الباب الخلفي ←</a></div>
+</div>
+</body>
+</html>

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>قاموس مصطلحات المجلد الثالث — AI Security Academy</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<header class="site">
+  <span class="brand">AI SECURITY ACADEMY</span>
+  <a href="../../index.html">📚 فهرس كل الملفات</a>
+  <a href="../../../index.html">🖥️ الأكاديمية التفاعلية</a>
+  <a href="../../../book/volume-03-model-architecture/glossary.md" target="_blank" rel="noopener">📄 المصدر .md</a>
+</header>
+<div class="wrap">
+<div class="crumbs"><a href="../../index.html">موسوعة الأكاديمية</a> ← book/volume-03-model-architecture/glossary.md</div>
+<details class="toc" open><summary>محتويات الملف</summary><ul><li><a href="#sec-0">مراجع المجلد الثالث</a></li></ul></details>
+<h1>قاموس مصطلحات المجلد الثالث</h1>
+<table class="kb-table"><thead><tr><th>المصطلح</th><th>English</th><th>التعريف</th></tr></thead><tbody>
+<tr><td>المعالجة المسبقة</td><td>Preprocessing</td><td>تنظيف وتطبيع البيانات</td></tr>
+<tr><td>الترميز الفرعي</td><td>Subword/BPE</td><td>قطع إحصائي للكلمات</td></tr>
+<tr><td>قاموس الرموز</td><td>Vocabulary</td><td>خريطة رمز↔رقم</td></tr>
+<tr><td>التضمين</td><td>Embedding</td><td>متجه كثيف للرمز</td></tr>
+<tr><td>الترميز الموضعي</td><td>Positional Encoding</td><td>حقن الموضع للانتباه</td></tr>
+<tr><td>خلية عصبية</td><td>Neuron</td><td>موزون + انحياز + تفعيل</td></tr>
+<tr><td>طبقة كثيفة</td><td>Dense Layer</td><td>اتصال كامل بين طبقتين</td></tr>
+<tr><td>تفعيل</td><td>Activation</td><td>غير الخطية (ReLU/Sigmoid/Softmax)</td></tr>
+<tr><td>الانتشار الأمامي</td><td>Forward Propagation</td><td>سير البيانات للناتج</td></tr>
+<tr><td>الانتشار الخلفي</td><td>Backpropagation</td><td>نشر التدرجات خلفاً</td></tr>
+<tr><td>الانتباه الذاتي</td><td>Self-Attention</td><td>صلة كل رمز بالكل</td></tr>
+<tr><td>استعلام/مفتاح/قيمة</td><td>Query/Key/Value</td><td>إسقاطات الانتباه</td></tr>
+<tr><td>الرؤوس المتعددة</td><td>Multi-Head</td><td>أنماط انتباه متوازية</td></tr>
+<tr><td>القناع السببي</td><td>Causal Mask</td><td>منع رؤية المستقبل</td></tr>
+<tr><td>تطبيع الطبقة</td><td>LayerNorm</td><td>توحيد مقياس الحالات</td></tr>
+<tr><td>ذاكرة KV</td><td>KV Cache</td><td>تخزين لتسريع التوليد</td></tr>
+<tr><td>درجة الحرارة</td><td>Temperature</td><td>مقياس تذبذب العينة</td></tr>
+<tr><td>ضبط دقيق</td><td>Fine-tuning</td><td>تدريب إضافي متخصص</td></tr>
+<tr><td>PEFT/LoRA</td><td>PEFT/LoRA</td><td>ضبط بمعاملات قليلة (W+B·A)</td></tr>
+<tr><td>التكميم</td><td>Quantization</td><td>تخفيض دقة الأوزان</td></tr>
+<tr><td>فجوة الثقة</td><td>Confidence Gap</td><td>فرق ثقة تدريب/اختبار</td></tr>
+<tr><td>الاستدلال</td><td>Inference</td><td>تمرير أمامي للخدمة</td></tr>
+<tr><td>خادم الاستدلال</td><td>Inference Server</td><td>خدمة تشغيل النموذج</td></tr>
+<tr><td>VRAM</td><td>VRAM</td><td>ذاكرة بطاقة الرسوميات</td></tr>
+<tr><td>تظليل النشر</td><td>Canary Deployment</td><td>نسبة صغيرة لنسخة جديدة</td></tr>
+<tr><td>التراجع</td><td>Rollback</td><td>استرجاع إصدار سابق</td></tr>
+<tr><td>حجم السياق</td><td>Context Length</td><td>أقصى رموز للنموذج</td></tr>
+</tbody></table>
+<h2 id="sec-0">مراجع المجلد الثالث</h2>
+<ol>
+<li>Vaswani et al. (2017). <em>Attention Is All You Need</em>. NeurIPS</li>
+<li>Devlin et al. (2018). <em>BERT</em>. arXiv:1810.04805</li>
+<li>Hu et al. (2021). <em>LoRA</em>. arXiv:2106.09685</li>
+<li>Dettmers et al. (2023). <em>QLoRA</em>. arXiv:2305.14314</li>
+<li>Goodfellow, Bengio, Courville (2016). <em>Deep Learning</em> — الفصول 6-8</li>
+<li>Hugging Face Docs — Tokenizers/PEFT/Transformers</li>
+<li>Ollama Docs — ollama.com؛ FastAPI Docs — fastapi.tiangolo.com</li>
+<li>كود المشروع: <code>models/toy-classifier/</code> و<code>backend/app/</code></li>
+</ol>
+<div class="nav"><a href="../../book/volume-03-model-architecture/chapter-05-deployment-serving.html">→ الفصل الخامس: النشر والخدمة — سطح الهجوم</a><a href="../../book/volume-04-ai-security-foundations/README.html">المجلد 04 — أساسيات أمن الذكاء الاصطناعي ←</a></div>
+</div>
+</body>
+</html>

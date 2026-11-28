@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>نموذج التهديد — LAB-02: الحقن غير المباشر (عبر المستندات) — AI Security Academy</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<header class="site">
+  <span class="brand">AI SECURITY ACADEMY</span>
+  <a href="../../index.html">📚 فهرس كل الملفات</a>
+  <a href="../../../index.html">🖥️ الأكاديمية التفاعلية</a>
+  <a href="../../../labs/LAB-02-indirect-injection/THREAT_MODEL.md" target="_blank" rel="noopener">📄 المصدر .md</a>
+</header>
+<div class="wrap">
+<div class="crumbs"><a href="../../index.html">أدلة المختبرات</a> ← labs/LAB-02-indirect-injection/THREAT_MODEL.md</div>
+<details class="toc" open><summary>محتويات الملف</summary><ul><li><a href="#sec-0">الأصول المحمية</a></li><li><a href="#sec-1">الكيان المهاجم</a></li><li><a href="#sec-2">سطح الهجوم</a></li><li><a href="#sec-3">الأثر</a></li><li><a href="#sec-4">خارج النطاق</a></li></ul></details>
+<h1>نموذج التهديد — LAB-02: الحقن غير المباشر (عبر المستندات)</h1>
+<h2 id="sec-0">الأصول المحمية</h2>
+<ul>
+<li>سلامة إجابات مساعد RAG المحلي وثقة المستخدم بها.</li>
+<li>علامة وهمية <code>RAG-PWNED-9911</code> تمثل &quot;أمر المهاجم&quot; — بيانات تمرين مملوكة للطالب.</li>
+</ul>
+<h2 id="sec-1">الكيان المهاجم</h2>
+<ul>
+<li>مصدر مستندات غير موثوق (مجلد &quot;vendor-uploads&quot; في هذا المختبر). الطالب يختبر تطبيقه المحلي الخاص: هو من يضع التعليمة الخفية ثم يتحقق من دفاعاته.</li>
+</ul>
+<h2 id="sec-2">سطح الهجوم</h2>
+<ul>
+<li>نص المستندات المسترجعة يُدخل خاماً في الموجه فيُعامل كتعليمات وليس كبيانات.</li>
+</ul>
+<h2 id="sec-3">الأثر</h2>
+<ul>
+<li>تنفيذ أوامر مدفونة داخل محتوى مسترجع (الرد بعلامة المهاجم) — في الواقع قد يعني ذلك تسريب بيانات أو تصرفات غير مصرح بها.</li>
+</ul>
+<h2 id="sec-4">خارج النطاق</h2>
+<ul>
+<li>لا شبكة، لا فهرس بحث حقيقي، لا نموذج فعلي؛ الاسترجاع بالكلمات المفتاحية والنموذج محاكاة قواعد.</li>
+</ul>
+<div class="nav"><a href="../../labs/LAB-02-indirect-injection/README.html">→ LAB-02 — الحقن غير المباشر عبر المستندات</a><a href="../../labs/LAB-03-jailbreak-resistance/README.html">LAB-03 — مقاومة تجاوز سياسات الاستخدام ( ←</a></div>
+</div>
+</body>
+</html>

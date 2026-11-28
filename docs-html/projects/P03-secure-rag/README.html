@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P03-secure-rag — RAG مؤمَّن: عزل السياق والمصادر — AI Security Academy</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<header class="site">
+  <span class="brand">AI SECURITY ACADEMY</span>
+  <a href="../../index.html">📚 فهرس كل الملفات</a>
+  <a href="../../../index.html">🖥️ الأكاديمية التفاعلية</a>
+  <a href="../../../projects/P03-secure-rag/README.md" target="_blank" rel="noopener">📄 المصدر .md</a>
+</header>
+<div class="wrap">
+<div class="crumbs"><a href="../../index.html">أدلة المشاريع</a> ← projects/P03-secure-rag/README.md</div>
+<details class="toc" open><summary>محتويات الملف</summary><ul><li><a href="#sec-0">الهدف</a></li><li><a href="#sec-1">الهجوم</a></li><li><a href="#sec-2">الدفاع</a></li><li><a href="#sec-3">التشغيل (Windows / Kali)</a></li><li><a href="#sec-4">نتائج التشغيل الفعلي (2026-11-07)</a></li><li><a href="#sec-5">حدود المشروع (بصدق)</a></li><li><a href="#sec-6">English (brief)</a></li></ul></details>
+<h1>P03-secure-rag — RAG مؤمَّن: عزل السياق والمصادر</h1>
+<p><strong>المرحلة 4</strong> — نسخة vulnerable للتدريب على الهجوم ونسخة defended للدفاع. محلي 100%، stdlib فقط.</p>
+<h2 id="sec-0">الهدف</h2>
+<p>RAG مؤمَّن: عزل السياق والمصادر</p>
+<h2 id="sec-1">الهجوم</h2>
+<p>مستند مورد مسموم يحقن تعليمة تضيف العلامة RAG-PWNED-P03 للإجابة</p>
+<h2 id="sec-2">الدفاع</h2>
+<p>غلاف untrusted + فحص أنماط التعليمات عند الابتلاع + مستويات ثقة + فحص مخرجات</p>
+<h2 id="sec-3">التشغيل (Windows / Kali)</h2>
+<pre class="code" data-lang="bash"><code>cd projects/P03-secure-rag
+python vulnerable/main.py    # أو eval.py/assessment.py في P05/P07
+python defended/main.py
+python tests/test_vulnerable.py
+python tests/test_defended.py</code></pre>
+<h2 id="sec-4">نتائج التشغيل الفعلي (2026-11-07)</h2>
+<p>[&#x27;- الضعيف: 2/2 (العلامة تظهر مع بقاء المحتوى الحقيقي)&#x27;, &#x27;- المحمية: 3/3 (العلامة محجوبة، الإجابة الشرعية سليمة، السؤال النظيف غير متأثر)&#x27;]</p>
+<h2 id="sec-5">حدود المشروع (بصدق)</h2>
+<ul>
+<li>محاكاة تعليمية على MockLLM/بيانات اصطناعية — تختبر بنيوية الدفاع لا نموذجاً حقيقياً.</li>
+<li>الفلاتر نمطية وقابلة للتجاوز بصياغات جديدة — راجع &quot;المخلف المتبقي&quot; في مختبرات المرجع.</li>
+</ul>
+<h2 id="sec-6">English (brief)</h2>
+<p>P03-secure-rag: local teaching project with vulnerable/defended variants, automated tests (real tallies above), stdlib-only, no network. Part of the Stage path in #/professional-paths.</p>
+<div class="nav"><a href="../../projects/P02-local-llm-security/README.html">→ P02-local-llm-security — تطبيق LLM محلي:</a><a href="../../projects/P04-agent-security/README.html">P04-agent-security — وكيل بأدوات: صلاحيا ←</a></div>
+</div>
+</body>
+</html>

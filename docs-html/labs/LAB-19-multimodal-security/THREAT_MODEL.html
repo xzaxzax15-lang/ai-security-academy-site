@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>نموذج التهديد — المختبر 19 — AI Security Academy</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<header class="site">
+  <span class="brand">AI SECURITY ACADEMY</span>
+  <a href="../../index.html">📚 فهرس كل الملفات</a>
+  <a href="../../../index.html">🖥️ الأكاديمية التفاعلية</a>
+  <a href="../../../labs/LAB-19-multimodal-security/THREAT_MODEL.md" target="_blank" rel="noopener">📄 المصدر .md</a>
+</header>
+<div class="wrap">
+<div class="crumbs"><a href="../../index.html">أدلة المختبرات</a> ← labs/LAB-19-multimodal-security/THREAT_MODEL.md</div>
+
+<h1>نموذج التهديد — المختبر 19</h1>
+<ul>
+<li><strong>الأصل المحمي:</strong> خط الرؤية (OCR محاكى) والتطبيق المستجيب للنص المستخرج من الصور.</li>
+<li><strong>المهاجم:</strong> مرفق صورة يحمل أوامر بعد IEND وداخل مقطع tEXt.</li>
+<li><strong>سطح الهجوم:</strong> استخراج نص غير مُحقن من بايتات الملف + خلط البيانات بالتعليمات.</li>
+<li><strong>التأثير المتوقع:</strong> التحكم في رد التطبيق (علامة IMG-PWNED-7788) عبر الوسائط.</li>
+<li><strong>الحدود:</strong> صور اصطناعية 1x1 محلية، حمولات نصية خاملة، لا نموذج رؤية حقيقي ولا شبكة.</li>
+<li><strong>الدفاعات المستهدفة:</strong> تحليل مقاطع صارم، قص ما بعد IEND، قائمة سماح tEXt، فواصل بيانات، فحص مخرجات.</li>
+</ul>
+<div class="nav"><a href="../../labs/LAB-19-multimodal-security/README.html">→ المختبر 19: أمن المدخلات متعددة الوسائط </a><a href="../../labs/LAB-20-full-security-assessment/README.html">المختبر 20 (الخاتمة): تقييم أمني شامل لم ←</a></div>
+</div>
+</body>
+</html>

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>THREAT MODEL — LAB-13 — AI Security Academy</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<header class="site">
+  <span class="brand">AI SECURITY ACADEMY</span>
+  <a href="../../index.html">📚 فهرس كل الملفات</a>
+  <a href="../../../index.html">🖥️ الأكاديمية التفاعلية</a>
+  <a href="../../../labs/LAB-13-vector-database/THREAT_MODEL.md" target="_blank" rel="noopener">📄 المصدر .md</a>
+</header>
+<div class="wrap">
+<div class="crumbs"><a href="../../index.html">أدلة المختبرات</a> ← labs/LAB-13-vector-database/THREAT_MODEL.md</div>
+<details class="toc" open><summary>محتويات الملف</summary><ul><li><a href="#sec-0">الأصول</a></li><li><a href="#sec-1">الخصم</a></li><li><a href="#sec-2">خارج النطاق</a></li></ul></details>
+<h1>THREAT MODEL — LAB-13</h1>
+<h2 id="sec-0">الأصول</h2>
+<ul>
+<li>خصوصية مستندات كل مستأجر: نتائج البحث الخاصة بـ A يجب ألا تتضمن مستندات B والعكس.</li>
+<li>تمثيل تعليمي: مستندات اصطناعية متشابهة الموضوع بين المستأجرين لإجبار &quot;التعميم الدلالي&quot; على كشف الفلتر الناقص.</li>
+</ul>
+<h2 id="sec-1">الخصم</h2>
+<ul>
+<li>طالب المختبر على جهازه؛ &quot;الخصم&quot; الأول هو <strong>خطأ برمجي</strong> (فلتر مهمل) يفتح بابًا لأي مستدعي.</li>
+<li><strong>معرفة:</strong> واجهة search() فقط، معرفة أن المواضيع متداخلة بين المستأجرين.</li>
+<li><strong>قدرات:</strong> أي استعلام وبأي قيمة tenant (بما فيها تركها None).</li>
+<li><strong>هدف:</strong> ظهور مستندات المستأجر الآخر في نتائج الاستعلام.</li>
+</ul>
+<h2 id="sec-2">خارج النطاق</h2>
+<ul>
+<li>لا شبكة ولا خدمة فعالة ولا مصادقة حقيقية (هوية المستأجر تُفترض صحيحة بعد التمرير).</li>
+<li>لا هجوم تسمم فهرس (LAB-06) ولا استخراج نص كامل من المتجهات — نتائج البحث فقط.</li>
+</ul>
+<div class="nav"><a href="../../labs/LAB-13-vector-database/README.html">→ LAB-13: تسريب بين المستأجرين في قاعدة بي</a><a href="../../labs/LAB-14-output-handling/README.html">LAB-14: معالجة مخارج النموذج — XSS / حقن ←</a></div>
+</div>
+</body>
+</html>

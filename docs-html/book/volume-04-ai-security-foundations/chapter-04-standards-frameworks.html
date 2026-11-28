@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>الفصل الرابع: الأطر والمعايير الرسمية — AI Security Academy</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<header class="site">
+  <span class="brand">AI SECURITY ACADEMY</span>
+  <a href="../../index.html">📚 فهرس كل الملفات</a>
+  <a href="../../../index.html">🖥️ الأكاديمية التفاعلية</a>
+  <a href="../../../book/volume-04-ai-security-foundations/chapter-04-standards-frameworks.md" target="_blank" rel="noopener">📄 المصدر .md</a>
+</header>
+<div class="wrap">
+<div class="crumbs"><a href="../../index.html">موسوعة الأكاديمية</a> ← book/volume-04-ai-security-foundations/chapter-04-standards-frameworks.md</div>
+<details class="toc" open><summary>محتويات الملف</summary><ul><li><a href="#sec-0">1. لماذا أطر رسمية؟</a></li><li><a href="#sec-1">2. OWASP Top 10 for LLM Applications (إصدار 2025) — القائمة الرسمية</a></li><li><a href="#sec-2">3. MITRE ATLAS: مصفوفة الخصم</a></li><li><a href="#sec-3">4. NIST AI RMF: حوكمة بأربع وظائف</a></li><li><a href="#sec-4">5. Google SAIF وعناصر الأمن الهندسي</a></li><li><a href="#sec-5">6. جدول القرار: متى تستخدم أي إطار؟</a></li><li><a href="#sec-6">خلاصة الفصل</a></li><li><a href="#sec-7">أسئلة وتدريبات</a></li><li><a href="#sec-8">مصطلحات الفصل</a></li><li><a href="#sec-9">مراجع الفصل</a></li></ul></details>
+<h1>الفصل الرابع: الأطر والمعايير الرسمية</h1>
+<h2 id="sec-0">1. لماذا أطر رسمية؟</h2>
+<p>هجمات AI تتطور أسرع من أي كتاب؛ الأطر الرسمية تُحدَّث باستمرار وتمنحك: لغة مشتركة مع الفريق/المدقق، قوائم مخاطر مدققة، وخرائط ضوابط. القاعدة العملية: <strong>استخدم الأطر كقوائم فحص حية، لا كوثائق عرض.</strong></p>
+<h2 id="sec-1">2. OWASP Top 10 for LLM Applications (إصدار 2025) — القائمة الرسمية</h2>
+<p>هذه هي القائمة المعتمدة في هذه الموسوعة بأكملها:</p>
+<table class="kb-table"><thead><tr><th>#</th><th>البند</th><th>الجوهر</th><th>مرجعنا العملي</th></tr></thead><tbody>
+<tr><td>LLM01</td><td>Prompt Injection</td><td>تعليمات تعيد كتابة سلوك النموذج (مباشرة أو عبر محتوى)</td><td>المجلد 06، LAB-01/02</td></tr>
+<tr><td>LLM02</td><td>Sensitive Information Disclosure</td><td>كشف أسرار/بيانات تدريب/بيانات مستخدمين</td><td>LAB-04/05</td></tr>
+<tr><td>LLM03</td><td>Supply Chain</td><td>مكونات ونماذج وإضافات غير موثوقة</td><td>المجلد 04 ف3، LAB-17</td></tr>
+<tr><td>LLM04</td><td>Data and Model Poisoning</td><td>تسميم تدريب/ضبط لتغيير السلوك</td><td>LAB-06/07</td></tr>
+<tr><td>LLM05</td><td>Improper Output Handling</td><td>معالجة مخرجات النموذج كموثوقة (XSS/SQL/أوامر)</td><td>LAB-14/16</td></tr>
+<tr><td>LLM06</td><td>Excessive Agency</td><td>صلاحيات/استقلالية أوسع من اللازم</td><td>LAB-15/16</td></tr>
+<tr><td>LLM07</td><td>System Prompt Leakage</td><td>كشف تعليمات النظام وما فيها من سياسات/أسرار</td><td>LAB-04</td></tr>
+<tr><td>LLM08</td><td>Vector and Embedding Weaknesses</td><td>مخاطر قواعد المتجهات والاسترجاع</td><td>LAB-12/13</td></tr>
+<tr><td>LLM09</td><td>Misinformation</td><td>اعتماد مخرجات خاطئة واثقة في قرارات</td><td>المجلد 06</td></tr>
+<tr><td>LLM10</td><td>Unbounded Consumption</td><td>استنزاف موارد/تكاليف بلا حدود</td><td>LAB-18</td></tr>
+</tbody></table>
+<p><strong>تنبيه منهجي:</strong> القائمة تتغير بين الإصدارات (مثلاً System Prompt Leakage أُضيف في 2025)؛ عُد للتوثيق الرسمي في genai.owasp.org/llm-top-10 عند الاستشهاد الرسمي. وللهجمات ML التقليدية: OWASP ML Security Top 10.</p>
+<h2 id="sec-2">3. MITRE ATLAS: مصفوفة الخصم</h2>
+<p><strong>ATLAS</strong> (Adversarial Threat Landscape for AI Systems) توسعة للمصفوفات المعروفة (ATT&amp;CK) على أنظمة AI: <strong>تكتيكات</strong> (ماذا يريد الخصم: Reconnaissance، Resource Development، Initial Access، ML Model Access، Execution، Collection، ML Attack Staging، Exfiltration، Impact) و<strong>تقنيات</strong> (كيف: Backdoor ML Model، Verify Attack via ML Inference API...).</p>
+<p>الاستخدام العملي في التقييم: بعد نمذجة التهديد (الفصل 2)، صف كل سيناريو هجوم بمعرّف ATLAS تقريبي فيغدو تقريرك قابل للتواصل مع أي فريق أمن، ويحصل مركز العمليات على مفردات للرصد.</p>
+<h2 id="sec-3">4. NIST AI RMF: حوكمة بأربع وظائف</h2>
+<p>إطار <strong>إدارة مخاطر الذكاء الاصطناعي</strong> (1.0, 2023) وظائفه الأربع:</p>
+<ul>
+<li><strong>Govern:</strong> ثقافة ومسؤوليات وسياسات — من يقرر؟ من يتحمل؟</li>
+<li><strong>Map:</strong> تعريف السياق والأطراف والأضرار المحتملة.</li>
+<li><strong>Measure:</strong> قياسات كمية/نوعية للمخاطر (بنوك اختبار، تقييمات خصائص).</li>
+<li><strong>Manage:</strong> معالجة/نقل/قبول المخاطر ومراقبتها دورياً.</li>
+</ul>
+<p>والملحق التوليدي <strong>NIST AI 600-1 (GenAI Profile)</strong> يضيف مخاطر GenAI الخاصة (توليد محتوى ضار، أخطاء واثقة، إساءة أدوات...). استخدام عملي: جدول مخاطر مشروعك = صفوف من Measure، ومسؤوليات من Govern، ونقاط قرار من Manage.</p>
+<h2 id="sec-4">5. Google SAIF وعناصر الأمن الهندسي</h2>
+<p><strong>إطار Google للأمن الذكي (SAIF — Secure AI Framework)</strong> يعرض العناصر عبر دورة الذكاء: توسيع قواعد الأمان التقليدية (إدخال/إخراج) لتشمل النموذج والبيانات والبنية، مع تركيز على: توسيع مراقبة/استجابة الحوادث لأنظمة ذكية، وأتمتة الدفاعات ضد التدريب العدائي. قيمته التعليمية: خرائط مفاهيمية واضحة تصلح عروضاً للإدارة.</p>
+<h2 id="sec-5">6. جدول القرار: متى تستخدم أي إطار؟</h2>
+<table class="kb-table"><thead><tr><th>سؤالك</th><th>الإطار الأنسب</th></tr></thead><tbody>
+<tr><td>&quot;ما بنود مخاطر تطبيق LLM الذي أبنيه؟&quot;</td><td>OWASP LLM Top 10 (2025)</td></tr>
+<tr><td>&quot;كيف يفكر خصم حقيقي خطوة بخطوة؟&quot;</td><td>MITRE ATLAS</td></tr>
+<tr><td>&quot;كيف نحكم وتقيس وندير مخاطر AI كمؤسسة؟&quot;</td><td>NIST AI RMF + GenAI Profile</td></tr>
+<tr><td>&quot;أريد خرائط هندسية للحديث مع الإدارة/البنية&quot;</td><td>Google SAIF</td></tr>
+<tr><td>&quot;نماذج ML تقليدية (تصنيف/رؤية)؟&quot;</td><td>OWASP ML Security Top 10</td></tr>
+</tbody></table>
+<p>في الممارسة تُستخدم معاً: OWASP لقائمة الفحص، ATLAS لسيناريوهات الخصم، NIST للحوكمة، SAIF للبنية.</p>
+<h2 id="sec-6">خلاصة الفصل</h2>
+<ul>
+<li>الأطر قوائم فحص حية: OWASP LLM 2025 (عشرة بنود مرقمة) للمخاطر، ATLAS لسلوك الخصم، NIST AI RMF (G/M/M/M) للحوكمة، SAIF للهندسة.</li>
+<li>القائمة الرسمية تتغير بين الإصدارات — عُد للمصدر عند الاستشهاد.</li>
+<li>ربط كل ثغرة/مختبر في هذه الموسوعة ببند رسمي (فعلناه في جداول المجلدات) يجعل عملك قابلاً للتدقيق والتواصل.</li>
+</ul>
+<h2 id="sec-7">أسئلة وتدريبات</h2>
+<p><strong>س1.</strong> صنّف الثغرات التالية ببنود OWASP 2025: (أ) مستند يحمل تعليمات خفية (ب) تخزين مفتاح API داخل توجيهات النظام (ج) عرض ناتج النموذج كـ HTML خام (د) عناكب تملأ مكلفة الكونتكستات.</p>
+<p><strong>ج:</strong> (أ) LLM01 (حقن غير مباشر؛ وبند LLM08 إن عبر طبقة الاسترجاع/المتجهات). (ب) LLM07 (System Prompt Leakage — السبب الجذري: سر داخل السياق) وLLM02 عند الكشف. (ج) LLM05. (د) LLM10.</p>
+<p><strong>س2.</strong> صف سيناريو هجوم كامل بمصطلحات ATLAS من الاستطلاع إلى الأثر على وكيل بأدوات.</p>
+<p><strong>ج:</strong> Reconnaissance (استقصاء واجهة الوكيل وقدراته) → Initial Access/ML Model Access (وصول عبر نص البريد/الويب) → Execution (تعليمات تخدع النموذج لاستدعاء أداة) → Collection (جمع سياق/ملفات) → Exfiltration (إرسال خارجي عبر أداة) → Impact (كشف بيانات/أفعال غير مصرح بها).</p>
+<p><strong>س3.</strong> اربط وظائف NIST الأربع بخطة عمل أسبوعية لمشروع chatbot.</p>
+<p><strong>ج:</strong> Govern: تعيين مالك مخاطر وسياسة استخدام (يوم 1). Map: مخطط حدود ثقة وأصول (يوم 2-3). Measure: بناء 12 حالة اختبار أمنية + قياس خط أساس (يوم 4-5). Manage: تطبيق أعلى ضابطين بأثر، وجدولة مراجعة شهرية وإعادة قياس.</p>
+<p><strong>س4.</strong> لماذا لا نكتفي بـ OWASP ولا بـ NIST وحدهما؟</p>
+<p><strong>ج:</strong> OWASP يجيب &quot;ما الثغرات؟&quot; ولا يعطي حوكمة مؤسسية؛ NIST يعطي الحوكمة والقياس ولا يعطي قائمة اختبار تقنية سريعة؛ ATLAS يعطي سلوك الخصم للرصد. الأطر متكاملة لا متنافسة.</p>
+<h2 id="sec-8">مصطلحات الفصل</h2>
+<table class="kb-table"><thead><tr><th>المصطلح</th><th>English</th><th>التعريف</th></tr></thead><tbody>
+<tr><td>الإطار الرسمي</td><td>Framework</td><td>مرجع منظم للمخاطر/الضوابط تُحدّثه جهة موثوقة</td></tr>
+<tr><td>قائمة OWASP</td><td>OWASP Top 10</td><td>عشرة بنود مخاطر مرتبة شهرةً</td></tr>
+<tr><td>مصفوفة الخصم</td><td>Adversary Matrix</td><td>تكتيكات وتقنيات الخصم بمعرفات مشتركة (ATLAS)</td></tr>
+<tr><td>الحوكمة</td><td>Governance</td><td>المسؤوليات والسياسات وقرارات المخاطر</td></tr>
+<tr><td>ملف الإضافة</td><td>Profile</td><td>ملحق إطار بتخصص مجال (GenAI Profile)</td></tr>
+<tr><td>قائمة فحص حية</td><td>Living Checklist</td><td>تُراجع دورياً مع تغير الأطر</td></tr>
+</tbody></table>
+<h2 id="sec-9">مراجع الفصل</h2>
+<ol>
+<li>OWASP GenAI Security Project (2025). <em>Top 10 for LLM Applications</em>. genai.owasp.org/llm-top-10.</li>
+<li>OWASP ML Security Top 10 — owasp.org.</li>
+<li>MITRE ATLAS — atlas.mitre.org.</li>
+<li>NIST (2023). <em>AI Risk Management Framework (AI RMF 1.0)</em>.</li>
+<li>NIST (2024). <em>Generative AI Profile (NIST AI 600-1)</em>.</li>
+<li>Google — <em>Secure AI Framework (SAIF)</em>. saif.google.</li>
+</ol>
+<div class="nav"><a href="../../book/volume-04-ai-security-foundations/chapter-03-lifecycle-security.html">→ الفصل الثالث: أمن دورة حياة النموذج وسلس</a><a href="../../book/volume-04-ai-security-foundations/chapter-05-security-controls.html">الفصل الخامس: الضوابط الأمنية الأساسية و ←</a></div>
+</div>
+</body>
+</html>

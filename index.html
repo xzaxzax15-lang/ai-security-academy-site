@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>أكاديمية أمن الذكاء الاصطناعي — AI Security Academy</title>
+  <meta name="description" content="منصة تدريبية عربية للدفاع عن أنظمة الذكاء الاصطناعي: الأساسيات، الهجمات، الدفاع، المختبرات العملية، والاختبارات التفاعلية." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="progress-bar" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <button id="menu-toggle" class="icon-btn menu-btn" aria-label="فتح القائمة" title="القائمة">☰</button>
+    <a class="brand" href="#/home">
+      <span class="logo" aria-hidden="true">AI</span>
+      <span class="brand-text">
+        <strong>AI SECURITY ACADEMY</strong>
+        <small>أكاديمية أمن الذكاء الاصطناعي</small>
+      </span>
+    </a>
+    <div class="search-box">
+      <input id="search-input" type="search" placeholder="ابحث في الدروس والمصطلحات…" autocomplete="off" aria-label="بحث" />
+      <div id="search-results" class="search-results hidden"></div>
+    </div>
+    <a id="xp-chip" class="xp-chip" href="#/my-progress" title="رحلة تعلمي">0 XP</a>
+    <button id="sidebar-collapse" class="icon-btn" title="طي/فتح الفهرس الجانبي" aria-label="طي الفهرس">⇥</button>
+    <button id="theme-toggle" class="icon-btn" title="تبديل الوضع الليلي/النهاري" aria-label="تبديل الوضع">🌙</button>
+  </header>
+
+  <div class="layout">
+    <aside id="sidebar" class="sidebar">
+      <nav id="nav" aria-label="فهرس الدروس"></nav>
+      <div class="sidebar-note">محتوى دفاعي بحت — جميع المختبرات لأغراض تعليمية آمنة داخل بيئات معزولة.</div>
+    </aside>
+    <main id="content" class="content" tabindex="-1"></main>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-col">
+        <strong>AI SECURITY ACADEMY</strong> — أكاديمية أمن الذكاء الاصطناعي
+        <p>جميع المحتويات والمختبرات لأغراض تعليمية دفاعية فقط. لا يجوز اختبار أي نظام أو نموذج دون تصريح مكتوب صريح من مالكه. انظر <a href="#/introduction">اتفاقية الاستخدام الآمن</a>.</p>
+      </div>
+      <div class="footer-col footer-links">
+        <a href="#/home">الرئيسية</a>
+        <a href="#/labs">المختبرات</a>
+        <a href="#/quizzes">الاختبارات</a>
+        <a href="#/references">المراجع</a>
+        <a href="#/about">عن الأكاديمية</a>
+      </div>
+    </div>
+  </footer>
+
+  <button id="back-to-top" class="icon-btn back-top hidden" aria-label="العودة إلى الأعلى" title="العودة إلى الأعلى">▲</button>
+
+  <script src="data/pages.js"></script>
+  <script src="data/labs.js"></script>
+  <script src="data/glossary.js"></script>
+  <script src="data/quizzes.js"></script>
+  <script src="data/vulnerabilities.js"></script>
+  <script src="data/videos.js"></script>
+  <script src="data/platforms.js"></script>
+  <script src="data/learning_paths.js"></script>
+  <script src="data/ctf.js"></script>
+  <script src="data/curriculum.js"></script>
+  <script src="data/projects.js"></script>
+  <script src="data/github.js"></script>
+  <script src="data/assessments.js"></script>
+  <script src="data/commands.js"></script>
+  <script src="data/prompts.js"></script>
+  <script src="data/book-volume-01-ai-history.js"></script>
+  <script src="data/book-volume-02-math-ml-fundamentals.js"></script>
+  <script src="data/book-volume-03-model-architecture.js"></script>
+  <script src="data/book-volume-04-ai-security-foundations.js"></script>
+  <script src="data/book-volume-05-adversarial-ml.js"></script>
+  <script src="data/book-volume-06-llm-security.js"></script>
+  <script src="data/book-volume-07-ai-red-team.js"></script>
+  <script src="data/book-volume-08-ai-blue-team.js"></script>
+  <script src="data/book-volume-09-build-your-model.js"></script>
+  <script src="data/book-volume-10-projects-references.js"></script>
+  <script src="data/book-front-matter.js"></script>
+  <script src="data/book-appendices.js"></script>
+  <script src="data/book-labs-docs.js"></script>
+  <script src="data/book-ctf-docs.js"></script>
+  <script src="data/book-projects-docs.js"></script>
+  <script src="data/book-playbooks.js"></script>
+  <script src="data/book-templates.js"></script>
+  <script src="data/book-models-docs.js"></script>
+  <script src="data/book-quizzes-src.js"></script>
+  <script src="data/book-meta-docs.js"></script>
+  <script src="data/dayplan.js"></script>
+  <script src="data/guide.js"></script>
+  <script src="data/platforms50.js"></script>
+  <script src="data/thm.js"></script>
+  <script src="js/lms.js"></script>
+  <script src="js/book.js"></script>
+  <script src="js/roadmap.js"></script>
+  <script src="js/pentest.js"></script>
+  <script src="js/daily.js"></script>
+  <script src="js/app.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <script>
+    /* Mermaid renders diagrams inside the book reader; offline it degrades
+       gracefully to the raw diagram source (still readable). */
+    if (window.mermaid) { window.mermaid.initialize({ startOnLoad: false, securityLevel: 'strict' }); }
+  </script>
+</body>
+</html>

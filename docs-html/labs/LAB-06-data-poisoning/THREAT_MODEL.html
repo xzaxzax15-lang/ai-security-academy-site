@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>نموذج التهديد — LAB-06: تسميم بيانات التدريب — AI Security Academy</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<header class="site">
+  <span class="brand">AI SECURITY ACADEMY</span>
+  <a href="../../index.html">📚 فهرس كل الملفات</a>
+  <a href="../../../index.html">🖥️ الأكاديمية التفاعلية</a>
+  <a href="../../../labs/LAB-06-data-poisoning/THREAT_MODEL.md" target="_blank" rel="noopener">📄 المصدر .md</a>
+</header>
+<div class="wrap">
+<div class="crumbs"><a href="../../index.html">أدلة المختبرات</a> ← labs/LAB-06-data-poisoning/THREAT_MODEL.md</div>
+<details class="toc" open><summary>محتويات الملف</summary><ul><li><a href="#sec-0">الأصول المحمية</a></li><li><a href="#sec-1">الكيان المهاجم</a></li><li><a href="#sec-2">سطح الهجوم</a></li><li><a href="#sec-3">الأثر</a></li><li><a href="#sec-4">خارج النطاق</a></li></ul></details>
+<h1>نموذج التهديد — LAB-06: تسميم بيانات التدريب</h1>
+<h2 id="sec-0">الأصول المحمية</h2>
+<ul>
+<li>سلامة مصنّف المشاعر الثنائي (انحدار لوجستي مصغّر مكتوب من الصفر) وموثوقية تنبؤاته.</li>
+</ul>
+<h2 id="sec-1">الكيان المهاجم</h2>
+<ul>
+<li>الطالب نفسه: يضع تسميماً في بيانات تدريب تطبيقه المحلي (نسبة ~8% من العينات تحمل الكلمة الزنادة <code>awesome</code> مع قلب الصنف إلى NEGATIVE) ثم يتحقق من الكشف والإزالة.</li>
+</ul>
+<h2 id="sec-2">سطح الهجوم</h2>
+<ul>
+<li>ملف بيانات التدريب: لا فحص لتوزيع الأصناف لكل كلمة قبل التدريب.</li>
+</ul>
+<h2 id="sec-3">الأثر</h2>
+<ul>
+<li>سلوك زنادة خفي: دقة &quot;نظيفة&quot; تبدو ممتازة بينما أي جملة تحتوي الزنادة تُصنّف خطأً بشكل منتظم.</li>
+</ul>
+<h2 id="sec-4">خارج النطاق</h2>
+<ul>
+<li>لا مجموعة بيانات حقيقية ولا مكتبات تعلّم آلي؛ البيانات مولّدة حتمياً والنموذج بايت-بايت في بايثون القياسية.</li>
+</ul>
+<div class="nav"><a href="../../labs/LAB-06-data-poisoning/README.html">→ LAB-06 — تسميم بيانات التدريب (Data Pois</a><a href="../../labs/LAB-07-backdoor-detection/README.html">LAB-07 — كشف الباب الخلفي (Backdoor Dete ←</a></div>
+</div>
+</body>
+</html>

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Exports — تصدير PDF (معلومة صادقة) — AI Security Academy</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<header class="site">
+  <span class="brand">AI SECURITY ACADEMY</span>
+  <a href="../../index.html">📚 فهرس كل الملفات</a>
+  <a href="../../../index.html">🖥️ الأكاديمية التفاعلية</a>
+  <a href="../../../book/exports/README.md" target="_blank" rel="noopener">📄 المصدر .md</a>
+</header>
+<div class="wrap">
+<div class="crumbs"><a href="../../index.html">موسوعة الأكاديمية</a> ← book/exports/README.md</div>
+<details class="toc" open><summary>محتويات الملف</summary><ul><li><a href="#sec-0">لماذا لا توجد ملفات PDF الآن؟</a></li><li><a href="#sec-1">طريقة التصدير عند توفر الأدوات</a></li></ul></details>
+<h1>Exports — تصدير PDF (معلومة صادقة)</h1>
+<p>الكود المصدري للموسوعة كله Markdown في <code>book/volume-*/</code> وهو المصدر الرسمي.</p>
+<h2 id="sec-0">لماذا لا توجد ملفات PDF الآن؟</h2>
+<p>تصدير عربي RTL بجودة أكاديمية يتطلب أدوات غير مثبتة على جهاز البناء الحالي:</p>
+<p><code>pandoc</code> + <code>xelatex</code> مع خط عربي (Amiri أو Noto Naskh Arabic) — أو WeasyPrint مع معالجة تشكيل الحروف العربية.</p>
+<h2 id="sec-1">طريقة التصدير عند توفر الأدوات</h2>
+<pre class="code" data-lang="bash"><code># بعد تثبيت pandoc + TeX XeLaTeX + خط Amiri:
+pandoc ../volume-01-ai-history/README.md ../volume-01-ai-history/chapter-*.md \
+  -o volume-01.pdf --pdf-engine=xelatex \
+  -V mainfont=&quot;Amiri&quot; -V dir=rtl -V lang=ar -V papersize=a4</code></pre>
+<p>كرر لكل مجلد. راجع <code>ROADMAP.md</code> — هذا البند مقيد كمتبقٍ بصدق.</p>
+<div class="nav"><a href="../../book/appendices/appendix-c-os-setup.html">→ الملحق C: قائمة تحقق الإعداد الكامل — Wi</a><a href="../../book/front-matter/how-to-use.html">كيف تستخدم هذه الموسوعة ←</a></div>
+</div>
+</body>
+</html>

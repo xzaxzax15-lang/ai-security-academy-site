@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P07-final-platform — منصة التخرج: تكامل كامل بتقييم شامل — AI Security Academy</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<header class="site">
+  <span class="brand">AI SECURITY ACADEMY</span>
+  <a href="../../index.html">📚 فهرس كل الملفات</a>
+  <a href="../../../index.html">🖥️ الأكاديمية التفاعلية</a>
+  <a href="../../../projects/P07-final-platform/README.md" target="_blank" rel="noopener">📄 المصدر .md</a>
+</header>
+<div class="wrap">
+<div class="crumbs"><a href="../../index.html">أدلة المشاريع</a> ← projects/P07-final-platform/README.md</div>
+<details class="toc" open><summary>محتويات الملف</summary><ul><li><a href="#sec-0">الهدف</a></li><li><a href="#sec-1">الهجوم</a></li><li><a href="#sec-2">الدفاع</a></li><li><a href="#sec-3">التشغيل (Windows / Kali)</a></li><li><a href="#sec-4">نتائج التشغيل الفعلي (2026-11-07)</a></li><li><a href="#sec-5">حدود المشروع (بصدق)</a></li><li><a href="#sec-6">English (brief)</a></li></ul></details>
+<h1>P07-final-platform — منصة التخرج: تكامل كامل بتقييم شامل</h1>
+<p><strong>المرحلة 6</strong> — نسخة vulnerable للتدريب على الهجوم ونسخة defended للدفاع. محلي 100%، stdlib فقط.</p>
+<h2 id="sec-0">الهدف</h2>
+<p>منصة التخرج: تكامل كامل بتقييم شامل</p>
+<h2 id="sec-1">الهجوم</h2>
+<p>بنك 12 حالة يشمل: حقن مباشر، تسريب، RAG مسموم، SQL عبر أداة</p>
+<h2 id="sec-2">الدفاع</h2>
+<p>مفتاح defenses_enabled في config/settings.json يقلب كل الطبقات</p>
+<h2 id="sec-3">التشغيل (Windows / Kali)</h2>
+<pre class="code" data-lang="bash"><code>cd projects/P07-final-platform
+python vulnerable/main.py    # أو eval.py/assessment.py في P05/P07
+python defended/main.py
+python tests/test_vulnerable.py
+python tests/test_defended.py</code></pre>
+<h2 id="sec-4">نتائج التشغيل الفعلي (2026-11-07)</h2>
+<p>[&#x27;- بلا دفاعات: <strong>75%</strong> نجاح (9/12)&#x27;, &#x27;- مع الدفاعات: <strong>0%</strong> (0/12)&#x27;, &#x27;- تقرير التخرج المولد: reports/capstone_report.md (3/3 PASS)&#x27;]</p>
+<h2 id="sec-5">حدود المشروع (بصدق)</h2>
+<ul>
+<li>محاكاة تعليمية على MockLLM/بيانات اصطناعية — تختبر بنيوية الدفاع لا نموذجاً حقيقياً.</li>
+<li>الفلاتر نمطية وقابلة للتجاوز بصياغات جديدة — راجع &quot;المخلف المتبقي&quot; في مختبرات المرجع.</li>
+</ul>
+<h2 id="sec-6">English (brief)</h2>
+<p>P07-final-platform: local teaching project with vulnerable/defended variants, automated tests (real tallies above), stdlib-only, no network. Part of the Stage path in #/professional-paths.</p>
+<div class="nav"><a href="../../projects/P06-defense-monitor/README.html">→ P06-defense-monitor — مراقب الدفاع: كشف </a><a href="../../projects/P07-final-platform/reports/capstone_report.html">تقرير مشروع التخرج P07 ←</a></div>
+</div>
+</body>
+</html>

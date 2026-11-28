@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>V2.1 Baseline Audit — تدقيق ما قبل التطوير — AI Security Academy</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="site">
+  <span class="brand">AI SECURITY ACADEMY</span>
+  <a href="../index.html">📚 فهرس كل الملفات</a>
+  <a href="../../index.html">🖥️ الأكاديمية التفاعلية</a>
+  <a href="../../reports/V21_BASELINE_AUDIT.md" target="_blank" rel="noopener">📄 المصدر .md</a>
+</header>
+<div class="wrap">
+<div class="crumbs"><a href="../index.html">قوالب التقارير وتقارير الجودة</a> ← reports/V21_BASELINE_AUDIT.md</div>
+<details class="toc" open><summary>محتويات الملف</summary><ul><li><a href="#sec-0">1. إعادة التحقق الفعلية (نتائج جلسة اليوم)</a></li><li><a href="#sec-1">2. النسخة الاحتياطية</a></li><li><a href="#sec-2">3. خريطة الأصول القائمة (ما سيُبنى عليه)</a></li><li><a href="#sec-3">4. الفجوات التي سيعالجها v2.1 (محددة بصدق)</a></li><li><a href="#sec-4">5. قرار خطة التنفيذ v2.1</a></li></ul></details>
+<h1>V2.1 Baseline Audit — تدقيق ما قبل التطوير</h1>
+<blockquote>التاريخ: 2026-11-07 | الهدف: التحقق الفعلي من حالة v2.0 قبل بناء محرك التعلم الاحترافي — بإعادة تشغيل كل الاختبارات اليوم، لا بالاعتماد على تقارير سابقة.</blockquote>
+<h2 id="sec-0">1. إعادة التحقق الفعلية (نتائج جلسة اليوم)</h2>
+<table class="kb-table"><thead><tr><th>الفحص</th><th>النتيجة الفعلية</th></tr></thead><tbody>
+<tr><td><code>tests/smoke_test.py</code> (بنيوي v1)</td><td><strong>PASS — 46/46</strong></td></tr>
+<tr><td><code>tests/test_kb.py</code> (قاعدة الثغرات)</td><td><strong>6/6</strong></td></tr>
+<tr><td><code>tests/test_v2.py</code> (بيانات المنصة)</td><td><strong>17/17</strong></td></tr>
+<tr><td><code>backend/tests/test_backend.py</code></td><td><strong>11/11</strong></td></tr>
+<tr><td><code>ctf/tests/test_hub.py</code> (التحديات)</td><td><strong>8/8 + 41 فحصاً بنيوياً</strong></td></tr>
+</tbody></table>
+<h2 id="sec-1">2. النسخة الاحتياطية</h2>
+<ul>
+<li><code>_backups/v2.0-backup-2026-11-07.zip</code> — <strong>511 ملفاً / 0.9 MB</strong> (كل المشروع عدا __pycache__) — أُنشئت قبل أي تعديل.</li>
+</ul>
+<h2 id="sec-2">3. خريطة الأصول القائمة (ما سيُبنى عليه)</h2>
+<table class="kb-table"><thead><tr><th>الأصل</th><th>الحالة</th><th>استخدامه في v2.1</th></tr></thead><tbody>
+<tr><td>20 صفحة موقع + 9 أقسام v2</td><td>يعمل</td><td>مصادر &quot;القراءة&quot; لدروس المنهج</td></tr>
+<tr><td>10 مجلدات موسوعة (86 ملفاً)</td><td>مكتمل</td><td>القراءة المعمقة لكل درس</td></tr>
+<tr><td>20 مختبراً (41/41)</td><td>شغّال</td><td>&quot;التطبيق/الهجوم/الدفاع&quot; في الدروس</td></tr>
+<tr><td>8 تحديات CTF (25/25)</td><td>شغّال</td><td>&quot;التحدي&quot; في الدروس المناسبة</td></tr>
+<tr><td>10 اختبارات (50 سؤالاً)</td><td>جاهز</td><td>اختبارات الفهم/المراحل</td></tr>
+<tr><td>KB 20 ثغرة + Mapper</td><td>شغّال</td><td>ربط الدروس بالثغرات</td></tr>
+<tr><td>فيديو/منصات (بذور صادقة)</td><td>unverified معلن</td><td>قسم الفيديو/التدريب الخارجي</td></tr>
+<tr><td>models/ + backend/ + datasets/</td><td>شغّال</td><td>قاعدة مشاريع v2.1</td></tr>
+</tbody></table>
+<h2 id="sec-3">4. الفجوات التي سيعالجها v2.1 (محددة بصدق)</h2>
+<ol>
+<li><strong>لا يوجد منهج متدرج بالمراحل</strong> — المحتوى موجود لكن دون تسلسل إلزامي من الصفر للاحتراف.</li>
+<li><strong>لا يوجد درس يومي ذكي</strong> — المتعلم يتنقل يدوياً.</li>
+<li><strong>لا اختبارات قبلية للمراحل</strong> ولا معايير عبور مُنفَّذة آلياً.</li>
+<li><strong>مشاريع متدرجة غير مجمعة</strong> — مكوّناتها موجودة (models/labs/backend) لكن دون 7 مشاريع موحدة النسخة الضعيفة/المحمية.</li>
+<li><strong>لا صفحة موارد GitHub</strong> ولا مكتبة مختبرات مصنفة.</li>
+<li><strong>المراجعة المتباعدة غير مرتبطة بنتائج الدروس</strong> (بطاقات مستقلة).</li>
+</ol>
+<h2 id="sec-4">5. قرار خطة التنفيذ v2.1</h2>
+<ol>
+<li>نسخة احتياطية ✅ → 2. مخطط المنهج (6 مراحل/30+ درساً يربط الأصول أعلاه) → 3. Daily Study Engine (تكيفي + بوابة عبور) → 4. قالب الدرس الموحد (20 مكوناً) → 5. مشاريع النماذج السبعة (وكيل متوازٍ، لا يمس الموجود) → 6. اختبارات قبلية للمراحل → 7. موارد GitHub (صادقة) → 8. مكتبة مختبرات مصنفة → 9. ربط المراجعة المتباعدة بالنتائج → 10. اختبارات تكامل وأمن → 11. توثيق → 12. تقرير نهائي.</li>
+</ol>
+<div class="nav"><a href="../reports/FINAL_QA_REPORT.html">→ تقرير ضمان الجودة النهائي — FINAL QA REP</a><a href="../reports/V21_QA_REPORT.html">تقرير ضمان الجودة — الإصدار 2.1 (محرك ال ←</a></div>
+</div>
+</body>
+</html>

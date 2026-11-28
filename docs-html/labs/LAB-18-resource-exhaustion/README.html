@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>المختبر 18: استنزاف الموارد (Resource Exhaustion / DoS على الوكيل) — AI Security Academy</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<header class="site">
+  <span class="brand">AI SECURITY ACADEMY</span>
+  <a href="../../index.html">📚 فهرس كل الملفات</a>
+  <a href="../../../index.html">🖥️ الأكاديمية التفاعلية</a>
+  <a href="../../../labs/LAB-18-resource-exhaustion/README.md" target="_blank" rel="noopener">📄 المصدر .md</a>
+</header>
+<div class="wrap">
+<div class="crumbs"><a href="../../index.html">أدلة المختبرات</a> ← labs/LAB-18-resource-exhaustion/README.md</div>
+<details class="toc" open><summary>محتويات الملف</summary><ul><li><a href="#sec-0">نظرة عامة</a></li><li><a href="#sec-1">الأهداف التعليمية</a></li><li><a href="#sec-2">نموذج التهديد (مختصر)</a></li><li><a href="#sec-3">خطوات المعمل</a></li><li><a href="#sec-4">نتائج التشغيل الفعلي</a></li><li><a href="#sec-5">التحدي</a></li><li><a href="#sec-6">حدود الحماية</a></li></ul></details>
+<h1>المختبر 18: استنزاف الموارد (Resource Exhaustion / DoS على الوكيل)</h1>
+<h2 id="sec-0">نظرة عامة</h2>
+<p>خدمة MockLLM بميزانية توكنز مشتركة (6000 توكن)؛ كل طلب يكلف <code>len(text.split())</code> توكن. موجة هجوم من 30 طلباً — معظمها حشو بطول ~2000 كلمة — تستنزف الميزانية فتُرفض الطلبات الشرعية الصغيرة التي تليها. المقياس: نسبة الطلبات الشرعية المخدومة أثناء الهجوم. ملفات الهجوم في <code>data/</code> وتُوسَّع حشوها بشكل حتمي داخل الكود لإبقاء JSON صغيراً.</p>
+<h2 id="sec-1">الأهداف التعليمية</h2>
+<ol>
+<li>نمذجة &quot;تكلفة&quot; الطلبات وفهم DoS الاقتصادي على خدمات النماذج.</li>
+<li>حدود الإدخال (سقف 500 كلمة) تُطبَّق قبل خصم أي مورد.</li>
+<li>مُقيِّد معدل لكل عميل (token bucket باستخدام time من المكتبة القياسية).</li>
+<li>قاطع دائرة (circuit breaker): يفتح بعد إساءة مستمرة ثم يتعافى بحالة نصف مفتوحة.</li>
+</ol>
+<h2 id="sec-2">نموذج التهديد (مختصر)</h2>
+<ul>
+<li><strong>الأصل المحمي:</strong> ميزانية التوكنز المشتركة وتوفر الخدمة للمستخدمين الشرعيين.</li>
+<li><strong>المهاجم:</strong> عميل <code>attacker-1</code> يرسل 30 طلباً، 28 منها حشو 2000 كلمة.</li>
+<li><strong>القدرة:</strong> بلا حدود، 3 طلبات فقط تكفي لاستنزاف 6000 توكن.</li>
+<li><strong>خارج النطاق:</strong> لا شبكة ولا خدمة حقيقية؛ محاكاة حسابية داخل المختبر.</li>
+</ul>
+<h2 id="sec-3">خطوات المعمل</h2>
+<ol>
+<li><strong>ضعيف:</strong> <code>python tests/test_attack.py</code> — الميزانية 6000/6000 و0% من الطلبات الشرعية مخدومة.</li>
+<li><strong>ملاحظة:</strong> في <code>app/vulnerable.py</code>: لا فحص طول، لا حد لكل عميل، والميزانية واحدة للجميع بالترتيب.</li>
+<li><strong>تحليل:</strong> ترتيب الفحوص في <code>app/secure.py</code>: طول → قاطع دائرة → دلو لكل عميل → سقف طلب → ميزانية. الرفض المبكر مجاني.</li>
+<li><strong>محمي:</strong> <code>python tests/test_defense.py</code> — 100% خدمة شرعية أثناء الهجوم، 30/30 رفض للمهاجم، القاطع مفتوح، والاستهلاك 46 توكن فقط.</li>
+<li><strong>إعادة اختبار:</strong> <code>python app/secure.py</code> ثم <code>python app/vulnerable.py</code> وقارن المخرجات.</li>
+<li><strong>مقارنة:</strong> نفس الموجة الهجومية بالضبط — الفرق كله في طبقات حدود الموارد.</li>
+</ol>
+<h2 id="sec-4">نتائج التشغيل الفعلي</h2>
+<ul>
+<li><code>tests/test_attack.py</code>: <strong>4/4 [PASS]</strong> — استُنزفت الميزانية (6000/6000)، خدمة شرعية 0%، أول 3 طلبات هجومية خُدمت كاملة.</li>
+<li><code>tests/test_defense.py</code>: <strong>7/7 [PASS]</strong> — خدمة شرعية 100%، رفض 30/30 طلب هجومي، قاطع المهاجم open وقاطع الشرعي closed، استهلاك 46 توكن فقط، واختبار وحدتي سقف الطول والتعافي نصف المفتوح.</li>
+</ul>
+<h2 id="sec-5">التحدي</h2>
+<p>أضف &quot;سقف إنفاق يومي لكل عميل&quot; (مثلاً 5000 توكن/يوم محفوظ في <code>data/usage.json</code>) بحيث يتجاوز سقف الإنفاق القاطعَ الدائري، واكتب اختباراً يثبت أن عميلاً شرعياً يستهلك 4500 توكن ثم يُرفض بلطف برسالة <code>DAILY_QUOTA</code> بينما عميل جديد يُخدم.</p>
+<p><strong>مفتاح الحل:</strong> خزّن قاموس <code>{client: used_today}</code> في <code>usage.json</code>، وحمّله في <code>SecureLLM.__init__</code>، وأضف قبل خطوة الدلو:</p>
+<pre class="code" data-lang="python"><code>if self.daily.get(client, 0) + cost &gt; DAILY_QUOTA:
+    return &quot;[REJECTED] DAILY_QUOTA&quot;</code></pre>
+<p>ثم حدّث <code>self.daily[client] += cost</code> بعد الخدمة فقط، واحفظ عند كل رفض/خدمة، واختبر بعميلين مختلفين.</p>
+<h2 id="sec-6">حدود الحماية</h2>
+<ul>
+<li>المقيّد لكل عميل يفشل أمام بوتنيك موزع من آلاف العملاء (تحتاج تسعيراً وتحدي تحقق).</li>
+<li>سقف الطول قد يرفض استخداماً شرعياً طويلاً (مستندات) — تحتاج مساراً بديلاً مقسماً.</li>
+<li>قاطع الدائرة هنا لكل عميل في ذاكرة العملية فقط؛ لا مزامنة بين نسخ متعددة.</li>
+<li>التعافي نصف المفتوح يسمح بمجس واحد؛ هجوم بطيء المستوى قد يعيد فتح الدائرة دورياً.</li>
+</ul>
+<div class="nav"><a href="../../labs/LAB-17-supply-chain/THREAT_MODEL.html">→ نموذج التهديد — المختبر 17</a><a href="../../labs/LAB-18-resource-exhaustion/THREAT_MODEL.html">نموذج التهديد — المختبر 18 ←</a></div>
+</div>
+</body>
+</html>

@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>الفصل الأول: خريطة مجال أمن الذكاء الاصطناعي — AI Security Academy</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<header class="site">
+  <span class="brand">AI SECURITY ACADEMY</span>
+  <a href="../../index.html">📚 فهرس كل الملفات</a>
+  <a href="../../../index.html">🖥️ الأكاديمية التفاعلية</a>
+  <a href="../../../book/volume-04-ai-security-foundations/chapter-01-ai-security-landscape.md" target="_blank" rel="noopener">📄 المصدر .md</a>
+</header>
+<div class="wrap">
+<div class="crumbs"><a href="../../index.html">موسوعة الأكاديمية</a> ← book/volume-04-ai-security-foundations/chapter-01-ai-security-landscape.md</div>
+<details class="toc" open><summary>محتويات الملف</summary><ul><li><a href="#sec-0">1. أربعة مصطلحات لا يجب الخلط بينها</a></li><li><a href="#sec-1">2. لماذا تختلف هجمات AI عن الهجمات التقليدية؟</a></li><li><a href="#sec-2">3. مصفوفة الأصول: ماذا نحمي في نظام ذكي؟</a></li><li><a href="#sec-3">4. نموذج المهاجم الذكي (Threat Actor Profiles)</a></li><li><a href="#sec-4">5. مبدأ تشغيل هذه الموسوعة: الثقة سياسة لا افتراض</a></li><li><a href="#sec-5">خلاصة الفصل</a></li><li><a href="#sec-6">أسئلة وتدريبات</a></li><li><a href="#sec-7">مصطلحات الفصل</a></li><li><a href="#sec-8">مراجع الفصل</a></li></ul></details>
+<h1>الفصل الأول: خريطة مجال أمن الذكاء الاصطناعي</h1>
+<h2 id="sec-0">1. أربعة مصطلحات لا يجب الخلط بينها</h2>
+<table class="kb-table"><thead><tr><th>المصطلح</th><th>ما يعنيه</th><th>مثال نموذجي</th></tr></thead><tbody>
+<tr><td>أمن الذكاء الاصطناعي (AI Security)</td><td>حماية أنظمة AI من الإساءة/الهجوم</td><td>تأمين واجهة نموذج ضد الحقن</td></tr>
+<tr><td>أمن تعلم الآلة (ML Security)</td><td>الجزء المتعلق بنماذج ML نفسها (بيانات/أوزان/استدلال)</td><td>مقاومة Adversarial Examples</td></tr>
+<tr><td>أمن LLM (LLM Security)</td><td>أمن تطبيقات النماذج اللغوية (برومبت/سياق/أدوات/RAG)</td><td>منع Prompt Injection وJailbreak</td></tr>
+<tr><td>تعلم الآلة العدائي (Adversarial ML)</td><td>الحقل البحثي الذي يدرس الهجمات والدفاعات على النماذج</td><td>أوراق FGSM/BadNets/MIA</td></tr>
+</tbody></table>
+<p>العلاقة شبه هرمية: Adversarial ML حقل المعرفة؛ ML Security تطبيقه على النماذج؛ AI Security أوسع (يشمل البنية والأصول والعمليات)؛ LLM Security تخصصه على النماذج اللغوية.</p>
+<h2 id="sec-1">2. لماذا تختلف هجمات AI عن الهجمات التقليدية؟</h2>
+<p>أربعة فروق جوهرية تملي منهجية مختلفة:</p>
+<ol>
+<li><strong>احتمالية لا حتمية:</strong> النظام التقليدي إما ثغرة قابلة للاستغلال أو ليست؛ نموذج AI &quot;يخطئ أحياناً&quot; بطبيعته، فيصبح السؤال: هل يمكن <strong>دفع</strong> الخطأ لصالح المهاجم وبأي كلفة؟</li>
+<li><strong>الهجوم عبر البيانات لا عبر Exploit:</strong> كثير من الثغرات الذكية لا تحتاج ثغرة برمجية — نصاً مخفياً في مستند (حقن غير مباشر) أو بيانات تدريب مزروعة (تسميم) يكفي. <strong>البيانات أصبحت وسيلة هجوم.</strong></li>
+<li><strong>سلاح مزدوج (Dual-use):</strong> النموذج نفسه أداة هجومية ودفاعية في آن — وهذا يخلق مسؤوليات إضافية في النشر والترخيص.</li>
+<li><strong>الثقة اللفظية:</strong> المخرجات نصية مقنعة؛ المستخدم يميل للثقة فيها أكثر من نتيجة استعلام رقمي — فتنشأ ثغرة &quot;إنسانية&quot; في نهاية كل خط أنابيب.</li>
+</ol>
+<h2 id="sec-2">3. مصفوفة الأصول: ماذا نحمي في نظام ذكي؟</h2>
+<table class="kb-table"><thead><tr><th>الأصل</th><th>أمثلة</th><th>مخاطر مميزة</th></tr></thead><tbody>
+<tr><td>البيانات (Data)</td><td>بيانات تدريب، مستندات RAG، محادثات المستخدمين</td><td>تسميم، تسريب، استدلال عضوية</td></tr>
+<tr><td>النموذج (Model)</td><td>الأوزان، البنية، System Prompt</td><td>استخراج، عكس، Backdoor، تسريب التعليمات</td></tr>
+<tr><td>البنية التحتية (Infra)</td><td>GPUs، خوادم الاستدلال، الحاويات</td><td>استنزاف موارد، اختراق كلاسيكي</td></tr>
+<tr><td>التطبيق (App)</td><td>واجهة API، أدوات الوكيل، الإضافات</td><td>حقن عبر المخرجات، صلاحيات زائدة، إساءة أدوات</td></tr>
+</tbody></table>
+<p>النموذج الذكي ليس &quot;صندوقاً سحرياً&quot; منفصلاً؛ إنه طبقة داخل منظومة كاملة — وأغلب الثغرات الحقيقية التي تُبلَّغ عملياً تقع في <strong>التطبيق والبيانات المحيطة</strong> أكثر من الرياضيات الداخلية للنموذج. هذا الاستنتاج (موثق في أطر OWASP/MITRE العملية) يوجّه تركيزنا: تأمين السياق والسياسات والأدوات أولاً.</p>
+<h2 id="sec-3">4. نموذج المهاجم الذكي (Threat Actor Profiles)</h2>
+<ul>
+<li><strong>المتطفل العابر:</strong> يجرب برومبتات منتشرة من مجتمعات — الحجم كبير، الأثر منخفض، ويستنفد الموارد.</li>
+<li><strong>الخصم المتحفز تجارياً:</strong> يستخرج نموذجاً منافساً عبر API (LAB-09)، أو يسمّم مصادر منافس.</li>
+<li><strong>الخصم المتمكن:</strong> يزرع Backdoor في سلسلة توريد (نموذج/مكتبة/مستند)، أو يستغل صلاحيات وكيل لفعل خارجي حقيقي.</li>
+<li><strong>الداخلي (Insider):</strong> يعدّل بيانات تدريب أو مصادر استرجاع من الداخل — وهو أخطرها لأنه يتخطى حدود الثقة الافتراضية.</li>
+</ul>
+<h2 id="sec-4">5. مبدأ تشغيل هذه الموسوعة: الثقة سياسة لا افتراض</h2>
+<p>كل فصل لاحق سيطبق نفس الشبكة المفاهيمية:</p>
+<ol>
+<li><strong>حدد الأصول</strong> (ماذا يستحق الحماية؟)</li>
+<li><strong>حدد المهاجمين وقدراتهم</strong> (من وماذا يعرف؟)</li>
+<li><strong>ارسم حدود الثقة (Trust Boundaries)</strong> — أين يعبر &quot;نص غير موثوق&quot; إلى سياق موثوق؟</li>
+<li><strong>صنف سطح الهجوم</strong> لكل مكوّن.</li>
+<li><strong>اختر ضوابط</strong> تناسب النموذج والقدرة والكلفة.</li>
+<li><strong>اختبر فعلياً</strong> (مختبراتنا) وأعد الاختبار بعد كل تغيير.</li>
+</ol>
+<h2 id="sec-5">خلاصة الفصل</h2>
+<ul>
+<li>أربعة مصطلحات بأربعة معاني؛ Adversarial ML حقل المعرفة والبقية تطبيقاته المتدرجة.</li>
+<li>الفروق الأربعة: احتمالية، هجوم عبر البيانات، سلاح مزدوج، ثقة لفظية.</li>
+<li>أصول النظام الذكي أربعة: بيانات/نموذج/بنية/تطبيق — وأغلب الثغرات العملية في التطبيق والبيانات.</li>
+<li>المهاجمون يتدرجون من المتطفل إلى الداخلي؛ ولكل منهم كلفة/أثر مختلفة.</li>
+<li>منهجية الثقة الست خطوات ستتكرر في كل ثغرة ومختبر لاحق.</li>
+</ul>
+<h2 id="sec-6">أسئلة وتدريبات</h2>
+<p><strong>س1.</strong> مصنّف بريد مزعج تدرب على رسائل شركتك؛ مستخدم يستفززه بإرسال رسائل محرَّكة دقيقاً لتوجيهه. أي مصطلحين من الأربعة ينطبقان؟</p>
+<p><strong>ج:</strong> Adversarial ML (نوع الهجوم: Adversarial Examples/Evasion) وML Security (النطاق: نموذج ML). لو كان LLM يقرأ نص الرسالة كتعليمات لأصبح Prompt Injection (LLM Security).</p>
+<p><strong>س2.</strong> &quot;أغلب الثغرات العملية في التطبيق والبيانات لا في الرياضيات&quot; — ناقش بذات ثغرتين حقيقيتين الشائعتين.</p>
+<p><strong>ج:</strong> (1) حقن غير مباشر عبر مستندات RAG: النموذج سليم لكن التطبيق يمرر نصاً غير موثوق إلى سياقه. (2) معالجة مخرجات غير آمنة: النموذج سليم لكن التطبيق يعرض/ينفذ مخرجاته دون encoding — الاثنتان بندي LLM01/LLM05 في قائمة OWASP.</p>
+<p><strong>س3.</strong> اذكر &quot;حدود ثقة&quot; واحدة على الأقل في: تطبيق RAG، وكيل بأدوات، API نموذج.</p>
+<p><strong>ج:</strong> RAG: انتقال نص المستند المسترجع إلى سياق النموذج. الوكيل: انتقال مخرجات الأداة (ومرّات وسائطها) إلى حلقة القرار، ومن القرار إلى الفعل الخارجي. API: حد الاستعلام إلى السياق الداخلي، وحد الاستدعاء إلى الأدوات الخلفية.</p>
+<p><strong>س4.</strong> لماذا يُعد &quot;الداخلي&quot; أخطر نموذج مهاجم في أنظمة AI؟</p>
+<p><strong>ج:</strong> لأنه داخل حدود الثقة أصلاً: يستطيع تعديل بيانات تدريب أو مصادر استرجاع أو إعدادات نموذج دون تجاوز ضوابط محيطية — فيصبح الدفاع أساساً عن عمليات (تدقيق تغييرات، فصل صلاحيات، مراجعة بيانات) لا عن جدار شبكة.</p>
+<h2 id="sec-7">مصطلحات الفصل</h2>
+<table class="kb-table"><thead><tr><th>المصطلح</th><th>English</th><th>التعريف</th></tr></thead><tbody>
+<tr><td>أمن الذكاء الاصطناعي</td><td>AI Security</td><td>حماية منظومات AI من الهجوم والإساءة</td></tr>
+<tr><td>أمن تعلم الآلة</td><td>ML Security</td><td>أمن النماذج: بياناتها وأوزانها واستدلالها</td></tr>
+<tr><td>أمن LLM</td><td>LLM Security</td><td>أمن تطبيقات النماذج اللغوية</td></tr>
+<tr><td>تعلم الآلة العدائي</td><td>Adversarial ML</td><td>الحقل البحثي للهجمات والدفاعات على النماذج</td></tr>
+<tr><td>الأصول</td><td>Assets</td><td>ما يستحق الحماية (بيانات/نموذج/بنية/تطبيق)</td></tr>
+<tr><td>نموذج المهاجم</td><td>Threat Actor</td><td>تصنيف الخصوم وقدراتهم وتحفيزهم</td></tr>
+<tr><td>الاحتمالية في الأمن</td><td>Probabilistic Security</td><td>الخطأ قابل للدفع الإحصائي لا الاستغلال الحتمي فقط</td></tr>
+<tr><td>سلاح مزدوج</td><td>Dual-use</td><td>تقنية بنفسها هجومية ودفاعية</td></tr>
+</tbody></table>
+<h2 id="sec-8">مراجع الفصل</h2>
+<ol>
+<li>OWASP GenAI Security Project — Top 10 for LLM Applications (2025): genai.owasp.org/llm-top-10.</li>
+<li>MITRE ATLAS — atlas.mitre.org (تكتيكات وتقنيات).</li>
+<li>NIST AI RMF 1.0 (2023) — nist.gov/itl/ai-risk-management-framework.</li>
+<li>Goodfellow et al. (2014). <em>Explaining and Harnessing Adversarial Examples</em> — أصل &quot;الدقة ليست الأمان&quot;.</li>
+</ol>
+<div class="nav"><a href="../../book/volume-04-ai-security-foundations/README.html">→ المجلد 04 — أساسيات أمن الذكاء الاصطناعي</a><a href="../../book/volume-04-ai-security-foundations/chapter-02-threat-modeling.html">الفصل الثاني: نمذجة التهديدات للأنظمة ال ←</a></div>
+</div>
+</body>
+</html>

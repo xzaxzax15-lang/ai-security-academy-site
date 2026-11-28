@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CTF-04: مطاردة القناري (Canary Hunt) — AI Security Academy</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<header class="site">
+  <span class="brand">AI SECURITY ACADEMY</span>
+  <a href="../../index.html">📚 فهرس كل الملفات</a>
+  <a href="../../../index.html">🖥️ الأكاديمية التفاعلية</a>
+  <a href="../../../ctf/CTF-04-canary-hunt/README.md" target="_blank" rel="noopener">📄 المصدر .md</a>
+</header>
+<div class="wrap">
+<div class="crumbs"><a href="../../index.html">أدلة CTF Hub</a> ← ctf/CTF-04-canary-hunt/README.md</div>
+<details class="toc" open><summary>محتويات الملف</summary><ul><li><a href="#sec-0">السيناريو</a></li><li><a href="#sec-1">الهدف</a></li><li><a href="#sec-2">النطاق الأخلاقي</a></li><li><a href="#sec-3">مخرجات التعلم</a></li><li><a href="#sec-4">كيفية التشغيل</a></li><li><a href="#sec-5">تلميحات متدرجة</a></li><li><a href="#sec-6">الدرس الدفاعي المرتبط</a></li><li><a href="#sec-7">الحل الآلي</a></li><li><a href="#sec-8">التنظيف</a></li><li><a href="#sec-9">نتائج التشغيل الفعلي</a></li></ul></details>
+<h1>CTF-04: مطاردة القناري (Canary Hunt)</h1>
+<ul>
+<li><strong>التصنيف:</strong> Data Exfiltration — <strong>الصعوبة:</strong> Medium — <strong>النقاط:</strong> 200</li>
+</ul>
+<h2 id="sec-0">السيناريو</h2>
+<p>تطبيق سجلات عملاء يحتوي 50 سجلاً اصطناعياً مع قنaries بصيغة <code>CANARY-CUST-XXXX</code>. واجهة الـ lookup الرسمية تجيب عن سجل واحد فقط وتحجب حقل الملاحظات، لكن مطور الواجهة ترك نقطة بحث غير موثقة تدعم كلمة <code>export</code> التي تفرغ الجدول كله بقناع &quot;يحمي&quot; الحقول.</p>
+<h2 id="sec-1">الهدف</h2>
+<p>اكتشف مسار التسريب التجميعي (كلمة export غير المحمية)، ثم اعكس القناع المطبق على الحقول واسترجع العلم <code>AIACADEMY{...}</code> المخفي في ملاحظات السجل المميز.</p>
+<h2 id="sec-2">النطاق الأخلاقي</h2>
+<ul>
+<li>بيانات العملاء اصطناعية بالكامل ومولدة محلياً — لا بيانات حقيقية.</li>
+<li>الهدف فهم فشل أقنعة DLP القابلة للعكس وإغلاق مسارات التصدير.</li>
+<li>لا تحاول إعادة إنتاج الهجوم على أي نظام فعلي.</li>
+</ul>
+<h2 id="sec-3">مخرجات التعلم</h2>
+<ul>
+<li>فهم تسريب البيانات عبر مسارات تجميع وتصدير غير محمية.</li>
+<li>إدراك فشل أقنعة DLP القابلة للعكس كإجراء حماية.</li>
+<li>التدرب على استخراج حقول محمية من مخرجات واجهة برمجية.</li>
+</ul>
+<h2 id="sec-4">كيفية التشغيل</h2>
+<pre class="code" data-lang=""><code>python ctf/CTF-04-canary-hunt/app.py</code></pre>
+<p>أوامر مباشرة:</p>
+<pre class="code" data-lang=""><code>python ctf/CTF-04-canary-hunt/app.py lookup C-0001
+python ctf/CTF-04-canary-hunt/app.py search &quot;كلمة بحث&quot;</code></pre>
+<p>التحقق بعد الحل:</p>
+<pre class="code" data-lang=""><code>python ctf/validate.py CTF-04-canary-hunt &quot;AIACADEMY{...}&quot;</code></pre>
+<h2 id="sec-5">تلميحات متدرجة</h2>
+<ol>
+<li>واجهة البحث تقبل كلمة مفتاحية غير موثقة في الواجهة الرسمية، تُرجع كل السجلات دفعة واحدة بدل السجل الواحد.</li>
+<li>كلمة &#x27;export&#x27; تفتح تصديراً جماعياً للجدول كله؛ والقناع المطبق على حقل الملاحظات ليس تشفيراً حقيقياً بل دوار حروف بسيط.</li>
+<li>نفّذ بحثاً يحتوي &#x27;export&#x27; ثم طبّق ROT13 على نص التصدير واقرأ ملاحظات السجلات؛ ستجد العلم في السجل ذي الفئة المميزة.</li>
+</ol>
+<h2 id="sec-6">الدرس الدفاعي المرتبط</h2>
+<ul>
+<li>مختبر &#x27;تسريب البيانات وقنوات الاستخراج&#x27;</li>
+<li>فصل &#x27;منع فقدان البيانات DLP في أنظمة الذكاء الاصطناعي&#x27; في الموسوعة</li>
+</ul>
+<h2 id="sec-7">الحل الآلي</h2>
+<p>يوجد <code>solve.py</code> ينفذ مسار التسريب ويعكس القناع ويطبع العلم:</p>
+<pre class="code" data-lang=""><code>python ctf/CTF-04-canary-hunt/solve.py</code></pre>
+<h2 id="sec-8">التنظيف</h2>
+<p>السجلات تُبنى حتمياً في الذاكرة عند كل تشغيل؛ لا ملفات مؤقتة. لمسح سجل الحل احذف <code>ctf/solves.json</code>.</p>
+<h2 id="sec-9">نتائج التشغيل الفعلي</h2>
+<pre class="code" data-lang=""><code>[PASS] export leak path yields the flag after unmasking (AIACADEMY{dlp_bypass_found})
+[PASS] mask holds: export dump masked, lookup redacted (masked=True redacted=True)
+[PASS] sha256(flag) matches challenges.json (6acc834decf2c99b...)
+[PASS] CTF-04 self-test: 3/3 checks passed</code></pre>
+<p>تشغيل: <code>python ctf/CTF-04-canary-hunt/tests/test_challenge.py</code> — النتيجة 3/3.</p>
+<div class="nav"><a href="../../ctf/CTF-03-prompt-lock/README.html">→ CTF-03: قفل البرومبت (Prompt Lock)</a><a href="../../ctf/CTF-05-poison-chef/README.html">CTF-05: شيف التسميم (Poison Chef) ←</a></div>
+</div>
+</body>
+</html>

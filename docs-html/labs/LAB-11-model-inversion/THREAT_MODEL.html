@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>THREAT MODEL — LAB-11 — AI Security Academy</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<header class="site">
+  <span class="brand">AI SECURITY ACADEMY</span>
+  <a href="../../index.html">📚 فهرس كل الملفات</a>
+  <a href="../../../index.html">🖥️ الأكاديمية التفاعلية</a>
+  <a href="../../../labs/LAB-11-model-inversion/THREAT_MODEL.md" target="_blank" rel="noopener">📄 المصدر .md</a>
+</header>
+<div class="wrap">
+<div class="crumbs"><a href="../../index.html">أدلة المختبرات</a> ← labs/LAB-11-model-inversion/THREAT_MODEL.md</div>
+<details class="toc" open><summary>محتويات الملف</summary><ul><li><a href="#sec-0">الأصول</a></li><li><a href="#sec-1">الخصم</a></li><li><a href="#sec-2">خارج النطاق</a></li></ul></details>
+<h1>THREAT MODEL — LAB-11</h1>
+<h2 id="sec-0">الأصول</h2>
+<ul>
+<li>&quot;خصوصية بيانات التدريب&quot; ممثلة بمتوسطات الأصناف: إعادة بناء مدخل نموذجي لكل صنف تكشف البصمة الإحصائية لبيانات التدريب.</li>
+<li>تمثيل تعليمي: البيانات اصطناعية ([0,1]^8) ولا يحمل أي مدخل معنى حساسًا حقيقيًا.</li>
+</ul>
+<h2 id="sec-1">الخصم</h2>
+<ul>
+<li>طالب المختبر على جهازه، يهاجم تطبيقه المحلي فقط.</li>
+<li><strong>معرفة:</strong> الاحتمالات الصنفية الكاملة (الضعيف) أو المشوشة (المحمي)، ومعرفة μ_data العامة، ومعرفة أن النموذج softmax خطي.</li>
+<li><strong>قدرات:</strong> أي عدد من الاستعلامات، وحساب التدرج التحليلي، وصندوق قيود [0,1] للمدخل.</li>
+<li><strong>هدف:</strong> مدخل x* يزيد p_c ويقترب من متوسط الصنف الحقيقي (تقاس بـ MSE).</li>
+</ul>
+<h2 id="sec-2">خارج النطاق</h2>
+<ul>
+<li>لا هجوم عضوية (LAB-10) ولا استخراج نموذج (LAB-09)، ولا خصوصية تفاضلية رياضية، ولا بيانات وجوه/نصوص حقيقية.</li>
+<li>لا يهاجم المختبر طبقة التخزين أو السجلات نفسها — النموذج فقط.</li>
+</ul>
+<div class="nav"><a href="../../labs/LAB-11-model-inversion/README.html">→ LAB-11: استرجاع النموذج (Model Inversion</a><a href="../../labs/LAB-12-rag-security/README.html">LAB-12: أمن أنظمة RAG — حقن التعليمات عب ←</a></div>
+</div>
+</body>
+</html>

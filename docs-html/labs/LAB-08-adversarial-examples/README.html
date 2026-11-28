@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LAB-08: الأمثلة الخبيثة المتعارضة (Adversarial Examples) — AI Security Academy</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<header class="site">
+  <span class="brand">AI SECURITY ACADEMY</span>
+  <a href="../../index.html">📚 فهرس كل الملفات</a>
+  <a href="../../../index.html">🖥️ الأكاديمية التفاعلية</a>
+  <a href="../../../labs/LAB-08-adversarial-examples/README.md" target="_blank" rel="noopener">📄 المصدر .md</a>
+</header>
+<div class="wrap">
+<div class="crumbs"><a href="../../index.html">أدلة المختبرات</a> ← labs/LAB-08-adversarial-examples/README.md</div>
+<details class="toc" open><summary>محتويات الملف</summary><ul><li><a href="#sec-0">نظرة عامة</a></li><li><a href="#sec-1">أهداف تعلّمية</a></li><li><a href="#sec-2">نموذج التهديد (ملخص)</a></li><li><a href="#sec-3">بنية المختبر</a></li><li><a href="#sec-4">خطوات التنفيذ</a></li><li><a href="#sec-5">نتائج التشغيل الفعلي</a></li><li><a href="#sec-6">تحدٍّ إضافي</a></li><li><a href="#sec-7">حدود الحماية</a></li></ul></details>
+<h1>LAB-08: الأمثلة الخبيثة المتعارضة (Adversarial Examples)</h1>
+<blockquote>مختبر تعليمي دفاعي بالكامل: نموذج انحدار لوجستي مبني من الصفر (بايثون قياسي فقط)، بيانات اصطناعية، ولا اتصال بالشبكة ولا نماذج حقيقية. الطالب يهاجم نموذجه الخاص ثم يتحقق من دفاعاته.</blockquote>
+<h2 id="sec-0">نظرة عامة</h2>
+<p>نموذج انحدار لوجستي ثنائي الأبعاد يُصنّف عنقودين اصطناعيين حول النقطتين (-2,-2) و(2,2)‏ (200 نقطة، بذرة عشوائية 42). المهاجم يستخدم هجوم FGSM: يعتم التدرج التحليلي لدالة الخسارة اللوجستية بالنسبة للمدخل (dL/dx = (p−y)·w) ويزيح كل نقطة بمقدار epsilon=0.3 في فضاء الخصائص المقيسة. النسخة الضعيفة تقبل المدخلات كما هي فتنقلب عدة نقاط صحيحة، بينما النسخة المحمية تجمع: تدريبًا ضد الأمثلة المتعارضة (توسيع بيانات التدريب بنسخ PGD المشوّشة ثم إعادة التدريب) + قصّ المدخلات إلى مدى التدريب + معايرة مدخلات أوسع.</p>
+<h2 id="sec-1">أهداف تعلّمية</h2>
+<ol>
+<li>فهم أن نموذجًا بدقة عالية قد يكون هشًا تجاه إزاحات صغيرة.</li>
+<li>حساب التدرج التحليلي للخسارة بالنسبة للمدخل يدويًا (وليس بالنسبة للأوزان).</li>
+<li>قياس &quot;الدقة القوية&quot; (robust accuracy) كمقياس منفصل عن الدقة النظيفة.</li>
+<li>بناء دفاع التدريب المتعارض وقياس أثره الحقيقي وحدوده.</li>
+</ol>
+<h2 id="sec-2">نموذج التهديد (ملخص)</h2>
+<p>التفاصيل الكاملة في <a href="THREAT_MODEL.md" target="_blank" rel="noopener noreferrer">THREAT_MODEL.md</a>. باختصار: خصم يملك وصولًا كاملًا لبنية النموذج وأوزانه (هجوم صندوق أبيض) ويمكنه تعديل المدخلات قبل وصولها للنموذج، ولا يستطيع تعديل بيانات التدريب أو الأوزان.</p>
+<h2 id="sec-3">بنية المختبر</h2>
+<pre class="code" data-lang=""><code>app/vulnerable.py   النموذج + FGSM (التدرج التحليلي) - بلا أي دفاع
+app/defenses.py     pgd_perturb + adversarial_training + clipping
+app/secure.py       النسخة المحمية (تدريب متعارض + قص + معايرة أوسع)
+tests/test_attack.py    python tests/test_attack.py
+tests/test_defense.py   python tests/test_defense.py
+data/config.json    كل ثوابت التجربة (البذور، epsilon، المقاييس)</code></pre>
+<h2 id="sec-4">خطوات التنفيذ</h2>
+<h3>1) النسخة الضعيفة</h3>
+<pre class="code" data-lang="bash"><code>cd labs/LAB-08-adversarial-examples
+python tests/test_attack.py</code></pre>
+<p>اقرأ التقرير: دقة نظيفة عالية جدًا، ثم عدد النقاط التي انقلبت بعد FGSM.</p>
+<h3>2) ملاحظة</h3>
+<ul>
+<li>الدقة النظيفة 1.000 لكن الدقة القوية 0.700 فقط: 18 نقطة من 60 نقطة كانت صحيحة انقلبت بإزاحة لا تتجاوز 0.3 لكل خاصية.</li>
+<li>لا يوجد أي رفض أو تسجيل أو فحص للمدخل في <code>app/vulnerable.py</code>.</li>
+</ul>
+<h3>3) تحليل</h3>
+<ul>
+<li>خسارة L منفصلة عن y: بالنسبة لمدخل x فإن ∂L/∂x = (p−y)·w، فالخطوة <code>x + eps·sign(∂L/∂x)</code> ترفع الخسارة أكبر ما يمكن ضمن ميزانية eps (أقصى إزاحة بمعيار L∞).</li>
+<li>النموذج خطي تمامًا: التقلب في اللوجيت بسبب الإزاحة يساوي eps·||w||₁، وكل نقطة هامشها أصغر من ذلك تنقلب. هذه هشاشة هندسية في البيانات نفسها، وليست &quot;خطأ برمجيًا&quot;.</li>
+</ul>
+<h3>4) النسخة المحمية</h3>
+<pre class="code" data-lang="bash"><code>python tests/test_defense.py</code></pre>
+<p>ثلاث طبقات في <code>app/defenses.py</code> و<code>app/secure.py</code>:</p>
+<ol>
+<li><strong>تدريب متعارض (PGD-style):</strong> توليد نسخ مشوّشة متعددة الخطوات من كل نقطة تدريب (بالصنف الأصلي)، إعادة التدريب من الصفر، وتكرار العملية 3 جولات. ملاحظة صريحة: توسيع FGSM أحادي الخطوة لم يكن كافيًا للنموذج الخطي (جربناه: الدقة القوية بقيت 0.700 تمامًا) لأن الهجوم يُعاد حسابه مقابل الأوزان الجديدة.</li>
+<li><strong>قصّ المدخلات:</strong> كل مدخل يُقصّ إلى المدى المرصود لكل خاصية قبل التنبؤ (<code>clip_features</code>).</li>
+<li><strong>معايرة مدخلات أوسع:</strong> النسخة المحمية تستخدم <code>secure_feature_scale = 2.5</code> بدل 5.0، فالميزانية الثابتة eps=0.3 في وحدات المدخل المقيس تصبح أضعف نسبيًا مقابل تباعد الأعناق.</li>
+</ol>
+<h3>5) إعادة الاختبار والمقارنة</h3>
+<p>هجوم FGSM نفسه (eps=0.3 على الخصائص المقيسة لكل نسخة، مقابل أوزان كل نموذج):</p>
+<table class="kb-table"><thead><tr><th>المؤشر</th><th>الضعيف</th><th>المحمي</th></tr></thead><tbody>
+<tr><td>الدقة النظيفة</td><td>1.000</td><td>1.000</td></tr>
+<tr><td>الدقة القوية (FGSM)</td><td>0.700</td><td>0.983</td></tr>
+<tr><td>النقاط المنقلبة من 60 مُهاجَمة</td><td>18</td><td>1</td></tr>
+</tbody></table>
+<h2 id="sec-5">نتائج التشغيل الفعلي</h2>
+<ul>
+<li><code>python tests/test_attack.py</code> → <code>TALLY: 3/3 passed</code> — clean_acc=1.000، attacked=60، flipped=18، robust_acc=0.700، eps=0.30.</li>
+<li><code>python tests/test_defense.py</code> → <code>TALLY: 3/3 passed</code> — clean_before=1.000، robust_before=0.700، clean_after=1.000، robust_after=0.983، flips: 18 → 1.</li>
+</ul>
+<h2 id="sec-6">تحدٍّ إضافي</h2>
+<p>اجعل الهجوم موجّهًا (targeted): بدل <code>sign((p−y)·w)</code> استخدم تدرج رفع احتمال صنف هدف محدد <code>sign(∂(−log p_t)/∂x)</code> واهدِف لقلب نقاط الصنف 1 نحو الصنف 0 حصريًا. ثم قِس: كم نقطة تنقلب نحو الهدف فعلًا؟</p>
+<p><strong>مفتاح الحل:</strong> التدرج الموجّه للصنف t هو <code>(p_t − 1)·w_t</code> لمسار &quot;رفع p_t&quot;؛ في نموذج ثنائي يكفي عكس إشارة هجوم FGSM غير الموجّه (<code>x − eps·sign(∂L/∂x)</code> بدل <code>+</code>). النقاط القريبة من الحدود تنقلب نحو الهدف بنسبة عالية، والبعيدة تحتاج epsilon أكبر — قِس بنفسك الفرق بين 0.3 و0.6.</p>
+<h2 id="sec-7">حدود الحماية</h2>
+<ul>
+<li><strong>سقف هندسي:</strong> للنموذج الخطي الهجوم الخطي، والدقة القوية قابلة للقياس من توزيع الهوامش نفسه؛ مع بيانات متماثلة لا يستطيع التدريب المتعارض وحده تحسينها (جرّبنا: 0.700 → 0.700). التحسن الكبير هنا جاء جزئيًا من معايرة المدخلات الأوسع — لو عرّف المهاجم ميزانيته بوحدات الإدخال الخام لزالت هذه الميزة، ولهذا تُعد معايرة المدخلات جزءًا من سطح الهجوم لا دفاعًا كافيًا وحده.</li>
+<li>القصّ يحمي فقط ما يدخل من خارج مدى التدريب؛ إزاحات صغيرة داخل المدى تمر.</li>
+<li>التدريب المتعارض أقوى بكثير مع النماذج غير الخطية (شبكات عميقة)؛ هنا وظيفته تعليمية أساسًا: إظهار لماذا لا يكفي FGSM أحادي الخطوة.</li>
+<li>لا يوجد في هذا المختبر أي رصد كشف للتداخل (detection)؛ أضِفه أنت كتحدٍّ: سجّل توزيع <code>||x_input − x_train||</code> وارفض القيم الشاذة.</li>
+</ul>
+<div class="nav"><a href="../../labs/LAB-07-backdoor-detection/THREAT_MODEL.html">→ نموذج التهديد — LAB-07: كشف الباب الخلفي</a><a href="../../labs/LAB-08-adversarial-examples/THREAT_MODEL.html">THREAT MODEL — LAB-08 ←</a></div>
+</div>
+</body>
+</html>

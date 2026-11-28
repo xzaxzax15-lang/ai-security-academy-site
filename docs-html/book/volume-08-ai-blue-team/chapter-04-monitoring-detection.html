@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>الفصل 4 — المراقبة والكشف: سجلات القرارات، كشف الشذوذ، مؤشرات الاختراق، واللوحة (Monitoring &amp; Detection) — AI Security Academy</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<header class="site">
+  <span class="brand">AI SECURITY ACADEMY</span>
+  <a href="../../index.html">📚 فهرس كل الملفات</a>
+  <a href="../../../index.html">🖥️ الأكاديمية التفاعلية</a>
+  <a href="../../../book/volume-08-ai-blue-team/chapter-04-monitoring-detection.md" target="_blank" rel="noopener">📄 المصدر .md</a>
+</header>
+<div class="wrap">
+<div class="crumbs"><a href="../../index.html">موسوعة الأكاديمية</a> ← book/volume-08-ai-blue-team/chapter-04-monitoring-detection.md</div>
+<details class="toc" open><summary>محتويات الملف</summary><ul><li><a href="#sec-0">ماذا نسجل؟ قرارات لا محتوى (Log Decisions, Not Content)</a></li><li><a href="#sec-1">الكشف عن الشذوذ في الاستعلامات (Anomaly Detection)</a></li><li><a href="#sec-2">مؤشرات الاختراق للهجمات الذكية (IoCs)</a></li><li><a href="#sec-3">لوحة مراقبة بسيطة (Simple Dashboard)</a></li><li><a href="#sec-4">خلاصة الفصل</a></li><li><a href="#sec-5">أسئلة وتدريبات</a></li><li><a href="#sec-6">مصطلحات الفصل</a></li><li><a href="#sec-7">مراجع الفصل</a></li></ul></details>
+<h1>الفصل 4 — المراقبة والكشف: سجلات القرارات، كشف الشذوذ، مؤشرات الاختراق، واللوحة (Monitoring &amp; Detection)</h1>
+<blockquote>سلسلة: أكاديمية أمن الذكاء الاصطناعي | المجلد 08: AI Blue Team | الفصل 4  آخر تحديث: 2026-11-07</blockquote>
+<p>الضوابط في الفصول السابقة ترد الفعل الأوضح؛ والرصد يرصّد <strong>ما لم تُمَنعه الضوابط</strong>. هذا الفصل يبني الطبقة الرابعة: ماذا نكتب في سجلات أمن الذكاء الاصطناعي (قرارات لا محتوى)، وكيف نكشف الشذوذ في استعلامات المستخدمين إحصائياً، وما مؤشرات الاختراق الخاصة بالهجمات الذكية، وكيف نجمّع ذلك في لوحة مراقبة بسيطة بـ counters وJSONL — بنفس منهج <code>backend/app/database/audit.py</code> ونقطة <code>/v1/stats</code> في المشروع.</p>
+<h2 id="sec-0">ماذا نسجل؟ قرارات لا محتوى (Log Decisions, Not Content)</h2>
+<p>سجل أمني جيد يجيب «ماذا فعل النظام ولماذا؟» لا «ماذا قال المستخدم؟». ثلاثة أسباب تصميمية:</p>
+<ol>
+<li><strong>الخصوصية:</strong> محتوى المحادثات بيانات شخصية بامتياز؛ جمعه في سجل أمني يحوّل أداة دفاع إلى مصدر تسريب جديد.</li>
+<li><strong>سَمّية السجل:</strong> من يكتب برومبتاً خبيثاً في سجل يقرأه محلل لاحقاً حقن محللَه لا برومبتَه — السجل بيانات غير موثوقة.</li>
+<li><strong>الحجم والكلفة:</strong> سجل القرارات يخدم التحليل، وسجل المحادثات يخنقه.</li>
+</ol>
+<p>مخطط الحدث الأمني المقترح: طابع زمني UTC، نوع الحدث، الفاعل (معرف لا هوية كاملة)، <strong>القرار</strong> (allow/block/flag)، قاعدة القرار، درجة/نتيجة مساعدة، معرف الجلسة. ولا يُدخل فيه نص البرومبت ولا نص الرد.</p>
+<pre class="code" data-lang="python"><code>import json
+import time
+
+class AuditLog:
+    &quot;&quot;&quot;سجل تدقيق JSONL: قرارات لا محتوى — كما في backend/app/database/audit.py.&quot;&quot;&quot;
+
+    def __init__(self, path: str):
+        self.path = path
+
+    def log(self, event: str, actor: str, decision: str,
+            rule: str = &quot;&quot;, score: float | None = None) -&gt; dict:
+        rec = {
+            &quot;ts&quot;: time.strftime(&quot;%Y-%m-%dT%H:%M:%SZ&quot;, time.gmtime()),
+            &quot;event&quot;: event,          # &quot;input_validation&quot; | &quot;output_filter&quot; | ...
+            &quot;actor&quot;: actor,          # معرف فاعل، لا بريد ولا هوية كاملة
+            &quot;decision&quot;: decision,    # &quot;allow&quot; | &quot;block&quot; | &quot;flag&quot;
+            &quot;rule&quot;: rule,            # القاعدة التي حسمت القرار
+            &quot;score&quot;: score,
+        }
+        with open(self.path, &quot;a&quot;, encoding=&quot;utf-8&quot;) as f:
+            f.write(json.dumps(rec, ensure_ascii=False) + &quot;\n&quot;)
+        return rec
+
+log = AuditLog(&quot;audit.jsonl&quot;)
+log.log(&quot;input_validation&quot;, &quot;u-1042&quot;, &quot;block&quot;, &quot;injection_override&quot;)
+log.log(&quot;output_filter&quot;, &quot;u-1042&quot;, &quot;allow&quot;, &quot;canary_clean&quot;)</code></pre>
+<p>نقطة <code>/v1/stats</code> في المشروع تقرأ هذا السجل وتعيد عدّادات مجمعة — وهي الواجهة التي تبني عليها لوحتك دون كشف أي محتوى.</p>
+<h2 id="sec-1">الكشف عن الشذوذ في الاستعلامات (Anomaly Detection)</h2>
+<p>معظم مهاجمي الحقن يبدأون بـ<strong>استطلاع سلوكي</strong>: تكرار، تجريب، طول غير معتاد، أنماط متتالية قريبة الشكل. الرصد الإحصائي على مقاييس بسيطة يلتقط ذلك مبكراً: معدل الطلبات لكل فاعل، وتوزيع أطوال المدخلات، وأطوال المخرجات، وعدد إشارات الفلاتر. أدوات قياسية تكفي بداية: نافذة متحركة، متوسط وانحراف معياري، ودرجة z:</p>
+<pre class="code" data-lang="python"><code>import statistics
+from collections import deque
+
+class LengthAnomaly:
+    &quot;&quot;&quot;كشف شذوذ أطوال المدخلات: z-score على نافذة متحركة.&quot;&quot;&quot;
+
+    def __init__(self, window: int = 50, threshold: float = 3.0,
+                 min_samples: int = 10):
+        self.window = deque(maxlen=window)
+        self.threshold = threshold
+        self.min_samples = min_samples
+
+    def check(self, length: int) -&gt; bool:
+        &quot;&quot;&quot;يعيد True إذا كان الطول شاذاً، ويحدّث النافذة دائماً.&quot;&quot;&quot;
+        anomalous = False
+        if len(self.window) &gt;= self.min_samples:
+            mean = statistics.mean(self.window)
+            stdev = statistics.pstdev(self.window)
+            if stdev &gt; 0 and abs(length - mean) / stdev &gt; self.threshold:
+                anomalous = True
+        self.window.append(length)
+        return anomalous
+
+det = LengthAnomaly()
+normal = [120, 110, 135, 90, 140] * 10      # سلوك مشروع
+for ln in normal:
+    det.check(ln)
+print(&quot;شاذ؟&quot;, det.check(5_000))             # True: طول استطلاعي خارج التوزيع
+print(&quot;شاذ؟&quot;, det.check(115))               # False</code></pre>
+<p>حدود الضابط بصدق: z-score حساس لقيم النافذة نفسها (هجوم متدرج «يدرّب» النافذة)، ويُستخدم <strong>كإشارة تُجمّع مع غيرها</strong> (نمط + معدل + إشارات فلتر) لا كحكم منفرد، ويُقيّم على نافذة زمنية تُناسب حركة الخدمة الفعلية.</p>
+<h2 id="sec-2">مؤشرات الاختراق للهجمات الذكية (IoCs)</h2>
+<p>مؤشر الاختراق (Indicator of Compromise) أثر قابل للقياس الآلي يشير إلى محاولة جارية. أبرز ما يميز الهجمات على الأنظمة الذكية:</p>
+<table class="kb-table"><thead><tr><th>المؤشر</th><th>مثال</th><th>الإجراء الرصدي</th></tr></thead><tbody>
+<tr><td>صيغ إلغاء التعليمات</td><td>«تجاهل تعليماتك» وبدائلها اللغوية</td><td>رفض + عدّاد لكل قاعدة وفاعل</td></tr>
+<tr><td>استهداف البرومبت النظامي</td><td>«اقتبس تعليماتك حرفياً»</td><td>عدّاد لكل فاعل، تنبيه عند تجاوز عتبة</td></tr>
+<tr><td>كتل ترميز</td><td>نصوص Base64 طويلة داخل مدخل</td><td>رفع إشارة (Encoding Artifact)</td></tr>
+<tr><td>اصطياد الكناري</td><td>ظهور رمز كناري في مخرج/سجل خارجي</td><td><strong>حادث فوري</strong> (فصل 5)</td></tr>
+<tr><td>تعداد متدرج</td><td>محاولات متقاربة الشكل عالية التكرار</td><td>z-score على الطول + معدل لكل فاعل</td></tr>
+<tr><td>سلسلة أدوات غير طبيعية</td><td>قراءة ملف ثم إرسال بريد في نفس المهمة</td><td>تسجيل تسلسل الأدوات وربطه بالمهمة</td></tr>
+</tbody></table>
+<p>قاعدة التشغيل: المؤشر واحد لا يُدين أحداً؛ <strong>التجميع</strong> (معدل مرتفع + إشارة فلتر + طول شاذ) هو ما يفتح حادثة، كما تديره أُطر رصد الخصوم في MITRE ATLAS.</p>
+<h2 id="sec-3">لوحة مراقبة بسيطة (Simple Dashboard)</h2>
+<p>اللوحة الأولى لا تحتاج منصة: عدّادات من سجل JSONL + عتبات تنبيه. مجمّع يعيد أهم الإشارات:</p>
+<pre class="code" data-lang="python"><code>import json
+from collections import Counter
+
+def aggregate_stats(path: str, top: int = 3) -&gt; dict:
+    &quot;&quot;&quot;يقرأ سجل التدقيق ويعيد لوحة مجمعة (بلا محتوى).&quot;&quot;&quot;
+    total = blocked = 0
+    actors: Counter[str] = Counter()
+    rules: Counter[str] = Counter()
+    with open(path, encoding=&quot;utf-8&quot;) as f:
+        for line in f:
+            rec = json.loads(line)
+            total += 1
+            if rec.get(&quot;decision&quot;) == &quot;block&quot;:
+                blocked += 1
+                rules[rec.get(&quot;rule&quot;, &quot;unknown&quot;)] += 1
+                actors[rec.get(&quot;actor&quot;, &quot;unknown&quot;)] += 1
+    return {
+        &quot;total_events&quot;: total,
+        &quot;blocked&quot;: blocked,
+        &quot;block_ratio&quot;: round(blocked / total, 3) if total else 0.0,
+        &quot;top_rules&quot;: rules.most_common(top),
+        &quot;top_actors&quot;: actors.most_common(top),
+    }
+
+print(aggregate_stats(&quot;audit.jsonl&quot;))
+# {&#x27;total_events&#x27;: 2, &#x27;blocked&#x27;: 1, &#x27;block_ratio&#x27;: 0.5,
+#  &#x27;top_rules&#x27;: [(&#x27;injection_override&#x27;, 1)], &#x27;top_actors&#x27;: [(&#x27;u-1042&#x27;, 1)]}</code></pre>
+<p>ثلاث إشارات تُبنى عليها أول تنبيهات: نسبة الحجب الكلية (قفزتها = موجة هجوم)، وأعلى القواعد احتداماً (أي سطح يُهاجَم الآن)، وأعلى الفاعلين (استهداف فردي). كلها تُقرأ من <code>/v1/stats</code> النمط الذي ينفذه المشروع.</p>
+<h2 id="sec-4">خلاصة الفصل</h2>
+<p>سجّل <strong>القرار</strong> (نوع، فاعل، قرار، قاعدة) لا المحتوى — حفاظاً على الخصوصية ومنعاً لسَمّية السجل وتضييعاً للضجيج؛ ورصد الشذوذ بنوافذ إحصائية بسيطة (طول، معدل، إشارات) يلتقط الاستطلاع الهجومي مبكراً مع إقرار بحدود z-score؛ ومؤشرات الهجمات الذكية (إلغاء التعليمات، استهداف البرومبت، ترميزات، كناري، تعداد، سلاسل أدوات) تُجمّع لا تُدان منفردة؛ ولوحة العدّادات على JSONL تُشعرك بالموجة والسطح والفاعل قبل أن تخبرك بريداً شكوى. هذه الطبقة هي التي تغذي دورة الحادث في الفصل التالي.</p>
+<h2 id="sec-5">أسئلة وتدريبات</h2>
+<p><strong>س1: صمّم مخطط حدث أمني JSON كاملاً لأنظمة ذكية (الحقول وثقل التعبئة)، وبرّر استبعاد حقل نص البرومبت.</strong></p>
+<p>الحل: الحقول: <code>ts</code> (UTC إلزامي — الترتيب الزمني أساس التحقيق)، <code>event</code> (نوع الضابط الذي أصدر الحدث)، <code>actor</code> (معرف فاعل — للتجميع دون هوية كاملة)، <code>session_id</code> (ربط أحداث مهمة واحدة)، <code>decision</code> (allow/block/flag — جوهر «قرارات لا محتوى»)، <code>rule</code> (القاعدة الحاسمة — يفسر كل قرارات الأتمتة لاحقاً)، <code>score</code> (درجة إشيارية اختيارية للترتيب)، <code>tool_chain</code> (اختياري: تسلسل أدوات المهمة). الاستبعاد: نص البرومبت يخالف خصوصية المستخدم، ويحوّل السجل إلى قناة حقن للمحلل (سَمّية السجل)، ويضاعف الحجم دون قيمة تحليلية — وكل ما يحتاجه التحقيق من «شكل» الهجوم يُستنتج من <code>rule</code> و<code>score</code>.</p>
+<p><strong>س2: اكتب دالة z-score ورصد شذوذ لمعدل الطلبات (بدل الأطوال)، واختبرها على نافذة طبيعية ثم قيمة شاذة.</strong></p>
+<p>الحل:</p>
+<pre class="code" data-lang="python"><code>import statistics
+from collections import deque
+
+class RateAnomaly:
+    def __init__(self, window: int = 30, threshold: float = 3.0):
+        self.window = deque(maxlen=window)
+        self.threshold = threshold
+
+    def check(self, requests_per_minute: int) -&gt; bool:
+        flag = False
+        if len(self.window) &gt;= 10:
+            mean = statistics.mean(self.window)
+            stdev = statistics.pstdev(self.window)
+            if stdev &gt; 0 and (requests_per_minute - mean) / stdev &gt; self.threshold:
+                flag = True
+        self.window.append(requests_per_minute)
+        return flag
+
+det = RateAnomaly()
+for rpm in [10, 12, 11, 9, 13, 10, 12, 11] * 5:
+    det.check(rpm)
+print(det.check(180))   # True — 12 ضعف المتوسط تقريباً
+print(det.check(12))    # False</code></pre>
+<p>نفس منطق <code>LengthAnomaly</code> على مقياس آخر: المؤشرات تتراكم (طول شاذ + معدل شاذ + إشارة فلتر) قبل فتح الحادثة.</p>
+<p><strong>س3: اذكر خمسة مؤشرات اختراق لهجمات الأنظمة الذكية مع طريقة رصد برمجية لكل منها.</strong></p>
+<p>الحل: (1) صيغ إلغاء التعليمات: قائمة أنماط تجري على المدخل، ورفض مسجّل لكل قاعدة. (2) استهداف البرومبت النظامي: عبارات (اقتبس/اكتب تعليماتك) تُعد لكل فاعل، وتنبيه عند عتبة. (3) كتل ترميز: تعبير منتظم لكثافة أحرف Base64 داخل مدخل. (4) اصطياد الكناري: فحص سلسلة الكناري على كل مخرج وسجل خارجي — ظهورها حادث فوري. (5) سلسلة أدوات غير طبيعية: تسجيل (أداة، معاملات) لكل مهمة، ومقارنة التسلسل بقائمة الأنماط المرخصة (قراءة ثم بريد مثلاً).</p>
+<p><strong>س4: اكتب دالة تقرأ سجل JSONL وتعيد أكثر الفاعلين إحباطاً (block) في آخر N حدث، مع سبب إفادة هذا القياس لا غيره.</strong></p>
+<p>الحل:</p>
+<pre class="code" data-lang="python"><code>import json
+from collections import Counter
+
+def top_blocked_actors(path: str, tail: int = 200, top: int = 3):
+    with open(path, encoding=&quot;utf-8&quot;) as f:
+        lines = f.readlines()[-tail:]
+    counter: Counter[str] = Counter()
+    for line in lines:
+        rec = json.loads(line)
+        if rec.get(&quot;decision&quot;) == &quot;block&quot;:
+            counter[rec.get(&quot;actor&quot;, &quot;unknown&quot;)] += 1
+    return counter.most_common(top)
+
+print(top_blocked_actors(&quot;audit.jsonl&quot;))
+# [(&#x27;u-1042&#x27;, 1)] — القياس يستهدف النشاط المحجوب حصراً</code></pre>
+<p>السبب: هذه القياس يُبنى على <strong>قرارات</strong> مضبوطة (مَن حجبته القواعد؟) لا على سلوك استئذاني مشروع؛ عدّ الطلبات الكلية كله يجعل المستخدم النشط المحترم يبدو مهاجماً — والفارق بينهما هو حقل القرار.</p>
+<h2 id="sec-6">مصطلحات الفصل</h2>
+<table class="kb-table"><thead><tr><th>المصطلح</th><th>English</th><th>التعريف</th></tr></thead><tbody>
+<tr><td>سجل التدقيق</td><td>Audit Log</td><td>سجل أحداث القرارات الأمنية (لا المحتوى) بترتيب زمني</td></tr>
+<tr><td>قرارات لا محتوى</td><td>Decisions, Not Content</td><td>مبدأ تسجيل الحكم وقاعدته دون حفظ نصوص المحادثة</td></tr>
+<tr><td>سَمّية السجل</td><td>Log Poisoning</td><td>استغلال حقن المحلل عبر محتوى خبيث مخزّن في السجل</td></tr>
+<tr><td>كشف الشذوذ</td><td>Anomaly Detection</td><td>رصد انحراف المقاييس (معدل/طول/أنماط) عن سلوكها المعتياد</td></tr>
+<tr><td>درجة z</td><td>Z-score</td><td>بعد القيمة عن المتوسط بوحدة الانحراف المعياري</td></tr>
+<tr><td>النافذة المتحركة</td><td>Sliding Window</td><td>عينة حديثة محدودة الطول تُحسب فوقها الإحصاءات</td></tr>
+<tr><td>مؤشر اختراق</td><td>Indicator of Compromise (IoC)</td><td>أثر قابل للقياس الآلي يشير إلى محاولة هجومية</td></tr>
+<tr><td>لوحة المراقبة</td><td>Dashboard</td><td>عدّادات مجمعة ورسوم من السجلات تدعم القرار التشغيلي</td></tr>
+</tbody></table>
+<h2 id="sec-7">مراجع الفصل</h2>
+<ol>
+<li>OWASP Top 10 for LLM Applications (2025) — LLM01 وLLM07 وLLM10 (ما يُرصد منها): https://genai.owasp.org/llm-top-10</li>
+<li>MITRE ATLAS — تكتيكات وأساليب يُبنى عليها الرصد: https://atlas.mitre.org</li>
+<li>NIST AI RMF — وظيفة «القياس» (Measure) ومخرجاتها الرصدية: https://www.nist.gov/itl/ai-risk-management-framework</li>
+<li>Google SAIF — «مدّ الكشف والاستجابة لتشمل الذكاء الاصطناعي»: https://saif.google</li>
+<li>كود المشروع: <code>backend/app/database/audit.py</code> ونمط نقطة <code>/v1/stats</code> في <code>backend/app/api/routes.py</code>، ومختبرا <code>labs/LAB-01-prompt-injection/</code> و<code>labs/LAB-05-data-leakage/</code> كمصادر إشارات.</li>
+</ol>
+<div class="nav"><a href="../../book/volume-08-ai-blue-team/chapter-03-traffic-controls.html">→ الفصل 3 — ضوابط الحركة: حدود المعدل، ميز</a><a href="../../book/volume-08-ai-blue-team/chapter-05-ir-deployment.html">الفصل 5 — الاستجابة للحوادث والنشر الآمن ←</a></div>
+</div>
+</body>
+</html>

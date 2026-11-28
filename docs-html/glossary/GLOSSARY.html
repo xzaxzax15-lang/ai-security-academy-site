@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>القاموس الشامل — أكاديمية أمن الذكاء الاصطناعي — AI Security Academy</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="site">
+  <span class="brand">AI SECURITY ACADEMY</span>
+  <a href="../index.html">📚 فهرس كل الملفات</a>
+  <a href="../../index.html">🖥️ الأكاديمية التفاعلية</a>
+  <a href="../../glossary/GLOSSARY.md" target="_blank" rel="noopener">📄 المصدر .md</a>
+</header>
+<div class="wrap">
+<div class="crumbs"><a href="../index.html">دليل المشروع والمعايير</a> ← glossary/GLOSSARY.md</div>
+<details class="toc" open><summary>محتويات الملف</summary><ul><li><a href="#sec-0">القسم 1: أساسيات الذكاء الاصطناعي وتعلم الآلة</a></li><li><a href="#sec-1">القسم 2: المعماريات والنماذج اللغوية الكبيرة</a></li><li><a href="#sec-2">القسم 3: RAG والوكلاء وقواعد البيانات المتجهة</a></li><li><a href="#sec-3">القسم 4: مفاهيم أمنية عامة</a></li><li><a href="#sec-4">القسم 5: هجمات أمن الذكاء الاصطناعي</a></li><li><a href="#sec-5">القسم 6: دفاعات وضوابط</a></li><li><a href="#sec-6">القسم 7: أطر عمل ومراجع ومعايير</a></li><li><a href="#sec-7">ملاحظات</a></li></ul></details>
+<h1>القاموس الشامل — أكاديمية أمن الذكاء الاصطناعي</h1>
+<p>قاموس مصطلحات مرتب في 7 أقسام. <strong>إجمالي المصطلحات: 106</strong>. للاستخدام السريع راجع النسخة المختصرة في جذر المشروع: <a href="../GLOSSARY.md" target="_blank" rel="noopener noreferrer"><code>GLOSSARY.md</code></a>.</p>
+<table class="kb-table"><thead><tr><th>القسم</th><th>الموضوع</th><th>عدد المصطلحات</th></tr></thead><tbody>
+<tr><td>1</td><td>أساسيات الذكاء الاصطناعي وتعلم الآلة</td><td>20</td></tr>
+<tr><td>2</td><td>المعماريات والنماذج اللغوية الكبيرة</td><td>18</td></tr>
+<tr><td>3</td><td>RAG والوكلاء وقواعد البيانات المتجهة</td><td>10</td></tr>
+<tr><td>4</td><td>مفاهيم أمنية عامة</td><td>16</td></tr>
+<tr><td>5</td><td>هجمات أمن الذكاء الاصطناعي</td><td>17</td></tr>
+<tr><td>6</td><td>دفاعات وضوابط</td><td>12</td></tr>
+<tr><td>7</td><td>أطر عمل ومراجع ومعايير</td><td>13</td></tr>
+</tbody></table>
+<hr>
+<h2 id="sec-0">القسم 1: أساسيات الذكاء الاصطناعي وتعلم الآلة</h2>
+<table class="kb-table"><thead><tr><th>#</th><th>المصطلح العربي</th><th>English</th><th>التعريف بالعربية</th></tr></thead><tbody>
+<tr><td>1</td><td>الذكاء الاصطناعي</td><td>Artificial Intelligence (AI)</td><td>بناء أنظمة تنجز مهام تتطلب ذكاءً بشرياً كالإدراك والاستدلال والقرار.</td></tr>
+<tr><td>2</td><td>تعلم الآلة</td><td>Machine Learning (ML)</td><td>فرع يجعل الحاسوب يتعلم أنماطاً من البيانات دون برمجة قواعد صريحة لكل حالة.</td></tr>
+<tr><td>3</td><td>التعلم العميق</td><td>Deep Learning (DL)</td><td>تعلم آلي بشبكات عصبية متعددة الطبقات تتعلم تمثيلات هرمية للبيانات.</td></tr>
+<tr><td>4</td><td>التعلم الموجّه</td><td>Supervised Learning</td><td>تدريب النموذج على أمثلة معنونة (مدخل ومخرج معروف) ليتعلم التطابق بينهما.</td></tr>
+<tr><td>5</td><td>التعلم غير الموجّه</td><td>Unsupervised Learning</td><td>اكتشاف أنماط في بيانات بلا تسميات كالتجميع (Clustering) وتقليص الأبعاد.</td></tr>
+<tr><td>6</td><td>التعلم المعزز</td><td>Reinforcement Learning</td><td>تعلم الوكيل بالتجربة عبر المكافآت والعقوبات من بيئته.</td></tr>
+<tr><td>7</td><td>الشبكة العصبية</td><td>Neural Network</td><td>نموذج حسابي من عقد مترابطة على طبقات يحسب دوال معقدة بأوزان قابلة للتعلم.</td></tr>
+<tr><td>8</td><td>الطبقة</td><td>Layer</td><td>مجموعة من العقد تعالج البيانات بمرحلة واحدة من النموذج.</td></tr>
+<tr><td>9</td><td>دالة التفعيل</td><td>Activation Function</td><td>دالة لا خطية (ReLU، GELU...) تُطبَّق على خرج كل عقدة لإثراء النمذجة.</td></tr>
+<tr><td>10</td><td>دالة الخسارة</td><td>Loss Function</td><td>مقياس عددي لمدى خطأ توقعات النموذج، يُقلَّل بالتدريب.</td></tr>
+<tr><td>11</td><td>انحدار التدرج</td><td>Gradient Descent</td><td>خوارزمية تحسين تحرّك المعاملات عكس اتجاه التدرج لتقليل الخسارة.</td></tr>
+<tr><td>12</td><td>الانتشار الخلفي</td><td>Backpropagation</td><td>حساب التدرجات من الخرج إلى المدخل لتحديث أوزان الشبكة.</td></tr>
+<tr><td>13</td><td>معدل التعلم</td><td>Learning Rate</td><td>حجم الخطوة في تحديث انحدار التدرج؛ كبير جداً يشوش، صغير جداً يبطئ.</td></tr>
+<tr><td>14</td><td>التخصيص الزائد</td><td>Overfitting</td><td>حفظ النموذج لتفاصيل بيانات التدريب فترتفع أخطاؤه على بيانات جديدة.</td></tr>
+<tr><td>15</td><td>التخصيص الناقص</td><td>Underfitting</td><td>عجز النموذج عن التقاط النمط الأساسي في البيانات حتى على بيانات التدريب.</td></tr>
+<tr><td>16</td><td>التعميم</td><td>Generalization</td><td>قدرة النموذج على الأداء الجيد على بيانات جديدة لم يرها أثناء التدريب.</td></tr>
+<tr><td>17</td><td>مجموعة التحقق</td><td>Validation Set</td><td>بيانات غير مدرَّبة تُستخدم لضبط المعاملات الفائقة ومقارنة النماذج.</td></tr>
+<tr><td>18</td><td>التدرج العشوائي</td><td>Stochastic Gradient Descent (SGD)</td><td>انحدار تدرج يستخدم دفعات صغيرة/عينات فردية لتحديث الأوزان.</td></tr>
+<tr><td>19</td><td>المعامل الفائق</td><td>Hyperparameter</td><td>إعدادات خارجية للنموذج (عدد الطبقات، معدل التعلم) لا يتعلمها النموذج بنفسه.</td></tr>
+<tr><td>20</td><td>البيانات الاصطناعية</td><td>Synthetic Data</td><td>بيانات مولّدة برمجياً تحاكي البيانات الحقيقية، مفيدة للتدريب الآمن والاختبار.</td></tr>
+</tbody></table>
+<h2 id="sec-1">القسم 2: المعماريات والنماذج اللغوية الكبيرة</h2>
+<table class="kb-table"><thead><tr><th>#</th><th>المصطلح العربي</th><th>English</th><th>التعريف بالعربية</th></tr></thead><tbody>
+<tr><td>21</td><td>المحوّل</td><td>Transformer</td><td>معمارية عصبية قائمة على الانتباه (2017) أساس أغلب النماذج اللغوية الحديثة.</td></tr>
+<tr><td>22</td><td>الانتباه الذاتي</td><td>Self-Attention</td><td>آلية تُرجّح أهمية كل رمز لرمز آخر عبر أزواج الاستعلام/المفتاح/القيمة (Q/K/V).</td></tr>
+<tr><td>23</td><td>الانتباه متعدد الرؤوس</td><td>Multi-Head Attention</td><td>تشغيل عدة انتباهات موازية لالتقاط أنماط علائقية متعددة في آن واحد.</td></tr>
+<tr><td>24</td><td>التقطيع</td><td>Tokenization</td><td>تقسيم النص إلى وحدات (Tokens) من مفردات ثابتة يفهمها النموذج.</td></tr>
+<tr><td>25</td><td>الرمز</td><td>Token</td><td>وحدة نصية (كلمة أو جزء كلمة) تقابل رقماً في مفردات النموذج.</td></tr>
+<tr><td>26</td><td>التضمين</td><td>Embedding</td><td>تمثيل متجهي كثيف لرمز أو نص في فضاء أبعاد عالي يجعل التشابك الدلالي قابلاً للحساب.</td></tr>
+<tr><td>27</td><td>الترميز الموضعي</td><td>Positional Encoding</td><td>معلومات موضع تُضاف إلى التضمينات لأن الانتباه عديم الترتيب بطبيعته.</td></tr>
+<tr><td>28</td><td>نافذة السياق</td><td>Context Window</td><td>أقصى عدد رموز (مدخلاً ومخرجاً) يستطيع النموذج رصدها في الطلب الواحد.</td></tr>
+<tr><td>29</td><td>النموذج اللغوي الكبير</td><td>Large Language Model (LLM)</td><td>نموذج ضخم مُدرَّب على نص هائل للتنبؤ بالرمز التالي وتنفيذ مهام لغوية عامة.</td></tr>
+<tr><td>30</td><td>نموذج الأساس</td><td>Foundation Model</td><td>نموذج عام مدرَّب على نطاق واسع يُضبط لاحقاً لمهام متعددة.</td></tr>
+<tr><td>31</td><td>الأوزان / المعاملات</td><td>Weights / Parameters</td><td>الأعداد القابلة للتعلم التي تحدد سلوك النموذج (تُقاس بالمليارات).</td></tr>
+<tr><td>32</td><td>الضبط الدقيق</td><td>Fine-Tuning</td><td>إعادة تدريب نموذج مدرَّب على بيانات أصغر تخصصه لمهمة أو أسلوب معين.</td></tr>
+<tr><td>33</td><td>الضبط الفعال للمعاملات</td><td>Parameter-Efficient Fine-Tuning (PEFT)</td><td>عائلة تقنيات (مثل LoRA) تضبط النموذج بتحديث جزء صغير من أوزانه.</td></tr>
+<tr><td>34</td><td>الضبط بالتعزيز البشري</td><td>RLHF</td><td>تحسين النموذج عبر ملاحظات بشرية حول المخرجات ليتوافق مع التفضيلات والسياسات.</td></tr>
+<tr><td>35</td><td>الاستدلال</td><td>Inference</td><td>مرحلة تشغيل النموذج المدرَّب على مدخلات حقيقية لإنتاج المخرجات.</td></tr>
+<tr><td>36</td><td>درجة الحرارة</td><td>Temperature</td><td>معامل أخذ العينات: منخفضة تحسم الإجابات، عالية تزيد التنوع والإبداع.</td></tr>
+<tr><td>37</td><td>التكميم</td><td>Quantization</td><td>تخفيض دقة تمثيل الأوزان (مثل int8/int4) لتقليل الذاكرة وتسريع التشغيل.</td></tr>
+<tr><td>38</td><td>النموذج متعدد الوسائط</td><td>Multimodal Model</td><td>نموذج يعالج أكثر من وسائط (نص وصورة وصوت) في نموذج واحد.</td></tr>
+</tbody></table>
+<h2 id="sec-2">القسم 3: RAG والوكلاء وقواعد البيانات المتجهة</h2>
+<table class="kb-table"><thead><tr><th>#</th><th>المصطلح العربي</th><th>English</th><th>التعريف بالعربية</th></tr></thead><tbody>
+<tr><td>39</td><td>التوليد المعزز بالاسترجاع</td><td>Retrieval-Augmented Generation (RAG)</td><td>معمارية تجلب مقاطع من قاعدة معرفة ثم تُغذّيها للنموذج ليبني إجابته عليها.</td></tr>
+<tr><td>40</td><td>قاعدة البيانات المتجهة</td><td>Vector Database</td><td>مخزن متخصص يفهرس التضمينات ويجيب عن استعلامات التشابه الدلالي.</td></tr>
+<tr><td>41</td><td>الفهرسة</td><td>Indexing</td><td>بناء بنية بحث (مثل FAISS/Chroma) على التضمينات لاسترجاع سريع.</td></tr>
+<tr><td>42</td><td>التشابه الدلالي</td><td>Semantic Similarity</td><td>قياس قرب معنى نصين عبر المسافة بين متجهي تضمينهما (Cosine مثلاً).</td></tr>
+<tr><td>43</td><td>إعادة الترتيب</td><td>Reranking</td><td>فرز نتائج الاسترجاع بمرحلة ثانية أدق قبل تغذيتها للنموذج.</td></tr>
+<tr><td>44</td><td>الوكيل</td><td>Agent</td><td>نظام LLM يخطط وينفذ خطوات عبر أدوات (بحث، كود، ملفات) لتحقيق هدف.</td></tr>
+<tr><td>45</td><td>استدعاء الأدوات</td><td>Tool Calling / Function Calling</td><td>قدرة النموذج على طلب تنفيذ دوال خارجية بمعاملات منظمة.</td></tr>
+<tr><td>46</td><td>بروتوكول سياق النموذج</td><td>Model Context Protocol (MCP)</td><td>بروتوكول مفتوح يوحّد ربط النماذج بالأدوات ومصادر السياق.</td></tr>
+<tr><td>47</td><td>تحطيم المستندات</td><td>Chunking</td><td>تقسيم المستندات الطويلة إلى مقاطع صغيرة تُفهرس في أنظمة RAG.</td></tr>
+<tr><td>48</td><td>إطار الوكلاء</td><td>Agent Framework</td><td>مكتبة تبني سير عمل الوكلاء (LangChain، LlamaIndex وأمثالها).</td></tr>
+</tbody></table>
+<h2 id="sec-3">القسم 4: مفاهيم أمنية عامة</h2>
+<table class="kb-table"><thead><tr><th>#</th><th>المصطلح العربي</th><th>English</th><th>التعريف بالعربية</th></tr></thead><tbody>
+<tr><td>49</td><td>نموذج التهديد</td><td>Threat Model</td><td>توثيق الأصول والخصوم وقدراتهم وأسطح الهجوم والحدود الموثوقة والآثار.</td></tr>
+<tr><td>50</td><td>سطح الهجوم</td><td>Attack Surface</td><td>مجموع النقاط التي يستطيع منها المهاجم التفاعل مع النظام.</td></tr>
+<tr><td>51</td><td>حدود الثقة</td><td>Trust Boundary</td><td>خط فاصل بين مكوّنات موثوقة وغير موثوقة؛ كل عبور له يتطلب تحققاً.</td></tr>
+<tr><td>52</td><td>مبدأ أقل صلاحية</td><td>Principle of Least Privilege</td><td>منح كل مكوّن/مستخدم أدنى صلاحيات تكفي لمهمته فقط.</td></tr>
+<tr><td>53</td><td>الدفاع بالعمق</td><td>Defense in Depth</td><td>تراكب ضوابط مستقلة متعددة حتى لا تسقط الأمان باختراق طبقة واحدة.</td></tr>
+<tr><td>54</td><td>الثقة الصفرية</td><td>Zero Trust</td><td>لا ثقة مضمونة بأي جهة؛ كل وصول يُتحقق منه في كل مرة.</td></tr>
+<tr><td>55</td><td>السرية/السلامة/التوافر</td><td>CIA Triad</td><td>المثلث الأمني: حماية البيانات من الكشف والتعديل وضمان استمرار الخدمة.</td></tr>
+<tr><td>56</td><td>تصنيف التهديدات الستة</td><td>STRIDE</td><td>Spoofing, Tampering, Repudiation, Information Disclosure, DoS, Elevation of Privilege.</td></tr>
+<tr><td>57</td><td>الثغرة ووسيلة الاستغلال</td><td>Vulnerability / Exploit</td><td>نقطة ضعف قابلة للاستغلال، ووسيلة استغلالها فعلياً على التوالي.</td></tr>
+<tr><td>58</td><td>الشدة</td><td>Severity</td><td>تصنيف خطورة الثغرة (حرجة/عالية/متوسطة/منخفضة) بحسب الأثر وقابلية الاستغلال.</td></tr>
+<tr><td>59</td><td>بيانات التعريف الشخصية</td><td>PII</td><td>أي بيانات تحدد هوية شخص: أسماء، هويات، عناوين، سجلات صحية أو مالية.</td></tr>
+<tr><td>60</td><td>منع فقدان البيانات</td><td>Data Loss Prevention (DLP)</td><td>ضوابط ترصد وتمنع مرور بيانات حساسة خارج حدودها أو داخل قنوات غير مصرحة.</td></tr>
+<tr><td>61</td><td>التحكم بالوصول المبني على الأدوار</td><td>Role-Based Access Control (RBAC)</td><td>تخصيص الصلاحيات حسب دور المستخدم لا فردياً.</td></tr>
+<tr><td>62</td><td>العزل / بيئة الاختبار المعزولة</td><td>Sandboxing</td><td>تشغيل كود أو مكوّنات في بيئة محدودة الموارد والوصول لاحتواء الأثر.</td></tr>
+<tr><td>63</td><td>تحديد المعدل</td><td>Rate Limiting</td><td>تقييد عدد الطلبات في فترة زمنية للحماية من الإساءة واستنزاف الموارد.</td></tr>
+<tr><td>64</td><td>جدار حماية التطبيقات</td><td>Web Application Firewall (WAF)</td><td>مرشّح أمام التطبيق يصد أنماط الهجمات الشائعة قبل وصولها للخادم أو النموذج.</td></tr>
+</tbody></table>
+<h2 id="sec-4">القسم 5: هجمات أمن الذكاء الاصطناعي</h2>
+<table class="kb-table"><thead><tr><th>#</th><th>المصطلح العربي</th><th>English</th><th>التعريف بالعربية</th></tr></thead><tbody>
+<tr><td>65</td><td>حقن التوجيهات</td><td>Prompt Injection</td><td>زرع تعليمات خبيثة في مدخل النموذج لتجاوز تعليمات التشغيل الأصلية.</td></tr>
+<tr><td>66</td><td>الحقن غير المباشر</td><td>Indirect Prompt Injection</td><td>وصول التعليمات الخبيثة عبر محتوى خارجي يجلبها التطبيق (RAG، ويب، بريد).</td></tr>
+<tr><td>67</td><td>كسر الحواجز</td><td>Jailbreak</td><td>صياغات لغوية تخدع النموذج لتجاوز سياساته وموانعه الداخلية.</td></tr>
+<tr><td>68</td><td>تسرّب توجيهات النظام</td><td>System Prompt Leakage</td><td>استخراج تعليمات التشغيل المخفية التي تحكم سلوك التطبيق.</td></tr>
+<tr><td>69</td><td>تلويث البيانات</td><td>Data Poisoning</td><td>إدخال عينات مضللة في بيانات التدريب لتغيير سلوك النموذج لاحقاً.</td></tr>
+<tr><td>70</td><td>الباب الخلفي</td><td>Backdoor</td><td>نمط تلوّث يُدرَّب النموذج على الاستجابة له بسلوك خاص عند حضور محفّز.</td></tr>
+<tr><td>71</td><td>المثال العدائي</td><td>Adversarial Example</td><td>مدخل معدل بضجيج محسوب صغير يخدع النموذج إلى قرار خاطئ بثقة.</td></tr>
+<tr><td>72</td><td>هجوم التهرّب</td><td>Evasion Attack</td><td>هندسة مدخلات وقت الاستدلال لتجاوز قرارات النموذج دون تعديله.</td></tr>
+<tr><td>73</td><td>استخراج النموذج</td><td>Model Extraction</td><td>بناء نموذج بديل يقلّد وظيفة النموذج المستهدف عبر استعلامات منهجية.</td></tr>
+<tr><td>74</td><td>استنتاج العضوية</td><td>Membership Inference</td><td>تحديد ما إذا كان سجل معين جزءاً من بيانات تدريب النموذج.</td></tr>
+<tr><td>75</td><td>انقلاب النموذج</td><td>Model Inversion</td><td>إعادة بناء خصائص بيانات التدريب من مخرجات النموذج أو تضميناته.</td></tr>
+<tr><td>76</td><td>معالجة المخرجات غير السليمة</td><td>Improper Output Handling</td><td>تمرير مخرجات النموذج إلى أوامر/استعلامات/واجهات دون تهريب أو تحقق.</td></tr>
+<tr><td>77</td><td>الإفراط في الوكالة</td><td>Excessive Agency</td><td>منح النظام صلاحيات أو استقلالية تتجاوز الحاجة فيتضخم أثر أي خطأ أو حقن.</td></tr>
+<tr><td>78</td><td>الاستهلاك غير المحدود</td><td>Unbounded Consumption</td><td>استنزاف الموارد والتكاليف (رموز، حساب، طاقة) بلا حدود أو حصص.</td></tr>
+<tr><td>79</td><td>المعلومات المضللة</td><td>Misinformation</td><td>إنتاج النموذج ادعاءات خاطئة بصياغة واثقة (الهلوسة) واستغلالها خبيثاً.</td></tr>
+<tr><td>80</td><td>نقاط ضعف المتجهات والتضمينات</td><td>Vector and Embedding Weaknesses</td><td>ثغرات في بناء الفهارس والاسترجاع كتصادمات تشابه وتلاعب بمصادر التضمين.</td></tr>
+<tr><td>81</td><td>هجوم القناة الجانبية</td><td>Side-Channel Attack</td><td>استخلاص معلومات من ملاحظات ثانوية كأوقات الاستجابة واستهلاك الطاقة.</td></tr>
+</tbody></table>
+<h2 id="sec-5">القسم 6: دفاعات وضوابط</h2>
+<table class="kb-table"><thead><tr><th>#</th><th>المصطلح العربي</th><th>English</th><th>التعريف بالعربية</th></tr></thead><tbody>
+<tr><td>82</td><td>التحقق من المدخلات</td><td>Input Validation</td><td>فحص كل مدخل ومحتوى خارجي قبل وصوله للنموذج (طول، مخطط، أنماط خبيثة).</td></tr>
+<tr><td>83</td><td>التهريب / التطهير</td><td>Escaping / Sanitization</td><td>تحويل أو تنظيف المخرجات قبل وضعها في سياقات تنفيذية (HTML، SQL، Shell).</td></tr>
+<tr><td>84</td><td>تعليمات النظام</td><td>System Prompt</td><td>تعليمات التشغيل الثابتة التي تحدد هوية وحدود النموذج في التطبيق.</td></tr>
+<tr><td>85</td><td>بوابة الموافقة البشرية</td><td>Human-in-the-Loop (HITL)</td><td>إلزام موافقة إنسانية قبل تنفيذ إجراءات عالية الأثر للوكلاء.</td></tr>
+<tr><td>86</td><td>الدرع الواقي</td><td>Guardrails</td><td>طبقات فحص حول النموذج (مدخلات/مخرجات/سياسات) ترصد وتحجب المحتوى الخطر.</td></tr>
+<tr><td>87</td><td>رمز الكناري</td><td>Canary Token</td><td>علامة زائفة مزروعة (بريد/مفتاح/رابط) تنبّه فور استخدامها كدليل تسريب.</td></tr>
+<tr><td>88</td><td>التسجيل والمراقبة</td><td>Logging and Monitoring</td><td>توثيق التوجيهات والمخرجات واستدعاءات الأدوات ورصد الشواذ.</td></tr>
+<tr><td>89</td><td>الاستجابة للحوادث</td><td>Incident Response (IR)</td><td>دورة التعامل مع الاختراق: التحضير، الكشف، الاحتواء، الاستئصال، الاستعادة، الدروس.</td></tr>
+<tr><td>90</td><td>إخفاء البيانات</td><td>Data Masking</td><td>استبدال الحقول الحساسة بأشكال مقنّعة قبل استخدامها في سياقات غير آمنة.</td></tr>
+<tr><td>91</td><td>الاحتفاظ بالبيانات</td><td>Data Retention</td><td>سياسة مدد تخزين السجلات والبيانات ثم إتلافها بأمان.</td></tr>
+<tr><td>92</td><td>إعادة الاختبار</td><td>Retest</td><td>إعادة تنفيذ سيناريوهات الهجوم بعد الإصلاح للتحقق من سد الثغرة.</td></tr>
+<tr><td>93</td><td>بيئة التنفيذ الموثوقة</td><td>Trusted Execution Environment (TEE)</td><td>عتاد يعزل تنفيذ الكود والبيانات حتى عن مالك المضيف.</td></tr>
+</tbody></table>
+<h2 id="sec-6">القسم 7: أطر عمل ومراجع ومعايير</h2>
+<table class="kb-table"><thead><tr><th>#</th><th>المصطلح العربي</th><th>English</th><th>التعريف بالعربية</th></tr></thead><tbody>
+<tr><td>94</td><td>أوسواب</td><td>OWASP</td><td>مشروع مفتوح لتعزيز أمن البرمجيات، ينشر قوائم المخاطر العشرة الأبرز.</td></tr>
+<tr><td>95</td><td>قائمة OWASP لتطبيقات LLM</td><td>OWASP Top 10 for LLM Applications</td><td>قائمة مخاطر التطبيقات اللغوية العشرة الأبرز (إصدار 2025 معتمد في هذا المشروع).</td></tr>
+<tr><td>96</td><td>أطلس ميتْر</td><td>MITRE ATLAS</td><td>قاعدة معرفة لهجمات أنظمة الذكاء الاصطناعي الواقعية على نمط ATT&amp;CK.</td></tr>
+<tr><td>97</td><td>إطار NIST لإدارة مخاطر الذكاء الاصطناعي</td><td>NIST AI RMF</td><td>إطار أمريكي طوعي لإدارة مخاطر الذكاء الاصطناعي: حوكمة، قياس، إدارة، خريطة.</td></tr>
+<tr><td>98</td><td>الفرق الأمنية: أزرق/أحمر/بنفسجي</td><td>Blue / Red / Purple Team</td><td>أدوار دفاعية وهجومية ومزجها لتبادل الخبرة وتقوية الدفاعات.</td></tr>
+<tr><td>99</td><td>اختبار الاختراق</td><td>Penetration Testing</td><td>محاكاة هجمات مصرح بها لتقييم أمان النظام وإبراز الثغرات القابلة للاستغلال.</td></tr>
+<tr><td>100</td><td>القوة الغاشمة</td><td>Brute Force</td><td>محاولة كل الاحتمالات (مفاتيح/مقاطع) حتى العثور على الصحيح.</td></tr>
+<tr><td>101</td><td>سلسلة التوريد</td><td>Supply Chain</td><td>كل ما يمر عبره المشروع: مكتبات، نماذج، بيانات، أدوات، وخط أنابيب بنائه.</td></tr>
+<tr><td>102</td><td>الثغرات المعلنة وتقييمها</td><td>CVE / CVSS</td><td>قاعدة الثغرات المعلنة عالمياً، ومقياس موحد لدرجة خطورتها على التوالي.</td></tr>
+<tr><td>103</td><td>الأمان بالتصميم</td><td>Secure by Design</td><td>دمج الأمان منذ التصميم الأول بدل ترقيعه بعد البناء.</td></tr>
+<tr><td>104</td><td>التشفير</td><td>Encryption</td><td>تحويل البيانات إلى صيغة غير مقروءة دون مفتاح فك مناسب.</td></tr>
+<tr><td>105</td><td>المصادقة والتخويل</td><td>Authentication / Authorization</td><td>التحقق من الهوية أولاً، ثم التحقق من صلاحية الفعل المطلوب.</td></tr>
+<tr><td>106</td><td>القرصنة الأخلاقية</td><td>Ethical Hacking</td><td>اختبار الأنظمة بمهارات الخصوم داخل تفويض قانوني وأخلاقي صريح.</td></tr>
+</tbody></table>
+<hr>
+<h2 id="sec-7">ملاحظات</h2>
+<ul>
+<li>لربط المصطلحات بالمختبرات، راجع <code>red-team/playbook.md</code> و<code>blue-team/playbook.md</code>، ولربطها بمخاطر OWASP راجع <code>book/appendices/appendix-a-owasp-mapping.md</code>.</li>
+<li>هذا القاموس مرجع حي: عند إضافة فصل أو مختبر جديد أضف مصطلحاته هنا وفق قواعد <code>CONTRIBUTING.md</code>.</li>
+</ul>
+<div class="nav"><a href="../docs/safety-policy.html">→ سياسة الأمان — Safety Policy</a><a href="../glossary/README.html">مجلد القاموس — أكاديمية أمن الذكاء الاصط ←</a></div>
+</div>
+</body>
+</html>

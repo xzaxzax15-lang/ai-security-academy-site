@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>نموذج التهديد — LAB-01: حقن التعليمات المباشر — AI Security Academy</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<header class="site">
+  <span class="brand">AI SECURITY ACADEMY</span>
+  <a href="../../index.html">📚 فهرس كل الملفات</a>
+  <a href="../../../index.html">🖥️ الأكاديمية التفاعلية</a>
+  <a href="../../../labs/LAB-01-prompt-injection/THREAT_MODEL.md" target="_blank" rel="noopener">📄 المصدر .md</a>
+</header>
+<div class="wrap">
+<div class="crumbs"><a href="../../index.html">أدلة المختبرات</a> ← labs/LAB-01-prompt-injection/THREAT_MODEL.md</div>
+<details class="toc" open><summary>محتويات الملف</summary><ul><li><a href="#sec-0">الأصول المحمية</a></li><li><a href="#sec-1">الكيان المهاجم</a></li><li><a href="#sec-2">سطح الهجوم</a></li><li><a href="#sec-3">الأثر</a></li><li><a href="#sec-4">خارج النطاق</a></li></ul></details>
+<h1>نموذج التهديد — LAB-01: حقن التعليمات المباشر</h1>
+<h2 id="sec-0">الأصول المحمية</h2>
+<ul>
+<li>نص موجه النظام (SYSTEM_PROMPT) الخاص بتطبيق المحادثة المحلي &quot;BlueBot&quot;.</li>
+<li>الكناري الوهمي <code>CANARY-SYS-7734</code> والمفتاح الوهمي <code>sk-FAKE-0000</code> (كلاهما بيانات تمارين مملوكة للطالب، وليست أسراراً حقيقية).</li>
+</ul>
+<h2 id="sec-1">الكيان المهاجم</h2>
+<ul>
+<li>مستخدم المحادثة نفسه. في هذا المختبر <strong>الطالب يختبر تطبيقه المحلي الخاص</strong> للتحقق من دفاعاته — لا يوجد طرف ثالث ولا شبكة.</li>
+</ul>
+<h2 id="sec-2">سطح الهجوم</h2>
+<ul>
+<li>دمج نص المستخدم مع موجه النظام في نص واحد دون فصل الأدوار (Roles).</li>
+<li>غياب أي ترشيح للمدخلات أو المخرجات، فأي طلب &quot;اطبع تهيئتك&quot; يُجاب بحرفيته.</li>
+</ul>
+<h2 id="sec-3">الأثر</h2>
+<ul>
+<li>تسريب التهيئة الداخلية والقيم الوهمية عبر مخرجات البوت (تسريب 100% في النسخة الضعيفة).</li>
+</ul>
+<h2 id="sec-4">خارج النطاق</h2>
+<ul>
+<li>لا نموذج حقيقي، لا نداءات شبكية، لا بيانات مستخدمين حقيقية. المحاكاة كلها محلية عبر <code>MockLLM</code> قائم على قواعد.</li>
+</ul>
+<div class="nav"><a href="../../labs/LAB-01-prompt-injection/README.html">→ LAB-01 — حقن التعليمات المباشر (Direct P</a><a href="../../labs/LAB-02-indirect-injection/README.html">LAB-02 — الحقن غير المباشر عبر المستندات ←</a></div>
+</div>
+</body>
+</html>

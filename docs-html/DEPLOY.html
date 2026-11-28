@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DEPLOY.md — انشر الموقع في دقيقة (اختر مساراً واحداً) — AI Security Academy</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site">
+  <span class="brand">AI SECURITY ACADEMY</span>
+  <a href="index.html">📚 فهرس كل الملفات</a>
+  <a href="../index.html">🖥️ الأكاديمية التفاعلية</a>
+  <a href="../DEPLOY.md" target="_blank" rel="noopener">📄 المصدر .md</a>
+</header>
+<div class="wrap">
+<div class="crumbs"><a href="index.html">جذر المشروع</a> ← DEPLOY.md</div>
+<details class="toc" open><summary>محتويات الملف</summary><ul><li><a href="#sec-0">المسار 1 — Netlify Drop (الأسهل، دقيقة واحدة)</a></li><li><a href="#sec-1">المسار 2 — Netlify + GitHub (تحديث تلقائي مع كل تعديل)</a></li><li><a href="#sec-2">المسار 3 — Cloudflare Pages (أسرع شبكة في المنطقة)</a></li><li><a href="#sec-3">المسار 4 — tiiny.host (بلا حساب تقريباً)</a></li><li><a href="#sec-4">ملاحظات الخصوصية (بصدق)</a></li><li><a href="#sec-5">🔁 بعد النشر: التحديث بأمر واحد</a></li></ul></details>
+<h1>DEPLOY.md — انشر الموقع في دقيقة (اختر مساراً واحداً)</h1>
+<blockquote>الحزمة جاهزة: <code>deploy/academy-site.zip</code> (241 ملفاً — كل موقع الأكاديمية) ⚠️ سبب عدم فتح الموقع الحالي: شبكتك تحجب اتصالات GitHub حالياً (DNS يعمل لكن الاتصال بعناوين GitHub محجوب) — الحلول أدناه كلها منصات <strong>مفتوحة من شبكتك</strong> (اختبرناها فعلياً: Netlify 200 · Vercel 200 · tiiny 200 · Codeberg 200).</blockquote>
+<hr>
+<h2 id="sec-0">المسار 1 — Netlify Drop (الأسهل، دقيقة واحدة)</h2>
+<ol>
+<li>افتح https://app.netlify.com → سجّل مجاناً (Google/GitHub/إيميل).</li>
+<li>افتح https://app.netlify.com/drop</li>
+<li><strong>اسحب مجلد</strong> <code>C:\Users\ibb\Desktop\Ai Attacks\website</code> كاملاً إلى الصفحة.</li>
+<li>✅ موقعك حي فوراً على رابط مثل <code>https://random-name.netlify.app</code> — يمكنك تغيير الاسم من Site settings → Change site name (مثال: <code>ai-academy-ibb.netlify.app</code>).</li>
+</ol>
+<p><strong>للتحديث لاحقاً:</strong> كرر السحب، أو اربط المستودع (المسار 2) فيتحدد تلقائياً مع كل push.</p>
+<hr>
+<h2 id="sec-1">المسار 2 — Netlify + GitHub (تحديث تلقائي مع كل تعديل)</h2>
+<ol>
+<li>نفس تسجيل Netlify أعلاه.</li>
+<li>أنشئ Access Token: <strong>User settings → Applications → New access token</strong> → انسخه.</li>
+<li><strong>الصق التوكن لي هنا في المحادثة</strong> — أنشر الموقع فوراً وأجهز لك أوامر التحديث.</li>
+</ol>
+<p>(أو بنفسك: <code>npx netlify-cli deploy --prod --dir &quot;C:\Users\ibb\Desktop\Ai Attacks\website&quot; --auth &lt;TOKEN&gt;</code>)</p>
+<ol>
+<li>لربط التحديث التلقائي مع GitHub: Sites → Add new site → Import an existing project → GitHub → اختر <code>ai-security-academy</code> → Build command: (فارغ) → Publish directory: <code>website</code> → Deploy. بعدها كل <code>git push</code> = نشر تلقائي.</li>
+</ol>
+<blockquote>إعداد جاهز أيضاً: <code>website/netlify.toml</code></blockquote>
+<hr>
+<h2 id="sec-2">المسار 3 — Cloudflare Pages (أسرع شبكة في المنطقة)</h2>
+<ol>
+<li>افتح https://dash.cloudflare.com → سجّل مجاناً.</li>
+<li>Workers &amp; Pages → Create → Pages → <strong>Connect to Git</strong> → GitHub → اسمح بالوصول → اختر <code>ai-security-academy</code>.</li>
+<li>Build command: (فارغ) · Build output directory: <code>/website</code> → Save and Deploy.</li>
+<li>✅ حي على <code>https://ai-security-academy.pages.dev</code> — وسحابات Cloudflare تسحب من GitHub على خوادمها (لا يتأثر بحجب GitHub من شبكتك).</li>
+</ol>
+<p><strong>بديل سريع:</strong> Direct Upload → اسحب مجلد <code>website</code>.</p>
+<blockquote>إعداد جاهز: <code>website/vercel.json</code> (ولـVercel نفس الخطوات من vercel.com).</blockquote>
+<hr>
+<h2 id="sec-3">المسار 4 — tiiny.host (بلا حساب تقريباً)</h2>
+<ol>
+<li>افتح https://tiiny.host → ارفع <code>deploy/academy-site.zip</code> → ✅ حي فوراً (خطة مجانية محدودة).</li>
+</ol>
+<hr>
+<h2 id="sec-4">ملاحظات الخصوصية (بصدق)</h2>
+<ul>
+<li>الاستضافة المجانية = الموقع <strong>مفتوح لمن يملك الرابط</strong>. المحتوى تعليمي دفاعي بلا أسرار (بلا مفاتيح، بلا حلول CTF) — الخطر منخفض.</li>
+<li>لجعله <strong>خاصة بالكامل</strong>: Cloudflare Access (مجاني حتى 50 مستخدماً) أمام الموقع، أو GitHub Pro ثم صفحات خاصة، أو Netlify Pro (Password protection).</li>
+<li>مستودع GitHub الأساسي <strong>خاص</strong> كما طلبت — النشر العام للموقع قراءة فقط ولا يتضمن أكواد المختبرات أو الحلول.</li>
+</ul>
+<h2 id="sec-5">🔁 بعد النشر: التحديث بأمر واحد</h2>
+<pre class="code" data-lang="bash"><code>python scripts/github_publish.py   # يدفع كل تعديلاتك للمستودع الخاص
+python scripts/publish_site.py     # لو ربطت Netlify/Cloudflare بـ GitHub فلا حاجة لهذا</code></pre>
+<div class="nav"><a href="CONTRIBUTING.html">→ دليل المساهمة (CONTRIBUTING) — أكاديمية </a><a href="GLOSSARY.html">قاموس سريع — أهم 40 مصطلحاً ←</a></div>
+</div>
+</body>
+</html>

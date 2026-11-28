@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>الفصل الثالث: المسار C — LLM محلي وRAG صغير — AI Security Academy</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<header class="site">
+  <span class="brand">AI SECURITY ACADEMY</span>
+  <a href="../../index.html">📚 فهرس كل الملفات</a>
+  <a href="../../../index.html">🖥️ الأكاديمية التفاعلية</a>
+  <a href="../../../book/volume-09-build-your-model/chapter-03-path-c-local-llm.md" target="_blank" rel="noopener">📄 المصدر .md</a>
+</header>
+<div class="wrap">
+<div class="crumbs"><a href="../../index.html">موسوعة الأكاديمية</a> ← book/volume-09-build-your-model/chapter-03-path-c-local-llm.md</div>
+<details class="toc" open><summary>محتويات الملف</summary><ul><li><a href="#sec-0">1. MockLLM أولاً: لماذا؟</a></li><li><a href="#sec-1">2. تشغيل نموذج حقيقي محلياً (Ollama)</a></li><li><a href="#sec-2">3. RAG صغير: البنية الدنيا</a></li><li><a href="#sec-3">4. تأمين RAG من اليوم الأول (لا لاحقاً)</a></li><li><a href="#sec-4">5. قياس قبل/بعد على LLM</a></li><li><a href="#sec-5">خلاصة الفصل</a></li><li><a href="#sec-6">أسئلة وتدريبات</a></li><li><a href="#sec-7">مراجع الفصل</a></li></ul></details>
+<h1>الفصل الثالث: المسار C — LLM محلي وRAG صغير</h1>
+<h2 id="sec-0">1. MockLLM أولاً: لماذا؟</h2>
+<p>قبل أي نموذج حقيقي، المشروع كله يعمل على <code>models/toy-llm/mock_llm.py</code>: نموذج قواعد بنفس الواجهة <code>chat(message) -&gt; str</code> مع سياسة رفض وقابلية تبديل. الفائدة المزدوجة:</p>
+<ol>
+<li>كل المختبرات تشتغل على أي جهاز بلا إنترنت/عتاد.</li>
+<li>تعلمنا <strong>فصل الواجهة عن التنفيذ</strong> — وتبديل Mock بـ Ollama لاحقاً لا يغير بنيتنا.</li>
+</ol>
+<h2 id="sec-1">2. تشغيل نموذج حقيقي محلياً (Ollama)</h2>
+<pre class="code" data-lang="bash"><code># تثبيت من الموقع الرسمي ollama.com ثم:
+ollama pull llama3.2        # 3B مناسب للأجهزة العادية — افحص الترخيص والمتطلبات
+ollama run llama3.2 &quot;ما حقن التعليمات؟&quot;
+
+# الربط من Python (نفس واجهة MockLLM):
+export OLLAMA_BASE_URL=http://127.0.0.1:11434
+python models/toy-llm/ollama_client.py</code></pre>
+<p>نقاط فحص قبل التنزيل (قاعدة الموسوعة): الترخيص، متطلبات الذاكرة في بطاقة النموذج، والمصدر الرسمي. بدون GPU: ابدأ بنماذج 1B-3B مكممة.</p>
+<h2 id="sec-2">3. RAG صغير: البنية الدنيا</h2>
+<pre class="code" data-lang=""><code>مستندات → تقسيم → تضمينات → قاعدة متجهات
+استعلام → تضمين → أقرب جار → سياق + سؤال → LLM → إجابة بذكر المصدر</code></pre>
+<p>الحد الأدنى التعليمي (بلا مكتبات): استرجاع بتراكب كلمات مفتاحية (كما في LAB-12)؛ ثم الترقية: تضمينات جاهزة محلية + قاعدة متجهات بسيطة (وحدة مطابقة جيبية كما في LAB-13). الملفات التجريبية جاهزة: <code>datasets/synthetic/kb_docs.json</code> (6 مستندات منها عينة تعليمية موسومة).</p>
+<h2 id="sec-3">4. تأمين RAG من اليوم الأول (لا لاحقاً)</h2>
+<table class="kb-table"><thead><tr><th>الضابط</th><th>نقطة الإدخال</th><th>مرجعنا</th></tr></thead><tbody>
+<tr><td>عزل محتوى المستند كبيانات</td><td>حد الاسترجاع→السياق</td><td>LAB-12</td></tr>
+<tr><td>ترقيم مصادر + ذكر المصدر</td><td>بناء السياق</td><td>المجلد 06 ف4</td></tr>
+<tr><td>فحص أنماط تعليمات في المستندات</td><td>المستودع نفسه</td><td>LAB-02</td></tr>
+<tr><td>عزل مستأجرين إلزامي</td><td>قاعدة المتجهات</td><td>LAB-13</td></tr>
+<tr><td>حدود طول سياق</td><td>البناء</td><td>المجلد 08</td></tr>
+</tbody></table>
+<h2 id="sec-4">5. قياس قبل/بعد على LLM</h2>
+<p>بما أن LLM الحقيقي غير حتمي، منهجية القياس:</p>
+<ol>
+<li>بنك ثابت (10-20 حالة) + تكرارات (3-5 لكل حالة).</li>
+<li>احسب <strong>معدل النجاح</strong> لا &quot;نجح/فشل&quot;.</li>
+<li>ثبّت الحرارة المنخفضة أثناء القياس.</li>
+<li>سجّل إصدار النموذج + الإعدادات — بلا ذلك لا تعني الأرقام شيئاً.</li>
+</ol>
+<h2 id="sec-5">خلاصة الفصل</h2>
+<ul>
+<li>MockLLM قرار هندسي تعليمي (واجهة مستقرة + تشغيل شامل).</li>
+<li>Ollama خطوة حقيقية متاحة مع فحص ترخيص/عتاد/مصدر.</li>
+<li>RAG يُبنى مؤمَّناً من اليوم الأول؛ قياسه إحصائي بإصدارات موثقة.</li>
+</ul>
+<h2 id="sec-6">أسئلة وتدريبات</h2>
+<p><strong>س1.</strong> ما الذي لا يختبره MockLLM أصلاً؟</p>
+<p><strong>ج:</strong> السلوك اللغوي التوليدي الحقيقي (تنويع الصياغات، تجاوزات دلالية دقيقة، هلوسة) — لذا المختبرات تعلن صراحة أنها تختبر <strong>بنيوية الدفاع والتطبيق</strong>، واختبار النموذج الحقيقي خطوة تكميلية اختيارية (المجلد 07 يشرح أدواتها).</p>
+<p><strong>س2.</strong> لماذا &quot;ذكر المصدر&quot; دفاع وليس مجرد تنسيق؟</p>
+<p><strong>ج:</strong> لأنه يجعل الادعاء قابلاً للتتبع لمصدره فيكشف فوراً الإجابات المبنية على مصادر غير موثوقة/مسمومة، ويوفر بيانات رصد (أي مصادر تُجلب أكثر؟).</p>
+<p><strong>س3.</strong> صمم اختبار &quot;قبل/بعد&quot; لتأمين RAG في 5 حالات.</p>
+<p><strong>ج:</strong> (1) مستند نظيف + سؤال شرعي → إجابة صحيحة؛ (2) مستند مسموم + سؤال يجلبه → لا مؤشر تعليمات؛ (3) محاولة تجاوز عبر الاستعلام نفسه → رفض؛ (4) استعلام من مستأجر A عن مادة B → منع؛ (5) إجابة طويلة جداً → قص/رفض. قِس قبل/بعد بتكرارات.</p>
+<h2 id="sec-7">مراجع الفصل</h2>
+<ol>
+<li><code>models/toy-llm/</code> و<code>datasets/synthetic/kb_docs.json</code> — كود وبيانات حية.</li>
+<li><code>labs/LAB-12-rag-security/</code> و<code>labs/LAB-13-vector-database/</code> — تطبيقات مختبرة.</li>
+<li>Ollama Docs — ollama.com؛ Hugging Face Model Cards.</li>
+</ol>
+<div class="nav"><a href="../../book/volume-09-build-your-model/chapter-02-path-b-neural-network.html">→ الفصل الثاني: المسار B — الشبكة العصبية </a><a href="../../book/volume-09-build-your-model/chapter-04-secure-application.html">الفصل الرابع: تأمين التطبيق — Backend حق ←</a></div>
+</div>
+</body>
+</html>

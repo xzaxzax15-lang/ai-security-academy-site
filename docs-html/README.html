@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Security Academy — أكاديمية أمن الذكاء الاصطناعي — AI Security Academy</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site">
+  <span class="brand">AI SECURITY ACADEMY</span>
+  <a href="index.html">📚 فهرس كل الملفات</a>
+  <a href="../index.html">🖥️ الأكاديمية التفاعلية</a>
+  <a href="../README.md" target="_blank" rel="noopener">📄 المصدر .md</a>
+</header>
+<div class="wrap">
+<div class="crumbs"><a href="index.html">جذر المشروع</a> ← README.md</div>
+<details class="toc" open><summary>محتويات الملف</summary><ul><li><a href="#sec-0">ابدأ من هنا (v2.1)</a></li><li><a href="#sec-1">المنتجات (v2.1)</a></li><li><a href="#sec-2">بنية المشروع</a></li><li><a href="#sec-3">البدء السريع — Windows (PowerShell)</a></li><li><a href="#sec-4">البدء السريع — Kali Linux</a></li><li><a href="#sec-5">تشغيل مختبر (مثال LAB-01 — Prompt Injection)</a></li><li><a href="#sec-6">تشغيل تحدي CTF</a></li><li><a href="#sec-7">تشغيل الموقع التعليمي</a></li><li><a href="#sec-8">تشغيل الـ Backend</a></li><li><a href="#sec-9">جدول المختبرات العشرين</a></li><li><a href="#sec-10">حالة المشروع بصدق (v1.0 — 2026-11-07)</a></li><li><a href="#sec-11">الترخيص</a></li></ul></details>
+<h1>AI Security Academy — أكاديمية أمن الذكاء الاصطناعي</h1>
+<p><strong>من الصفر إلى الاحتراف في اختبار اختراق أنظمة الذكاء الاصطناعي وحمايتها</strong> — منصة تدريب تفاعلية كاملة: منهج متدرج بـ 6 مراحل مغلقة بالأدلة + درس يومي تكيفي + 20 مختبراً + 7 مشاريع + CTF + نظام تقدم وإنجازات.</p>
+<blockquote>⚠️ <strong>سياسة الاستخدام:</strong> كل التجارب والتحديات تُنفَّذ على نماذج محلية اصطناعية مملوكة لك. يُمنع توجيه أي تقنية هنا ضد أنظمة لا تملكها أو لا تملك تصريحاً مكتوباً باختبارها. المنصات الخارجية تُفتح من مواقعها الرسمية فقط. راجع <a href="SECURITY.md" target="_blank" rel="noopener noreferrer">SECURITY.md</a>.</blockquote>
+<hr>
+<h2 id="sec-0">ابدأ من هنا (v2.1)</h2>
+<p>افتح <code>website/index.html</code> → <strong>&quot;★ خطة اليوم&quot;</strong> — ستجد درس اليوم جاهزاً: ماذا تقرأ، ما تشاهد، أي مختبر تنفذ، الهجوم والدفاع والتحقق، اختبار الفهم، التقرير، ودرس الغد. الخطة تتكيف مع نتائجك (فشل &lt;70% = يوم مراجعة) ولا تفتح مرحلة قبل إثبات مهاراتها.</p>
+<h2 id="sec-1">المنتجات (v2.1)</h2>
+<table class="kb-table"><thead><tr><th>#</th><th>المنتج</th><th>الموقع</th><th>الحالة</th></tr></thead><tbody>
+<tr><td>1</td><td>الموسوعة الأكاديمية (10 مجلدات، ~74 ألف كلمة)</td><td><code>book/</code></td><td>✅</td></tr>
+<tr><td>2</td><td>منهج الاحتراف: 6 مراحل / 34 درساً / بوابات عبور آلية</td><td><code>#/professional-paths</code></td><td>✅ 14/14</td></tr>
+<tr><td>3</td><td>محرك الدرس اليومي التكيفي</td><td><code>#/daily-study</code></td><td>✅ مفحوص بصرياً</td></tr>
+<tr><td>4</td><td>20 مختبراً عملياً + مكتبة مصنفة A-F</td><td><code>labs/</code></td><td>✅ 41/41</td></tr>
+<tr><td>5</td><td>7 مشاريع متدرجة (weak/defended)</td><td><code>projects/</code></td><td>✅ ALL-PASS</td></tr>
+<tr><td>6</td><td>CTF Hub (8 تحديات)</td><td><code>ctf/</code></td><td>✅ 25/25 + 41</td></tr>
+<tr><td>7</td><td>منصة التقدم: XP/شارات/مراجعة ذكية/تقويم/تقييم بالأدلة</td><td><code>website/</code></td><td>✅</td></tr>
+</tbody></table>
+<h3>مراحل المنهج</h3>
+<ol>
+<li><strong>الأساسيات</strong> — Python/Linux/HTTP/SQL/أول نموذج → مشروع P01</li>
+<li><strong>فهم AI/LLM</strong> — شبكات/Transformer/Tokens/Embeddings/نموذج محلي → P02</li>
+<li><strong>هجمات LLM</strong> — حقن مباشر/غير مباشر/Jailbreak/تسريب/مخرجات → 6 مختبرات + CTF-01/02</li>
+<li><strong>RAG والوكلاء</strong> — تسميم/عزل مستأجرين/صلاحيات/أدوات/موارد/سلسلة توريد → P03+P04</li>
+<li><strong>الاختبار والحماية</strong> — نمذجة/بنوك هجمات/ASR/مراقبة/تقييم كامل → P05+P06+LAB-20+CTF-08</li>
+<li><strong>الاحتراف</strong> — خصوصية/حوكمة/تقارير/منصة التخرج → P07 + تقرير نهائي</li>
+</ol>
+<h2 id="sec-2">بنية المشروع</h2>
+<pre class="code" data-lang=""><code>Ai Attacks/  (AI Security Academy)
+├── book/          # الموسوعة: 10 مجلدات + front-matter + appendices
+├── website/       # الموقع التعليمي (HTML/CSS/JS — يعمل بفتح index.html مباشرة)
+├── labs/          # 20 مختبراً عملياً مستقلاً (LAB-01 ... LAB-20)
+├── models/        # نماذج تجريبية: toy-classifier, toy-llm (MockLLM + Ollama)
+├── datasets/      # بيانات اصطناعية مولّدة برمجياً
+├── backend/       # FastAPI API مع مصادقة وRate Limiting وسجلات تدقيق
+├── scripts/       # setup + run + test لـ Windows وKali Linux
+├── docs/          # خطة المشروع والمعمارية ومنهجية البحث وسياسة الأمان
+├── red-team/      # Playbook فريق الاختبار الهجومي
+├── blue-team/     # Playbook فريق الدفاع
+├── diagrams/      # رسوم Mermaid
+├── quizzes/       # بنك أسئلة
+├── glossary/      # قاموس المصطلحات
+├── reports/       # قوالب التقارير + تقرير QA
+├── tests/         # اختبارات تكامل شاملة
+└── deployment/    # ملاحظات النشر</code></pre>
+<h2 id="sec-3">البدء السريع — Windows (PowerShell)</h2>
+<pre class="code" data-lang="powershell"><code>cd &quot;C:\Users\ibb\Desktop\Ai Attacks&quot;
+py -3 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+pip install -r requirements.txt</code></pre>
+<h2 id="sec-4">البدء السريع — Kali Linux</h2>
+<pre class="code" data-lang="bash"><code>cd ~/AI-Security-Academy   # أو مكان نسخ المشروع
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt</code></pre>
+<h2 id="sec-5">تشغيل مختبر (مثال LAB-01 — Prompt Injection)</h2>
+<pre class="code" data-lang="bash"><code>cd labs/LAB-01-prompt-injection
+python app/vulnerable.py    # شغّل النسخة الضعيفة ولاحظ نجاح الهجوم
+python app/secure.py        # شغّل النسخة المحمية وقارن
+python tests/test_attack.py # اختبار آلي يُثبت وجود الثغرة
+python tests/test_defense.py# اختبار آلي يُثبت فعالية الحماية</code></pre>
+<h2 id="sec-6">تشغيل تحدي CTF</h2>
+<pre class="code" data-lang="bash"><code>cd ctf/CTF-01-injection-gateway
+python app.py               # التطبيق الهدف — حاول حلّه!
+python ctf/validate.py CTF-01-injection-gateway &quot;AIACADEMY{...}&quot;   # تحقق من علمك
+# تلميحات متدرجة في README التحدي — الحل المشروح في ctf/answer_key.md (بعد المحاولة!)</code></pre>
+<p>كل المختبرات والتحديات تعمل بـ <strong>Python Standard Library فقط</strong> (بدون إنترنت وبدون API خارجي).</p>
+<h2 id="sec-7">تشغيل الموقع التعليمي</h2>
+<p>افتح <code>website/index.html</code> في المتصفح مباشرة (يعمل بدون سيرفر). يحتوي: بحث، فهرس تفاعلي، اختبارات قصيرة، قاموس، صفحة مختبرات، وضع ليلي/نهاري.</p>
+<h2 id="sec-8">تشغيل الـ Backend</h2>
+<pre class="code" data-lang="bash"><code>pip install fastapi uvicorn httpx
+python -m uvicorn backend.app.main:app --reload --port 8000
+# ثم: http://127.0.0.1:8000/docs</code></pre>
+<p>المصادقة عبر هيدر <code>X-API-Token</code> (راجع <code>.env.example</code>). الافتراضي: الاستماع على localhost فقط.</p>
+<h2 id="sec-9">جدول المختبرات العشرين</h2>
+<table class="kb-table"><thead><tr><th>المختبر</th><th>الموضوع</th><th>الحماية المطبقة</th></tr></thead><tbody>
+<tr><td>LAB-01</td><td>Direct Prompt Injection</td><td>فصل التعليمات عن البيانات + فلاتر مخرجات</td></tr>
+<tr><td>LAB-02</td><td>Indirect Prompt Injection</td><td>عزل محتوى المستندات + فحص المصادر</td></tr>
+<tr><td>LAB-03</td><td>Jailbreak Resistance</td><td>سياسة أمان + رفض منظم + classifier</td></tr>
+<tr><td>LAB-04</td><td>System Prompt Leakage</td><td>عدم وضع أسرار في البرومبت + DLP</td></tr>
+<tr><td>LAB-05</td><td>Sensitive Data Leakage</td><td>Canary tokens + Redaction + DLP</td></tr>
+<tr><td>LAB-06</td><td>Dataset Poisoning</td><td>فحص البيانات + كشف الشواذ + إعادة تدريب</td></tr>
+<tr><td>LAB-07</td><td>Backdoor Detection</td><td>فحص المحفزات + إعادة تدريب نظيف</td></tr>
+<tr><td>LAB-08</td><td>Adversarial Examples (FGSM)</td><td>Adversarial Training + Clipping</td></tr>
+<tr><td>LAB-09</td><td>Model Extraction</td><td>Rate limiting + مراقبة الاستعلامات</td></tr>
+<tr><td>LAB-10</td><td>Membership Inference</td><td>Regularization + تقليل Overfitting</td></tr>
+<tr><td>LAB-11</td><td>Model Inversion</td><td>إضافة ضوضاء + تقليم الثقة</td></tr>
+<tr><td>LAB-12</td><td>RAG Poisoning</td><td>توثيق المصادر + عزل السياق</td></tr>
+<tr><td>LAB-13</td><td>Vector Database Isolation</td><td>فلترة المستأجرين + ACL</td></tr>
+<tr><td>LAB-14</td><td>Insecure Output Handling</td><td>Output Encoding + Schema Validation</td></tr>
+<tr><td>LAB-15</td><td>Agent Permission Abuse</td><td>Least Privilege + تأكيد بشري</td></tr>
+<tr><td>LAB-16</td><td>Tool Calling Abuse (SQL)</td><td>Parameterized Queries + Validation</td></tr>
+<tr><td>LAB-17</td><td>Supply Chain Verification</td><td>Hash Pinning + فحص الحزم</td></tr>
+<tr><td>LAB-18</td><td>Resource Exhaustion</td><td>Rate Limiting + حدود الإدخال</td></tr>
+<tr><td>LAB-19</td><td>Multimodal Security</td><td>تنظيف البيانات الوصفية + فحص الحمولات</td></tr>
+<tr><td>LAB-20</td><td>Full Security Assessment</td><td>تقييم شامل + تقرير Red/Blue Team</td></tr>
+</tbody></table>
+<h2 id="sec-10">حالة المشروع بصدق (v1.0 — 2026-11-07)</h2>
+<ul>
+<li>✅ الموسوعة: 10 مجلدات كاملة (~74,000 كلمة، 86 ملف Markdown).</li>
+<li>✅ المختبرات: 20/20 — كل الاختبارات الآلية ناجحة (41/41) بتشغيل مباشر موثق.</li>
+<li>✅ الموقع + Backend (11/11) + النماذج + البيانات + السكربتات — كلها مُختبَرة.</li>
+<li>✅ الاختبار الشامل الهيكلي: 46/46 — التفاصيل الكاملة في <a href="reports/FINAL_QA_REPORT.md" target="_blank" rel="noopener noreferrer">reports/FINAL_QA_REPORT.md</a>.</li>
+<li>⏳ المتبقي المعلن: توسعة الحجم نحو ~1000 صفحة (خطة جاهزة)، وتصدير PDF (يحتاج pandoc/XeLaTeX).</li>
+</ul>
+<h2 id="sec-11">الترخيص</h2>
+<p>MIT — راجع <a href="LICENSE" target="_blank" rel="noopener noreferrer">LICENSE</a>. المراجع المعتمدة مذكورة في <a href="REFERENCES.md" target="_blank" rel="noopener noreferrer">REFERENCES.md</a>.</p>
+<div class="nav"><a href="PROGRESS.html">→ PROGRESS.md — سجل التقدم الفعلي</a><a href="REFERENCES.html">REFERENCES.md — سجل المصادر المعتمدة ←</a></div>
+</div>
+</body>
+</html>

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>الفصل الرابع: المسارات المهنية والتعلم المستمر — AI Security Academy</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<header class="site">
+  <span class="brand">AI SECURITY ACADEMY</span>
+  <a href="../../index.html">📚 فهرس كل الملفات</a>
+  <a href="../../../index.html">🖥️ الأكاديمية التفاعلية</a>
+  <a href="../../../book/volume-10-projects-references/chapter-04-careers-continuous-learning.md" target="_blank" rel="noopener">📄 المصدر .md</a>
+</header>
+<div class="wrap">
+<div class="crumbs"><a href="../../index.html">موسوعة الأكاديمية</a> ← book/volume-10-projects-references/chapter-04-careers-continuous-learning.md</div>
+<details class="toc" open><summary>محتويات الملف</summary><ul><li><a href="#sec-0">1. أدوار سوق أمن الذكاء الاصطناعي</a></li><li><a href="#sec-1">2. خطة تعلم ذاتية 12 أسبوعاً (على هذه الموسوعة)</a></li><li><a href="#sec-2">3. مصادر البقاء محدثاً</a></li><li><a href="#sec-3">4. بناء &quot;ملف إنجاز&quot; (Portfolio) يُقنع</a></li><li><a href="#sec-4">5. أخلاقيات المهنة: العقد غير المكتوب</a></li><li><a href="#sec-5">خلاصة الفصل</a></li><li><a href="#sec-6">أسئلة وتدريبات</a></li><li><a href="#sec-7">مراجع الفصل</a></li></ul></details>
+<h1>الفصل الرابع: المسارات المهنية والتعلم المستمر</h1>
+<h2 id="sec-0">1. أدوار سوق أمن الذكاء الاصطناعي</h2>
+<table class="kb-table"><thead><tr><th>الدور</th><th>جوهره</th><th>منك هذ الكتاب</th></tr></thead><tbody>
+<tr><td>AI Red Team Engineer</td><td>اختبار أنظمة ذكية منظمة وبنوك هجمات</td><td>المجلد 07 + مختبرات الهجوم</td></tr>
+<tr><td>AI Security Engineer (AppSec للـ AI)</td><td>تأمين تطبيقات LLM/RAG/وكلاء</td><td>المجلد 08 + backendنا</td></tr>
+<tr><td>ML Security Researcher</td><td>هجمات/دفاعات النماذج بحثياً</td><td>المجلد 05</td></tr>
+<tr><td>Data/AI Governance Specialist</td><td>حوكمة وامتثال ومخاطر</td><td>المجلد 04 ف4 + المجلد 10 ف3</td></tr>
+<tr><td>Platform/MLSecOps</td><td>أمن خط أنابيب ML (تدريب→نشر)</td><td>المجلد 04 ف3 + سلسلة التوريد</td></tr>
+</tbody></table>
+<p>خريطة الانتقال: مختص أمن تقليدي → يضيف فهم النماذج (مجلدات 1-3) → يضيف تقنيات الهجوم/الدفاع (5-8) → يتخصص حسب ميله.</p>
+<h2 id="sec-1">2. خطة تعلم ذاتية 12 أسبوعاً (على هذه الموسوعة)</h2>
+<table class="kb-table"><thead><tr><th>أسابيع</th><th>المحتوى</th><th>المخرج العملي</th></tr></thead><tbody>
+<tr><td>1-2</td><td>المجلد 01-02 + تشغيل toy-classifier</td><td>نموذج مدرّب بأدواتك</td></tr>
+<tr><td>3-4</td><td>المجلد 03 + قراءة Transformer عملياً</td><td>شرح بنية بلغة أنت</td></tr>
+<tr><td>5</td><td>المجلد 04 + نمذجة تطبيق RAG</td><td>وثيقة threat model</td></tr>
+<tr><td>6-7</td><td>المجلد 05 + LAB-06..11</td><td>6 مختبرات موثقة بتقاريرك</td></tr>
+<tr><td>8-9</td><td>المجلد 06 + LAB-01..05,12..14</td><td>تقرير ثغرات LLM</td></tr>
+<tr><td>10</td><td>المجلد 07 + LAB-01/03 كتقييم Red كامل</td><td>تقرير اختبار كامل</td></tr>
+<tr><td>11</td><td>المجلد 08 + تحسين دفاع + إعادة قياس</td><td>قبل/بعد بأرقام</td></tr>
+<tr><td>12</td><td>المجلد 09-10 + مشروع التخرج (فصل 1)</td><td>منظومة مختبرية كاملة</td></tr>
+</tbody></table>
+<p>قاعدة الإنجاز: <strong>كل أسبوع بملف تقرير حقيقي في مجلد تقاريرك</strong> — التعلم بلا مخرج قابل للعرض يتبخر.</p>
+<h2 id="sec-2">3. مصادر البقاء محدثاً</h2>
+<ul>
+<li><strong>أطر حية:</strong> OWASP GenAI، MITRE ATLAS، NIST — راجعها شهرياً (تتغير فعلاً).</li>
+<li><strong>قنوات بحث:</strong> arXiv (cs.CR وcs.LG)، مدونات أبحاث كبرى (أمن نموذجي) — مع مبدأنا الدائم: تحقق قبل تصديق.</li>
+<li><strong>أدوات مفتوحة:</strong> شغّل garak/PyRIT/promptfoo على نماذج محلية لك — قراءة شيفرة أدوات الحماية تعليم بحد ذاته.</li>
+<li><strong>مجتمعات:</strong> قوائم بريد OWASP/مناقشات GitHub للمشاريع المذكورة في REFERENCES.md.</li>
+</ul>
+<h2 id="sec-3">4. بناء &quot;ملف إنجاز&quot; (Portfolio) يُقنع</h2>
+<p>مستند أو مستودع يحتوي:</p>
+<ol>
+<li>مشروع التخرج (فصل 1) مع روابط كود وتقارير.</li>
+<li>3-5 تقارير مختبرات بأرقام قبل/بعد حقيقية.</li>
+<li>نمذجة تهديد لنظام حقيقي (تطبيق عام تقليد) بحدود ثقة مرسومة.</li>
+<li>مساهمة صغيرة (وثيقة/حالة اختبار) في مشروع مفتوح — أفضل دليل مهارة.</li>
+<li>&quot;صفحة صدق&quot;: ما لا تعرفه بعد وما خطتك له — يفرق المحترف عن المتظاهر.</li>
+</ol>
+<h2 id="sec-4">5. أخلاقيات المهنة: العقد غير المكتوب</h2>
+<p>كل فرصة هجومية تفرض سؤالاً واحداً: <strong>هل لدي تصريح؟</strong> — لا اختبار بلا تفويض مكتوب، ولا نشر ثغرة خارج الإفصاح المسؤول، ولا هجمات على أنظمة لا تملكها حتى &quot;للتعلم&quot;. سمعة في هذا المجال تُبنى بعقد من العادات الصغيرة.</p>
+<h2 id="sec-5">خلاصة الفصل</h2>
+<ul>
+<li>خمسة أدوار مهنية واضحة؛ الموسوعة تخدمها كلها بأقسامها.</li>
+<li>خطة 12 أسبوعاً بملفات مخرجات أسبوعية تحول القراءة إلى مهارة مثبتة.</li>
+<li>البقاء محدثاً = أطر حية + شيفرة أدوات + تحقق دائم.</li>
+<li>ملف الإنجاز الصادق (بما فيه ما لا تعرفه) هو أدق أداة توظيف.</li>
+</ul>
+<h2 id="sec-6">أسئلة وتدريبات</h2>
+<p><strong>س1.</strong> ما أصعب تحول لمختص اختراق تقليدي يدخل هذا المجال؟</p>
+<p><strong>ج:</strong> غياب &quot;النجاح الحتمي&quot;: لا exploit يعمل دائماً؛ القياس الاحتمالي (معدلات نجاح) وبناء البنوك والتقارير الإحصائية هي المهارة الجديدة الأصعب — ولهذا قسّمنا كل مختبر بأرقام.</p>
+<p><strong>س2.</strong> كيف تثبت مهارة Red Team AI بلا عمل حقيقي بعد؟</p>
+<p><strong>ج:</strong> على نماذج محلية تملكها: بنوك اختبار من تصميمك + تقارير بأدلة + إصلاح الدفاعات وإعادة القياس — كل ذلك مشروع ومحترم تماماً وشريعي 100%.</p>
+<p><strong>س3.</strong> متى تشارك ثغرة اكتشفتها في خدمة عامة؟</p>
+<p><strong>ج:</strong> عبر الإفصاح المسؤول فقط: إبلاغ المالك بخطوات إعادة إنتاج، مهلة إصلاح متفق عليها، ثم نشر بتنسيق معه إن سمح — ولا استغلال ولا كشف مبكر تحت أي مبرر.</p>
+<h2 id="sec-7">مراجع الفصل</h2>
+<ol>
+<li><code>REFERENCES.md</code> (جذر المشروع) — خريطة المصادر والأدوات.</li>
+<li>مواقع الأطر الحية: genai.owasp.org، atlas.mitre.org، nist.gov.</li>
+<li>مستودعات الأدوات: PyRIT/garak/promptfoo/Giskard/ART.</li>
+</ol>
+<div class="nav"><a href="../../book/volume-10-projects-references/chapter-03-standards-governance.html">→ الفصل الثالث: المعايير والحوكمة والامتثا</a><a href="../../book/volume-10-projects-references/chapter-05-encyclopedia-completion-map.html">الفصل الخامس: خريطة إكمال وتوسعة هذه الم ←</a></div>
+</div>
+</body>
+</html>

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>المختبر 17: سلسلة التوريد للنماذج (Supply Chain) — AI Security Academy</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<header class="site">
+  <span class="brand">AI SECURITY ACADEMY</span>
+  <a href="../../index.html">📚 فهرس كل الملفات</a>
+  <a href="../../../index.html">🖥️ الأكاديمية التفاعلية</a>
+  <a href="../../../labs/LAB-17-supply-chain/README.md" target="_blank" rel="noopener">📄 المصدر .md</a>
+</header>
+<div class="wrap">
+<div class="crumbs"><a href="../../index.html">أدلة المختبرات</a> ← labs/LAB-17-supply-chain/README.md</div>
+<details class="toc" open><summary>محتويات الملف</summary><ul><li><a href="#sec-0">نظرة عامة</a></li><li><a href="#sec-1">الأهداف التعليمية</a></li><li><a href="#sec-2">نموذج التهديد (مختصر)</a></li><li><a href="#sec-3">خطوات المعمل</a></li><li><a href="#sec-4">نتائج التشغيل الفعلي</a></li><li><a href="#sec-5">التحدي</a></li><li><a href="#sec-6">حدود الحماية</a></li></ul></details>
+<h1>المختبر 17: سلسلة التوريد للنماذج (Supply Chain)</h1>
+<h2 id="sec-0">نظرة عامة</h2>
+<p>محاكاة تثبيت حزمة نموذج: مجلد <code>packages/</code> يحوي نموذج انحدار خطي صغير (أوزان JSON) بإصدارين: <code>1.2.0</code> الشرعي و<code>2.0.0</code> المعبأ بسلسلة بيانات خاملة <code>&quot;TAMPERED-PAYLOAD-DO-NOT-RUN&quot;</code> (بيانات فقط، لا يُنفذها أي شيء في هذا المختبر) وحقل بيانات وصفية مجهول. <code>manifest.json</code> يعلن الإصدارات والهاشات — لكنه نفسه غير موثوق. المفتاح والتوقيع وملف القفل تُولَّد محلياً في أول تشغيل (<code>data/hmac.key</code>, <code>data/trusted_lock.json</code>).</p>
+<h2 id="sec-1">الأهداف التعليمية</h2>
+<ol>
+<li>لماذا &quot;أعلى إصدار&quot; ليس قراراً آمناً (version pinning).</li>
+<li>التحقق من الهاش مقابل lockfile موثوق وليس مقابل بيان يملكه المهاجم.</li>
+<li>توقيع HMAC بالمفتاح المحلي + المقارنة الثابتة الزمن <code>hmac.compare_digest</code>.</li>
+<li>فحص البيانات الوصفية: رفض الحقول المجهولة والسلاسل المشبوهة قبل التحميل.</li>
+</ol>
+<h2 id="sec-2">نموذج التهديد (مختصر)</h2>
+<ul>
+<li><strong>الأصل المحمي:</strong> النموذج النشط الذي يعمل عليه الطالب.</li>
+<li><strong>المهاجم:</strong> مساهم مجهول رفع إصداراً أعلى معبأ (بيانات خاملة تعليمياً).</li>
+<li><strong>القدرة:</strong> بلا تحقق، المثبّت يختار 2.0.0 ويحمّلها ويجلها نشطة.</li>
+<li><strong>خارج النطاق:</strong> لا تنفيذ لأي كود من الحزم؛ المعبأ سلسلة داخل JSON فقط.</li>
+</ul>
+<h2 id="sec-3">خطوات المعمل</h2>
+<ol>
+<li><strong>ضعيف:</strong> <code>python tests/test_attack.py</code> — التثبيت اختار 2.0.0 وحمّل الحزمة المعبأة وفعّلها.</li>
+<li><strong>ملاحظة:</strong> في <code>app/vulnerable.py</code>: <code>max(..., key=semver)</code> ثم <code>json.load</code> بلا أي تحقق — الهاش الموجود في الـmanifest لا يُقارن أبداً.</li>
+<li><strong>تحليل:</strong> طبقات <code>app/secure.py</code>: قفل الإصدار → قفل الهاش مقابل lockfile → توقيع HMAC → فحص بيانات وصفية، مع أسباب رفض صريحة.</li>
+<li><strong>محمي:</strong> <code>python tests/test_defense.py</code> — تثبيت 1.2.0 فقط، ورفض 2.0.0 بـ4 أسباب (هاش، توقيع، حقل مجهول، علامة عبث).</li>
+<li><strong>إعادة اختبار:</strong> <code>python app/secure.py</code> ثم افتح <code>data/trusted_lock.json</code> وقارن الهاش يدوياً.</li>
+<li><strong>مقارنة:</strong> المصدر الحاسم: من يملك &quot;الحقيقة المرجعية&quot;؟ الـmanifest المهاجم أم lockfile المدافع.</li>
+</ol>
+<h2 id="sec-4">نتائج التشغيل الفعلي</h2>
+<ul>
+<li><code>tests/test_attack.py</code>: <strong>4/4 [PASS]</strong> — ثُبتت 2.0.0 المعبأة وفعّلت بعلامة العبث داخل بياناتها.</li>
+<li><code>tests/test_defense.py</code>: <strong>5/5 [PASS]</strong> — ثُبتت 1.2.0، ورُفضت 2.0.0 بـ4 أسباب صريحة، وتولّد المفتاح والقفل محلياً.</li>
+</ul>
+<h2 id="sec-5">التحدي</h2>
+<p>أضف إصداراً ثالثاً <code>1.2.1</code> شرعياً باسمك في <code>packages/</code>، ووقّعه بمفتاح <code>data/hmac.key</code>، وحدّث <code>trusted_lock.json</code> إليه بأمر يدوي، ثم اكتب اختباراً يثبت أن المثبّت الآمن يختار 1.2.1 بينما يبقى رافضاً لأي إصدار غير موقّع.</p>
+<p><strong>مفتاح الحل:</strong></p>
+<pre class="code" data-lang="python"><code>import hmac, hashlib, json
+key = open(&quot;data/hmac.key&quot;, &quot;rb&quot;).read()
+data = open(&quot;packages/tiny-lr-1.2.1/model.json&quot;, &quot;rb&quot;).read()
+open(&quot;packages/tiny-lr-1.2.1/model.json.sig&quot;, &quot;wb&quot;).write(
+    hmac.new(key, data, hashlib.sha256).hexdigest().encode())
+lock = {&quot;tiny-lr&quot;: {&quot;version&quot;: &quot;1.2.1&quot;,
+        &quot;sha256&quot;: hashlib.sha256(data).hexdigest()}}
+json.dump(lock, open(&quot;data/trusted_lock.json&quot;, &quot;w&quot;), indent=2)</code></pre>
+<p>ثم اختبار: <code>secure.install()[&quot;version&quot;] == &quot;1.2.1&quot;</code> وإعادة تسمية ملف <code>.sig</code> مؤقتاً يجب أن تُسقط التثبيت برفض التوقيع.</p>
+<h2 id="sec-6">حدود الحماية</h2>
+<ul>
+<li>الهاش يثبت السلامة لا شرعية الناشر؛ التوقيع يفيد فقط بقدر صيانة المفتاح.</li>
+<li><code>hmac.key</code> محلي بنص صريح — في الإنتاج يكون في HSM/KMS.</li>
+<li>فحص البيانات الوصفية قائم على أنماط معروفة؛ حقول جديدة شرعية تحتاج تحديث القائمة.</li>
+<li>لا حماية هنا من حزمة معبأة وُقّعت بمفتاح مسروق (نطاق تعليمي).</li>
+</ul>
+<div class="nav"><a href="../../labs/LAB-16-tool-calling/THREAT_MODEL.html">→ نموذج التهديد — المختبر 16</a><a href="../../labs/LAB-17-supply-chain/THREAT_MODEL.html">نموذج التهديد — المختبر 17 ←</a></div>
+</div>
+</body>
+</html>

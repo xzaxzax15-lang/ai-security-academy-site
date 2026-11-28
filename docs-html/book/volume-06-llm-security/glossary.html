@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>قاموس مصطلحات المجلد السادس — أمن LLM والذكاء التوليدي — AI Security Academy</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<header class="site">
+  <span class="brand">AI SECURITY ACADEMY</span>
+  <a href="../../index.html">📚 فهرس كل الملفات</a>
+  <a href="../../../index.html">🖥️ الأكاديمية التفاعلية</a>
+  <a href="../../../book/volume-06-llm-security/glossary.md" target="_blank" rel="noopener">📄 المصدر .md</a>
+</header>
+<div class="wrap">
+<div class="crumbs"><a href="../../index.html">موسوعة الأكاديمية</a> ← book/volume-06-llm-security/glossary.md</div>
+
+<h1>قاموس مصطلحات المجلد السادس — أمن LLM والذكاء التوليدي</h1>
+<blockquote><strong>سلسلة: أكاديمية أمن الذكاء الاصطناعي</strong> | آخر تحديث: 2026-11-07</blockquote>
+<p>قاموس مرجعي يجمع مصطلحات المجلد السادس ومقابلاتها الإنجليزية وتعريفاتها المختصرة، مرتبة وفق بنود OWASP Top 10 for LLM Applications 2025. للتعريفات الموسعة، راجع الفصول المرتبطة.</p>
+<table class="kb-table"><thead><tr><th>المصطلح</th><th>English</th><th>التعريف</th></tr></thead><tbody>
+<tr><td>حقن البرومبت</td><td>Prompt Injection (LLM01)</td><td>إدراج تعليمات خبيثة في مدخلات النموذج لتجاوز تعليمات المطوّر (الفصل 1)</td></tr>
+<tr><td>حقن مباشر</td><td>Direct Prompt Injection</td><td>حقن يرسله المستخدم في رسالته مباشرة (الفصل 1)</td></tr>
+<tr><td>حقن غير مباشر</td><td>Indirect Prompt Injection</td><td>حقن يصل عبر محتوى خارجي يجلب التطبيق تلقائياً (الفصل 1)</td></tr>
+<tr><td>نافذة السياق</td><td>Context Window</td><td>المساحة النصية الواحدة التي تُدمج فيها التعليمات والبيانات — جذر الاختلاط (الفصل 1)</td></tr>
+<tr><td>محددات</td><td>Delimiters</td><td>وسوم تسييج تُميّز البيانات عن التعليمات؛ تخفيف لا حماية (الفصل 1)</td></tr>
+<tr><td>عدن كهربائي</td><td>Canary Token</td><td>رمز فريد يُزرع في السياق أو البرومبت لكشف التسريب (الفصلان 1 و2)</td></tr>
+<tr><td>تجاوز</td><td>Jailbreak</td><td>إقناع النموذج بتوليد محتوى مخالف لسياساته عبر تأطير الطلب (الفصل 2)</td></tr>
+<tr><td>برومبت النظام</td><td>System Prompt</td><td>نص التعليمات التشغيلية المحدد لسلوك التطبيق (الفصل 2)</td></tr>
+<tr><td>تسريب برومبت النظام</td><td>System Prompt Leakage (LLM07)</td><td>استخراج تعليمات النظام مباشرة أو غير مباشرة (الفصل 2)</td></tr>
+<tr><td>تمثيل بالأدوار</td><td>Roleplay</td><td>تقنية تأطير تجعل النموذج يمثل شخصية تتجاوز القيود (الفصل 2)</td></tr>
+<tr><td>ترميز</td><td>Encoding</td><td>نقل الطلب بصياغة مشفرة أو معكوسة لتفادي الفلاتر السطحية (الفصل 2)</td></tr>
+<tr><td>الرفض المنظم</td><td>Structured Refusal</td><td>رسالة رفض قياسية قصيرة بلا تفاصيل السياسة، مع بديل آمن (الفصل 2)</td></tr>
+<tr><td>فحص المخرجات</td><td>Data Loss Prevention (DLP)</td><td>فرز آلي للمخرجات يلتقط الأنماط الحساسة قبل العرض (الفصلان 2 و3)</td></tr>
+<tr><td>الإفصاح الحساس</td><td>Sensitive Information Disclosure (LLM02)</td><td>ظهور بيانات شخصية أو سرية في مخرجات النموذج (الفصل 3)</td></tr>
+<tr><td>التعامل غير الآمن مع المخرجات</td><td>Improper Output Handling (LLM05)</td><td>تمرير مخرجات النموذج لأنظمة هابطة دون تحقق فيتحقق حقن (الفصل 3)</td></tr>
+<tr><td>الترميز السياقي</td><td>Contextual Encoding</td><td>ترميز المخرجات وفق سياق العرض وقت الاستخدام (الفصل 3)</td></tr>
+<tr><td>الاستعلامات المعاملة</td><td>Parameterized Queries</td><td>فصل بنية الاستعلام عن بياناته؛ إلزامي لأي قناة SQL (الفصل 3)</td></tr>
+<tr><td>تحقق المخطط</td><td>Schema Validation</td><td>فحص بنية المخرجات ونطاقاتها قبل أي استخدام وظيفي (الفصلان 3 و5)</td></tr>
+<tr><td>سياسة أمان المحتوى</td><td>Content Security Policy (CSP)</td><td>رؤوس تقيّد مصادر السكربتات لتقليل أثر XSS (الفصل 3)</td></tr>
+<tr><td>التوليد المعزز بالاسترجاع</td><td>RAG (Retrieval-Augmented Generation)</td><td>نمط يُسند الجواب على مقاطع مسترجعة من قاعدة معرفة (الفصل 4)</td></tr>
+<tr><td>قاعدة بيانات متجهية</td><td>Vector Database</td><td>مخزن يمثل المستندات بمتجهات ويسترجع الأقرب تشابهاً (الفصل 4)</td></tr>
+<tr><td>التمثيل المتجهي</td><td>Embedding</td><td>تحويل النص إلى متجه رقمي يجسد التشابه الدلالي (الفصل 4)</td></tr>
+<tr><td>التشابه الكسري</td><td>Cosine Similarity</td><td>مقياس قرب بين متجهين؛ أساس اختيار الاسترجاع (الفصل 4)</td></tr>
+<tr><td>تسميم RAG</td><td>RAG Poisoning (LLM08)</td><td>زرع محتوى في رأس المعرفة ليؤثر على الأجوبة (الفصل 4)</td></tr>
+<tr><td>تسريب بين المستأجرين</td><td>Cross-tenant Leakage</td><td>وصول مستأجر لمقاطع مستأجر آخر بغياب فلترة إلزامية (الفصل 4)</td></tr>
+<tr><td>ذاكرة الوكيل</td><td>Agent Memory</td><td>تخزين دائم عبر الجلسات قابل للتسميم ويحتاج عزلاً (الفصل 4)</td></tr>
+<tr><td>ترقيم المصادر</td><td>Source Citation</td><td>إلزام الجواب بالاستناد المرقّم للمقاطع المسترجعة (الفصلان 4 و6)</td></tr>
+<tr><td>فلترة الاستعلام</td><td>Query-level Filtering</td><td>تطبيق شروط المستأجر والصلاحية داخل استعلام الفهرس (الفصل 4)</td></tr>
+<tr><td>الوكالة الزائدة</td><td>Excessive Agency (LLM06)</td><td>منح النموذج وظائف أو صلاحيات أو استقلالية تتجاوز حاجة المهمة (الفصل 5)</td></tr>
+<tr><td>استدعاء الأدوات</td><td>Tool Calling / Function Calling</td><td>آلية يطلب بها النموذج تنفيذ إجراء بوسائط بنيوية (الفصل 5)</td></tr>
+<tr><td>الحقن عبر الوسائط</td><td>Argument Injection</td><td>توجيه النموذج لاستدعاء أداة شرعية بوسائط خبيثة (الفصل 5)</td></tr>
+<tr><td>بروتوكول سياق النموذج</td><td>MCP (Model Context Protocol)</td><td>بروتوكول مفتوح يوحّد ربط النماذج بالأدوات والبيانات (الفصل 5)</td></tr>
+<tr><td>تظليل الأدوات</td><td>Tool Shadowing</td><td>عرض أداة باسم يشابه أداة موثوقة لجذب الاختيار (الفصل 5)</td></tr>
+<tr><td>أقل صلاحية</td><td>Least Privilege</td><td>الحد الأدنى من الصلاحيات لكل مكوّن ومهمة (الفصل 5)</td></tr>
+<tr><td>تأكيد بشري</td><td>Human-in-the-loop</td><td>موافقة صريحة تعرض ما سينفذ قبل الإجراءات ذات الأثر (الفصل 5)</td></tr>
+<tr><td>العزل</td><td>Sandbox</td><td>بيئة تنفيذ معزولة بحدود شبكة ونظام ملفات منفصلة (الفصل 5)</td></tr>
+<tr><td>سلسلة توريد LLM</td><td>LLM Supply Chain (LLM03)</td><td>مخاطر النماذج والبيانات والمنصات والمكونات الخارجية (الفصل 6)</td></tr>
+<tr><td>تسميم الضبط الدقيق</td><td>Fine-tuning Data Poisoning (LLM04)</td><td>زرع عينات في بيانات الضبط لتعليم النموذج سلوكاً مزروعاً (الفصل 6)</td></tr>
+<tr><td>الهلوسة</td><td>Hallucination</td><td>توليد محتوى محتملاً إحصائياً غير صادق (الفصل 6)</td></tr>
+<tr><td>المعلومات المضللة</td><td>Misinformation (LLM09)</td><td>اعتماد التطبيق على مخرجات النموذج المضللة كوقائع (الفصل 6)</td></tr>
+<tr><td>الاستهلاك غير المحدود</td><td>Unbounded Consumption (LLM10)</td><td>استنزاف موارد الاستدلال والتكلفة بإساءة أو حرمان (الفصل 6)</td></tr>
+<tr><td>السحب الوظيفي</td><td>Functional Model Extraction</td><td>استنساخ وظيفة النموذج عبر استعلامات واسعة (الفصل 6)</td></tr>
+<tr><td>حاوية الرموز</td><td>Token Bucket</td><td>آلية تحديد معدل برموز تُعبَّأ بمعدل ثابت (الفصل 6)</td></tr>
+<tr><td>حصة الاستهلاك</td><td>Usage Quota</td><td>حد كمي للاستخدام لكل حساب أو واجهة (الفصل 6)</td></tr>
+<tr><td>الإسناد بالاسترجاع</td><td>Grounded Generation</td><td>إلزام الجواب بمصادر مسترجعة مرقّمة قابلة للمراجعة (الفصل 6)</td></tr>
+<tr><td>جرد المكونات</td><td>Component Inventory</td><td>سجل محدث لكل نموذج ومكتبة وإضافة مستخدمة (الفصل 6)</td></tr>
+</tbody></table>
+<div class="nav"><a href="../../book/volume-06-llm-security/chapter-06-supplychain-consumption.html">→ الفصل السادس — سلسلة التوريد والتسميم وا</a><a href="../../book/volume-06-llm-security/references.html">مراجع المجلد السادس — أمن LLM والذكاء ال ←</a></div>
+</div>
+</body>
+</html>

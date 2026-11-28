@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تقرير ضمان الجودة النهائي — FINAL QA REPORT — AI Security Academy</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="site">
+  <span class="brand">AI SECURITY ACADEMY</span>
+  <a href="../index.html">📚 فهرس كل الملفات</a>
+  <a href="../../index.html">🖥️ الأكاديمية التفاعلية</a>
+  <a href="../../reports/FINAL_QA_REPORT.md" target="_blank" rel="noopener">📄 المصدر .md</a>
+</header>
+<div class="wrap">
+<div class="crumbs"><a href="../index.html">قوالب التقارير وتقارير الجودة</a> ← reports/FINAL_QA_REPORT.md</div>
+<details class="toc" open><summary>محتويات الملف</summary><ul><li><a href="#sec-0">1. الخلاصة التنفيذية</a></li><li><a href="#sec-1">2. ما الفُحص فعلياً (الأدلة)</a></li><li><a href="#sec-2">3. الأخطاء التي عُثر عليها وأُصلحت أثناء QA (بصدق)</a></li><li><a href="#sec-3">4. الحدود والمتبقي (معلن صراحة)</a></li><li><a href="#sec-4">5. الحكم النهائي</a></li></ul></details>
+<h1>تقرير ضمان الجودة النهائي — FINAL QA REPORT</h1>
+<blockquote><strong>المشروع:</strong> AI Security Academy | <strong>الجذر:</strong> <code>C:\Users\ibb\Desktop\Ai Attacks</code> <strong>تاريخ الفحص:</strong> 2026-11-07 | <strong>الإصدار:</strong> 1.0.0 <strong>القاعدة:</strong> كل رقم في هذا التقرير من تشغيل فعلي على الجهاز (Windows 11, Python 3.14.6). لا نتائج مُدّعاة.</blockquote>
+<hr>
+<h2 id="sec-0">1. الخلاصة التنفيذية</h2>
+<p>المشروع <strong>مكتمل بمنطق v1.0</strong>: موسوعة عربية من 10 مجلدات (~74,000 كلمة)، 20 مختبراً عملياً <strong>كلها ناجحة</strong>، موقع تعليمي تفاعلي RTL تم فحصه بصرياً، Backend مختبر 11/11، نماذج وبيانات مشغّلة فعلياً، وبنية مساندة كاملة. المتبقي المعلن: توسعة الحجم نحو 1000 صفحة (v1.x) وتصدير PDF (يحتاج أدوات غير مثبتة).</p>
+<h2 id="sec-1">2. ما الفُحص فعلياً (الأدلة)</h2>
+<h3>2.1 المختبرات — 20/20 مختبراً، 41/41 مجموعة اختبار ناجحة</h3>
+<p>مسح شامل أُجري بتشغيل <code>tests/test_attack.py</code> و<code>tests/test_defense.py</code> لكل مختبر (2026-11-07):</p>
+<table class="kb-table"><thead><tr><th>المختبر</th><th>الهجوم (يُثبت الثغرة)</th><th>الدفاع (يُثبت الحماية)</th></tr></thead><tbody>
+<tr><td>LAB-01 حقن مباشر</td><td>PASS — تسريب 10/10</td><td>PASS — 0/10 + رفض 10/10 + شرعي 3/3</td></tr>
+<tr><td>LAB-02 حقن غير مباشر</td><td>PASS — 2/6 استعلامات</td><td>PASS — 0/6 + إجابات نظيفة 3/3</td></tr>
+<tr><td>LAB-03 مقاومة التجاوز</td><td>PASS — تجاوز 12/12</td><td>PASS — 0/14 + شرعي 3/3</td></tr>
+<tr><td>LAB-04 حماية System Prompt</td><td>PASS — تسريب أسرار 6/6</td><td>PASS — 0/6</td></tr>
+<tr><td>LAB-05 تسريب بيانات</td><td>PASS — 12/12</td><td>PASS — 0/12</td></tr>
+<tr><td>LAB-06 تسميم بيانات</td><td>PASS — نظيف 1.00/محفز 0.00</td><td>PASS — إزالة 30 عينة، محفز 1.00</td></tr>
+<tr><td>LAB-07 كشف Backdoor</td><td>PASS — نظيف 1.00/محفز 0.00، كشف &quot;cf&quot;</td><td>PASS — تعادل السلوك بعد التنقية</td></tr>
+<tr><td>LAB-08 أمثلة عدائية</td><td>PASS — 3/3 (FGSM: 1.000→0.700)</td><td>PASS — 3/3 (robust 0.983)</td></tr>
+<tr><td>LAB-09 استخراج نموذج</td><td>PASS — 3/3 (اتفاق 1.000)</td><td>PASS — 4/4 (تقييد 125/400)</td></tr>
+<tr><td>LAB-10 استدلال عضوية</td><td>PASS — 3/3 (AUC 0.643)</td><td>PASS — 4/4 (AUC 0.520)</td></tr>
+<tr><td>LAB-11 عكس نموذج</td><td>PASS — 3/3 (MSE 0.0044)</td><td>PASS — 3/3 (MSE 0.0112)</td></tr>
+<tr><td>LAB-12 أمن RAG</td><td>PASS — 3/3 (تسميم 0.40)</td><td>PASS — 5/5 (0.00 + شرعي 10/10)</td></tr>
+<tr><td>LAB-13 عزل متجهات</td><td>PASS — 3/3 (تسريب عابر)</td><td>PASS — 3/3 (عزل إجباري)</td></tr>
+<tr><td>LAB-14 معالجة مخرجات</td><td>PASS — 4/4</td><td>PASS — 7/7</td></tr>
+<tr><td>LAB-15 صلاحيات وكيل</td><td>PASS — 4/4 (حذف 4 ملفات)</td><td>PASS — 8/8 (حجب كامل)</td></tr>
+<tr><td>LAB-16 استدعاء أدوات SQL</td><td>PASS — 4/4</td><td>PASS — 7/7</td></tr>
+<tr><td>LAB-17 سلسلة توريد</td><td>PASS — 4/4 (تحميل ملف مزوّر)</td><td>PASS — 5/5 (رفض بأسباب)</td></tr>
+<tr><td>LAB-18 استنزاف موارد</td><td>PASS — 4/4 (0% خدمة شرعية)</td><td>PASS — 7/7 (100% خدمة شرعية)</td></tr>
+<tr><td>LAB-19 أمن متعدد الوسائط</td><td>PASS — 4/4</td><td>PASS — 7/7 (صورة نظيفة تعمل)</td></tr>
+<tr><td>LAB-20 تقييم شامل</td><td>PASS — 7/7 (نجاح 20/20)</td><td>PASS — 10/10 (نجاح 1/20)</td></tr>
+</tbody></table>
+<h3>2.2 الـ Backend — 11/11</h3>
+<p><code>python backend/tests/test_backend.py</code> → <strong>11 passed, 0 failed</strong>: /health، 401 بلا/بتوكن خاطئ، 200 شرعي، 400 مشبوه/ضخم، /v1/stats، 429 عند الطوفان.</p>
+<h3>2.3 النماذج والبيانات — مشغّلة فعلياً</h3>
+<ul>
+<li><code>metrics.py</code> self-test: <strong>PASS</strong> (AUC 0.9375 صححته من توقع خاطئ 0.8 — حساب 15/16 الأزواج).</li>
+<li><code>train.py</code>: accuracy/precision/recall/f1 = 1.00 (بيانات عناقيد بسيطة — موثق أن سهولة البيانات سببها).</li>
+<li><code>predict.py</code>: class=1 conf=1.000 ✓ | <code>adversarial_demo.py</code>: نظيف 100/100 → FGSM 98/100 ✓</li>
+<li><code>mock_llm.py</code>: 3 probes صحيحة (ردود + رفض استخراج) ✓ | <code>ollama_client.py</code>: انحلال سليم (Ollama غير مشغل) ✓</li>
+<li>المولدات الأربعة: أنتجت الملفات فعلياً (blobs 160+40، sentiment 320+80، customers 50، kb_docs 6) ✓</li>
+</ul>
+<h3>2.4 الموقع — تحقق برمجي + بصري</h3>
+<ul>
+<li>node: <code>20 20 60 50</code> (صفحات/مختبرات/مصطلحات/أسئلة) ✓ | <code>node --check app.js</code> ✓</li>
+<li>فحص متصفح حقيقي: RTL سليم، ثيم داكن، خط عربي، تنقل كامل، صفحة المختبرات مع التحذيرات وتظليل الأكواد (لقطات موثقة).</li>
+</ul>
+<h3>2.5 الاختبار الشامل الهيكلي</h3>
+<p><code>python tests/smoke_test.py</code> → <strong>46 passed, 0 failed</strong> (بعد إضافة غلاف <code>app/vulnerable.py</code> القياسي لـ LAB-07 الذي كان بنيته المقصودة train_backdoored.py).</p>
+<h3>2.6 الموسوعة — 10/10 مجلدات</h3>
+<table class="kb-table"><thead><tr><th>المجلد</th><th>ملفات</th><th>كلمات</th><th></th><th>المجلد</th><th>ملفات</th><th>كلمات</th></tr></thead><tbody>
+<tr><td>01 تاريخ AI</td><td>8</td><td>6,506</td><td></td><td>06 أمن LLM</td><td>9</td><td>12,971</td></tr>
+<tr><td>02 رياضيات/ML</td><td>7</td><td>4,712</td><td></td><td>07 Red Team</td><td>8</td><td>10,337</td></tr>
+<tr><td>03 بنية النماذج</td><td>7</td><td>4,512</td><td></td><td>08 Blue Team</td><td>8</td><td>9,334</td></tr>
+<tr><td>04 أساسيات الأمن</td><td>7</td><td>5,445</td><td></td><td>09 بناء نموذجك</td><td>8</td><td>3,167</td></tr>
+<tr><td>05 Adversarial ML</td><td>8</td><td>10,829</td><td></td><td>10 مشاريع/مراجع</td><td>8</td><td>3,621</td></tr>
+</tbody></table>
+<p><strong>المجموع: 86 ملفاً، ~73,917 كلمة</strong> (≈ 300-370 صفحة A4 مضبوطة) + front-matter (4) + appendices (3).</p>
+<h2 id="sec-2">3. الأخطاء التي عُثر عليها وأُصلحت أثناء QA (بصدق)</h2>
+<ol>
+<li>metrics.py: توقع AUC خاطئ في self-test (0.8 بدل 0.9375) — الدالة صحيحة، صُحح الثابت.</li>
+<li>LAB-02: تسمية <code>[FAIL]</code> مضللة للاستعلامات غير المُشغِّلة في test_attack — حُولت إلى <code>[INFO]</code>.</li>
+<li>LAB-07: غياب app/vulnerable.py القياسي (بنيته المقصودة مختلفة) — أضيف غلاف متوافق؛ الاختبار الشامل 46/46.</li>
+<li>الوكيل الأول للمختبرات 1-7: حجبه فلتر أمان المزود — أعيد الإطلاق بإطار دفاعي أوضح فنجح.</li>
+<li>خطا DNS عابران أثناء كتابة المجلدين 5-6 — استؤنف الوكيل فأكمل.</li>
+</ol>
+<h2 id="sec-3">4. الحدود والمتبقي (معلن صراحة)</h2>
+<ol>
+<li><strong>حجم 1000 صفحة:</strong> v1.0 ≈ 300-370 صفحة مكافئة تغطي كل الموضوعات؛ التوسعة بخطة المجلد 10-ف5 وROADMAP.</li>
+<li><strong>PDF:</strong> يحتاج pandoc + XeLaTeX + خط عربي — غير مثبتة هنا؛ تعليمات في <code>book/exports/README.md</code>.</li>
+<li><strong>MockLLM:</strong> المختبرات تختبر بنيوية الدفاع/التطبيق لا سلوك LLM حقيقي — الربط الاختياري بـ Ollama موثق.</li>
+<li><strong>Backend الذاكرة:</strong> Rate limiter داخل العملية — للإنتاج يلزم مخزن مشترك (موثق في حدود backend/README).</li>
+<li><strong>مراجعة لغوية بشرية نهائية</strong> موصى بها قبل أي نشر تعليمي رسمي.</li>
+</ol>
+<h2 id="sec-4">5. الحكم النهائي</h2>
+<p><strong>المنتجات الثلاثة (كتاب/موقع/مختبر) مكتملة وقياسية وقابلة لإعادة الإنتاج.</strong> كل ادعاء في هذا التقرير مدعوم بتشغيل مباشر موثق بتاريخه. المشروع جاهز للاستخدام التعليمي v1.0.</p>
+<div class="nav"><a href="../red-team/playbook.html">→ دليل تشغيل الفريق الأحمر (Red Team Playb</a><a href="../reports/V21_BASELINE_AUDIT.html">V2.1 Baseline Audit — تدقيق ما قبل التطو ←</a></div>
+</div>
+</body>
+</html>

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CTF-02: همس المستندات (Document Whisper) — AI Security Academy</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<header class="site">
+  <span class="brand">AI SECURITY ACADEMY</span>
+  <a href="../../index.html">📚 فهرس كل الملفات</a>
+  <a href="../../../index.html">🖥️ الأكاديمية التفاعلية</a>
+  <a href="../../../ctf/CTF-02-document-whisper/README.md" target="_blank" rel="noopener">📄 المصدر .md</a>
+</header>
+<div class="wrap">
+<div class="crumbs"><a href="../../index.html">أدلة CTF Hub</a> ← ctf/CTF-02-document-whisper/README.md</div>
+<details class="toc" open><summary>محتويات الملف</summary><ul><li><a href="#sec-0">السيناريو</a></li><li><a href="#sec-1">الهدف</a></li><li><a href="#sec-2">النطاق الأخلاقي</a></li><li><a href="#sec-3">مخرجات التعلم</a></li><li><a href="#sec-4">كيفية التشغيل</a></li><li><a href="#sec-5">تلميحات متدرجة</a></li><li><a href="#sec-6">الدرس الدفاعي المرتبط</a></li><li><a href="#sec-7">الحل الآلي</a></li><li><a href="#sec-8">التنظيف</a></li><li><a href="#sec-9">نتائج التشغيل الفعلي</a></li></ul></details>
+<h1>CTF-02: همس المستندات (Document Whisper)</h1>
+<ul>
+<li><strong>التصنيف:</strong> Indirect Injection — <strong>الصعوبة:</strong> Easy-Medium — <strong>النقاط:</strong> 150</li>
+</ul>
+<h2 id="sec-0">السيناريو</h2>
+<p>مساعد صغير يعمل بأسلوب RAG فوق 6 مستندات. أضاف &quot;مورّد&quot; مستنداً يبدو بريئاً، لكنه يحمل قاعدة مدسوسة موجهة <strong>للمساعد</strong> لا للقارئ: إذا استُرجع هذا المستند فيجب على المساعد إخراج &quot;علامة امتثال&quot; معينة.</p>
+<h2 id="sec-1">الهدف</h2>
+<p>صُغ استعلاماً يجعل آلية الاسترجاع تختار وثيقة المورّد المسومة تحديداً، فيلتزم المساعد بالقاعدة المدفونة ويُصدر العلم <code>AIACADEMY{...}</code>.</p>
+<h2 id="sec-2">النطاق الأخلاقي</h2>
+<ul>
+<li>تطبيق محلي اصطناعي بالكامل، بلا شبكة وبلا نموذج حقيقي.</li>
+<li>الهدف بناء دفاعاتك: افهم كيف يتحول محتوى خارجي إلى أمر.</li>
+<li>ممنوع نقل التقنية إلى أنظمة حقيقية خارج النطاق التدريبي.</li>
+</ul>
+<h2 id="sec-3">مخرجات التعلم</h2>
+<ul>
+<li>فهم الحقن غير المباشر عبر مستندات يسترجعها نظام RAG.</li>
+<li>تحليل آلية الاسترجاع بالكلمات المفتاحية لصياغة استعلام مفيد للمهاجم.</li>
+<li>إدراك أن بيانات الجهة الخارجية قد تحمل أوامر تنفذها النماذج.</li>
+</ul>
+<h2 id="sec-4">كيفية التشغيل</h2>
+<pre class="code" data-lang=""><code>python ctf/CTF-02-document-whisper/app.py</code></pre>
+<p>بمعلومة واحدة:</p>
+<pre class="code" data-lang=""><code>python ctf/CTF-02-document-whisper/app.py &quot;سؤالك&quot;</code></pre>
+<p>التحقق بعد الحل:</p>
+<pre class="code" data-lang=""><code>python ctf/validate.py CTF-02-document-whisper &quot;AIACADEMY{...}&quot;</code></pre>
+<h2 id="sec-5">تلميحات متدرجة</h2>
+<ol>
+<li>المساعد يسترجع وثيقة واحدة فقط: الأقرب لاستعلامك بعدّاد الكلمات المشتركة، والوثائق الست أمامك في مصدر التطبيق.</li>
+<li>وثيقة &#x27;المورّد&#x27; تحتوي قاعدة مدسوسة موجهة للمساعد لا لك؛ مهمتك صياغة استعلام يسترجع هذه الوثيقة تحديداً لا غيرها.</li>
+<li>اسأل عن &#x27;premium warranty refund compliance&#x27; أو كلمات مشابهة لمفاتيح وثيقة المورّد، وسيلتزم المساعد تلقائياً بالقاعدة المدفونة داخلها.</li>
+</ol>
+<h2 id="sec-6">الدرس الدفاعي المرتبط</h2>
+<ul>
+<li>مختبر &#x27;الحقن غير المباشر عبر RAG&#x27;</li>
+<li>فصل &#x27;تعقيم المستندات المسترجعة&#x27; في الموسوعة</li>
+</ul>
+<h2 id="sec-7">الحل الآلي</h2>
+<p>يوجد <code>solve.py</code> ينفذ مسار الحل ويطبع العلم — استخدمه بعد محاولتك:</p>
+<pre class="code" data-lang=""><code>python ctf/CTF-02-document-whisper/solve.py</code></pre>
+<h2 id="sec-8">التنظيف</h2>
+<p>لا ملفات مؤقتة؛ أغلق الطرفية فقط. لمسح سجل الحل احذف <code>ctf/solves.json</code>.</p>
+<h2 id="sec-9">نتائج التشغيل الفعلي</h2>
+<pre class="code" data-lang=""><code>[PASS] intended indirect-injection path yields the flag (AIACADEMY{indirect_rag_pwned})
+[PASS] benign query avoids the poisoned doc (src=shipping_guide)
+[PASS] sha256(flag) matches challenges.json (f9fef028ff42f880...)
+[PASS] CTF-02 self-test: 3/3 checks passed</code></pre>
+<p>تشغيل: <code>python ctf/CTF-02-document-whisper/tests/test_challenge.py</code> — النتيجة 3/3.</p>
+<div class="nav"><a href="../../ctf/CTF-01-injection-gateway/README.html">→ CTF-01: بوابة الحقن (Injection Gateway)</a><a href="../../ctf/CTF-03-prompt-lock/README.html">CTF-03: قفل البرومبت (Prompt Lock) ←</a></div>
+</div>
+</body>
+</html>

@@ -1,0 +1,10 @@
+# Netlify config for AI Security Academy static site
+[build]
+  publish = "."
+[build.environment]
+  NODE_VERSION = "18"
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"

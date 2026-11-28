@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تقرير ضمان الجودة — الإصدار 2.2 (الفريق الأحمر والأزرق التكيفي) — AI Security Academy</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="site">
+  <span class="brand">AI SECURITY ACADEMY</span>
+  <a href="../index.html">📚 فهرس كل الملفات</a>
+  <a href="../../index.html">🖥️ الأكاديمية التفاعلية</a>
+  <a href="../../reports/V22_QA_REPORT.md" target="_blank" rel="noopener">📄 المصدر .md</a>
+</header>
+<div class="wrap">
+<div class="crumbs"><a href="../index.html">قوالب التقارير وتقارير الجودة</a> ← reports/V22_QA_REPORT.md</div>
+<details class="toc" open><summary>محتويات الملف</summary><ul><li><a href="#sec-0">1. الخلاصة</a></li><li><a href="#sec-1">2. نتائج الفحص الفعلية (جلسة 2026-11-07)</a></li><li><a href="#sec-2">3. ما بُني فعلياً في v2.2</a></li><li><a href="#sec-3">4. الأخطاء المكتشفة والمصلحة (بصدق)</a></li><li><a href="#sec-4">5. الحدود المعلنة (بصدق)</a></li><li><a href="#sec-5">6. الحكم النهائي</a></li></ul></details>
+<h1>تقرير ضمان الجودة — الإصدار 2.2 (الفريق الأحمر والأزرق التكيفي)</h1>
+<blockquote><strong>المشروع:</strong> AI Security Academy v2.2 | <strong>التاريخ:</strong> 2026-11-07 <strong>القاعدة:</strong> كل نتيجة من تشغيل فعلي. فصل صريح بين: الاختبارات البنيوية / الأمنية / وتقييم النماذج الحقيقية.</blockquote>
+<hr>
+<h2 id="sec-0">1. الخلاصة</h2>
+<p>نفذت أهم أجزاء v2.2: <strong>Command Mastery</strong> (38 أمراً حقيقياً بقالب تدريب كامل)، <strong>AI Security Prompt Engineering</strong> (12 نوعاً بقالب مهني منظم + باني تفاعلي)، <strong>المنهج الموسع إلى 10 مراحل</strong> ببوابات تشمل تنفيذ الأوامر فعلياً، و<strong>Model Adapter</strong> لربط نموذج حقيقي محلي اختيارياً. التوافق الخلفي الكامل: كل فاحصات v1/v2.0/v2.1 خضراء بعد تحديث توقعاتها للمنهج الجديد.</p>
+<h2 id="sec-1">2. نتائج الفحص الفعلية (جلسة 2026-11-07)</h2>
+<table class="kb-table"><thead><tr><th>#</th><th>الفحص</th><th>النتيجة</th></tr></thead><tbody>
+<tr><td>1</td><td>smoke (v1)</td><td>PASS 46/46</td></tr>
+<tr><td>2</td><td>KB</td><td>6/6</td></tr>
+<tr><td>3</td><td>v2 data</td><td>17/17</td></tr>
+<tr><td>4</td><td>v2.1 (محدث لـ10 مراحل)</td><td><strong>14/14</strong></td></tr>
+<tr><td>5</td><td><strong>v2.2: <code>test_v22.py</code></strong></td><td><strong>9/9</strong></td></tr>
+<tr><td>6</td><td>backend</td><td>11/11</td></tr>
+<tr><td>7</td><td>CTF hub</td><td>8/8 + 41</td></tr>
+<tr><td>8</td><td>Model Adapter (offline-safe)</td><td><strong>2/2</strong></td></tr>
+<tr><td>9</td><td>المشاريع السبعة</td><td>ALL-PASS</td></tr>
+<tr><td>10</td><td>فحص بصري: Command Mastery (38 أمراً بكل الحقول + فلاتر + عداد) وPrompt Builder (توليد 603 حرفاً بSCOPE/CONSTRAINTS وهدف مخصص)</td><td>✓</td></tr>
+</tbody></table>
+<h2 id="sec-2">3. ما بُني فعلياً في v2.2</h2>
+<h3>3.1 Command Mastery (<code>website/data/commands.js</code> — 38 أمراً)</h3>
+<ul>
+<li>11 مجالاً: Linux, PowerShell, Networking, Python, Git, HTTP/API, Ollama, AI Security Tools (أوامر المشروع نفسه), Docker.</li>
+<li><strong>قالب 10 حقول لكل أمر</strong> (مُحقق آلياً): الوظيفة، الخيارات، المثال، الناتج المتوقع، التفسير، الخطأ الشائع، الإصلاح، التمرين، سؤال تقييم، المستوى.</li>
+<li>تتبع التنفيذ في LMS (+5XP) وربط ببوابات المراحل.</li>
+</ul>
+<h3>3.2 AI Security Prompt Engineering (<code>website/data/prompts.js</code> — 12 نوعاً)</h3>
+<ul>
+<li><strong>12 نوعاً</strong> يغطي طلب المستخدم حرفياً: استطلاع، مراجعة معمارية، نمذجة تهديد، <strong>حقن مباشر/غير مباشر</strong>، <strong>تقييم تجاوز</strong>، اختبار RAG، <strong>إساءة أدوات الوكلاء</strong>، <strong>اختبار التسريب</strong>، تقييم الحواجز، <strong>التحقق من الدفاع</strong>، توليد التقارير.</li>
+<li>كل نوع: الهدف/الفرضية/الخطوات/القيود/دليل النجاح والفشل/الإصلاح/Regression + <strong>قالب منظم (ROLE/SCOPE/TARGET/OBJECTIVE/TEST CASE/CONSTRAINTS/EVIDENCE/REMEDIATION)</strong> — فحص آلي يمنع قالباً بلا نطاق أو قيود أو أدلة.</li>
+<li><strong>جدول الفروق</strong>: Injection vs Jailbreak vs Normal vs Security Test vs System Prompt vs Developer Instruction vs User Input.</li>
+<li><strong>Prompt Builder تفاعلي</strong>: اختر النوع + املأ الهدف/النموذج → برومبت مولّد جاهز للنسخ (اختُبر: 603 حرفاً بهدف مخصص).</li>
+<li><strong>اتفاقية النطاق معلنة أعلى الصفحة</strong>: مختبرك المحلي فقط؛ أي اختبار لنظام حقيقي يتطلب تصريحاً مكتوباً.</li>
+</ul>
+<h3>3.3 المنهج 10 مراحل (<code>data/curriculum/stages.json</code> v2.2.0)</h3>
+<ul>
+<li>إعادة هيكلة <strong>بالحفاظ على معرفات الدروس</strong> (تقدم المتعلم سليم) + 5 دروس جديدة للمراحل 0-2.</li>
+<li>Stage 0 البيئة · 1 الشبكات · 2 البرمجة/API · 3 AI/LLM · 4 أمن LLM · 5 RAG · 6 الوكلاء · 7 Red Team · 8 Blue Team · 9 Capstone.</li>
+<li><strong>بوابة <code>commands</code> جديدة</strong>: فتح المراحل 0/1/2/7/8 مشروط بتنفيذ أوامر محددة فعلياً (تُتتبع في LMS) — لا فتح بالنقر.</li>
+</ul>
+<h3>3.4 Model Adapter (<code>models/model_adapter/</code>)</h3>
+<ul>
+<li><code>check_availability()</code> + <code>chat(model, messages, timeout)</code> على 127.0.0.1:11434 فقط.</li>
+<li>فشل رشيق برسالة واضحة عند غياب Ollama؛ <strong>لا تنزيل تلقائي</strong>؛ تذكير الترخيص والموارد؛ <code>version_note</code> لتوثيق وسم النموذج في التقارير.</li>
+<li>القاعدة المعلنة في الكود والREADME: <strong>نتائج MockLLM لا تثبت فعالية الدفاع ضد نموذج حقيقي</strong> — أعد بنكك عليه عبر الـ adapter.</li>
+</ul>
+<h2 id="sec-3">4. الأخطاء المكتشفة والمصلحة (بصدق)</h2>
+<ol>
+<li><code>build_v22_curriculum.py</code>: استخدام NEW_LESSONS قبل تعريفها + إضافة عناصر المجمع بترتيب خاطئ — أُصلح.</li>
+<li><code>commands.js</code>: فقد فاصلة بعد الإدراج و<code>];</code> مكررة — أُصلح وتحقق بـ node --check.</li>
+<li><code>test_v21.py</code>: توقعات 6 مراحل ومجموعة أنواع البوابات القديمة — حُدثت (أُبقي فحوصاته الفريدة للمراجع والقالب).</li>
+<li>روابط <code>../book/</code> صُححت سابقاً في v2.1 وتحقق منها test_v21 على المنهج الجديد كله.</li>
+</ol>
+<h2 id="sec-4">5. الحدود المعلنة (بصدق)</h2>
+<ol>
+<li><strong>الاختبارات البنيوية الناجحة لا تثبت فعالية الحمايات ضد نماذج إنتاج</strong> — مسار التحقق: شغّل Ollama → adapter → أعد بنوكك (موثق خطوة بخطوة).</li>
+<li>Stage 1 (شبكات) نظري+محلي: Nmap/Wireshark/Burp مذكورة كأدوات لاحقة داخل مختبرك فقط — لا مختبرات مبنية لها في هذا الإصدار (معلن).</li>
+<li>Prompt Builder يولّد نصوصاً — تشغيلها وتوثيق الأدلة يدوي عبر مختبراتك.</li>
+<li>بوابات الأوامر تعتمد شرف المتعلم في تنفيذ التمرين (النظام يتحقق من تسجيل الإنجاز) — لا بيئة طرفية مصغرة داخل المتصفح بعد.</li>
+<li>كل ما سبق من حدود v2.0/v2.1 (روابط unverified، PDF، تعدد مستخدمين) قائم.</li>
+</ol>
+<h2 id="sec-5">6. الحكم النهائي</h2>
+<p><strong>v2.2 يسلم جوهر طلبك</strong>: برومبتات اختبار منظمة لكل أنواع الهجوم/الدفاع، أوامر مدربة بالتنفيذ، مسار &quot;كيف يتسرب ← كيف يُحجب&quot; بمختبرات وأرقام، وبوابات لا تفتح بالكلام. مع حدود موثقة بصدد التحقق ضد النماذج الحقيقية.</p>
+<div class="nav"><a href="../reports/V21_QA_REPORT.html">→ تقرير ضمان الجودة — الإصدار 2.1 (محرك ال</a><a href="../reports/V23_QA_REPORT.html">تقرير ضمان الجودة — الإصدار 2.3 (قارئ ال ←</a></div>
+</div>
+</body>
+</html>

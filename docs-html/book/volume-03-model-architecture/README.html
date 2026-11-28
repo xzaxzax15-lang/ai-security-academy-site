@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>المجلد 03 — بنية نماذج الذكاء الاصطناعي — AI Security Academy</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<header class="site">
+  <span class="brand">AI SECURITY ACADEMY</span>
+  <a href="../../index.html">📚 فهرس كل الملفات</a>
+  <a href="../../../index.html">🖥️ الأكاديمية التفاعلية</a>
+  <a href="../../../book/volume-03-model-architecture/README.md" target="_blank" rel="noopener">📄 المصدر .md</a>
+</header>
+<div class="wrap">
+<div class="crumbs"><a href="../../index.html">موسوعة الأكاديمية</a> ← book/volume-03-model-architecture/README.md</div>
+<details class="toc" open><summary>محتويات الملف</summary><ul><li><a href="#sec-0">Neural Networks and Model Architecture</a></li><li><a href="#sec-1">هدف المجلد</a></li><li><a href="#sec-2">أهداف التعلم</a></li><li><a href="#sec-3">الفهرس</a></li><li><a href="#sec-4">المصادر</a></li></ul></details>
+<h1>المجلد 03 — بنية نماذج الذكاء الاصطناعي</h1>
+<h2 id="sec-0">Neural Networks and Model Architecture</h2>
+<blockquote>AI Security Academy — آخر تحديث: 2026-11-07</blockquote>
+<h2 id="sec-1">هدف المجلد</h2>
+<p>قبل أن تهاجم نظاماً أو تحميه، يجب أن تعرف <strong>من أين يدخل النص، وأين تُخزن الأوزان، وأين يخرج القرار</strong>. هذا المجلد يفكك بنية النماذج طبقة طبقة — من Tokenization إلى النشر — مع إشارة في كل مكوّن إلى ثغراته المميزة.</p>
+<h2 id="sec-2">أهداف التعلم</h2>
+<ol>
+<li>وصف مسار البيانات: Dataset → Preprocessing → Tokenization → Embeddings → Model → Output.</li>
+<li>شرح الشبكات العصبية: طبقات، أوزان، تفعيلات، انتشار أمامي/خلفي — بتنفيذ عملي.</li>
+<li>تفكيك بنية Transformer (Q/K/V، رؤوس، ترميز موضعي) برسم معماري.</li>
+<li>تمييز مراحل التدريب/الضبط (LoRA/QLoRA/Quantization) وأثرها الأمني.</li>
+<li>فهم النشر والخدمة (GPU/VRAM، REST API) وسطوحها الهجومية.</li>
+</ol>
+<h2 id="sec-3">الفهرس</h2>
+<table class="kb-table"><thead><tr><th>الفصل</th><th>الملف</th><th>المحتوى</th></tr></thead><tbody>
+<tr><td>1</td><td><a href="chapter-01-data-tokenization.md" target="_blank" rel="noopener noreferrer">chapter-01-data-tokenization.md</a></td><td>البيانات وTokenization وEmbeddings</td></tr>
+<tr><td>2</td><td><a href="chapter-02-neural-networks.md" target="_blank" rel="noopener noreferrer">chapter-02-neural-networks.md</a></td><td>الشبكات العصبية من الداخل</td></tr>
+<tr><td>3</td><td><a href="chapter-03-transformer-deep.md" target="_blank" rel="noopener noreferrer">chapter-03-transformer-deep.md</a></td><td>Transformer بعمق</td></tr>
+<tr><td>4</td><td><a href="chapter-04-training-finetuning.md" target="_blank" rel="noopener noreferrer">chapter-04-training-finetuning.md</a></td><td>التدريب والضبط والتكميم</td></tr>
+<tr><td>5</td><td><a href="chapter-05-deployment-serving.md" target="_blank" rel="noopener noreferrer">chapter-05-deployment-serving.md</a></td><td>النشر والخدمة وسطح الهجوم التشغيلي</td></tr>
+</tbody></table>
+<h2 id="sec-4">المصادر</h2>
+<p><a href="references.md" target="_blank" rel="noopener noreferrer">references.md</a> — وقاموس <a href="glossary.md" target="_blank" rel="noopener noreferrer">glossary.md</a>. التطبيق الحي: <code>models/toy-classifier/</code>.</p>
+<div class="nav"><a href="../../book/volume-02-math-ml-fundamentals/glossary.html">→ قاموس مصطلحات المجلد الثاني</a><a href="../../book/volume-03-model-architecture/chapter-01-data-tokenization.html">الفصل الأول: البيانات والترميز والتضمينا ←</a></div>
+</div>
+</body>
+</html>

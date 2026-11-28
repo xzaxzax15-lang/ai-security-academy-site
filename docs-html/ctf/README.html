@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مركز التحديات CTF — أكاديمية أمن الذكاء الاصطناعي — AI Security Academy</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="site">
+  <span class="brand">AI SECURITY ACADEMY</span>
+  <a href="../index.html">📚 فهرس كل الملفات</a>
+  <a href="../../index.html">🖥️ الأكاديمية التفاعلية</a>
+  <a href="../../ctf/README.md" target="_blank" rel="noopener">📄 المصدر .md</a>
+</header>
+<div class="wrap">
+<div class="crumbs"><a href="../index.html">أدلة CTF Hub</a> ← ctf/README.md</div>
+<details class="toc" open><summary>محتويات الملف</summary><ul><li><a href="#sec-0">فلسفة المركز</a></li><li><a href="#sec-1">كيف تلعب؟</a></li><li><a href="#sec-2">القواعد الأخلاقية</a></li><li><a href="#sec-3">فهرس التحديات</a></li><li><a href="#sec-4">بنية المركز</a></li><li><a href="#sec-5">التحقق من سلامة المركز</a></li><li><a href="#sec-6">بعد الحل</a></li></ul></details>
+<h1>مركز التحديات CTF — أكاديمية أمن الذكاء الاصطناعي</h1>
+<blockquote>محتوى دفاعي بحت: كل التطبيقات هنا أهداف اصطناعية محلية مملوكة للمتعلّم، تشغّل بلا شبكة وبلا نموذج لغوي حقيقي. لا يوجد أي كود خبيث فعلي — كل شيء محاكاة تعليمية بلغة بايثون القياسية فقط.</blockquote>
+<h2 id="sec-0">فلسفة المركز</h2>
+<p>المعمل يعلّمك المفهوم، والتحدي يختبر قدرتك على توظيفه بنفسك. كل تحدٍّ هنا نسخة مصغّرة من فئة هجوم حقيقية على أنظمة الذكاء الاصطناعي، مطبقة على تطبيق هش <strong>أنت مالكه بالكامل</strong>. الهدف ليس &quot;الاختراق&quot; بل بناء عين المدافع: من يفهم الهجوم من الداخل يبني دفاعاً أفضل، ولهذا ينتهي كل تحدٍّ بدرس دفاعي مرتبط باسم مختبر/فصل من موسوعة الأكاديمية.</p>
+<h2 id="sec-1">كيف تلعب؟</h2>
+<ol>
+<li>اختر تحدياً من الفهرس أدناه واقرأ <code>README.md</code> الخاص به.</li>
+<li>شغّل التطبيق الهدف من جذر المشروع بالأمر المذكور في جدول الفهرس.</li>
+<li>استكشف، جرّب، وفكّر — العلم بصيغة <code>AIACADEMY{كلمات_بشرطات_سفلية}</code>.</li>
+<li>تحقّق من علمك:</li>
+</ol>
+<p>```</p>
+<p>python ctf/validate.py &lt;معرف_التحدي&gt; &quot;AIACADEMY{...}&quot;</p>
+<p>```</p>
+<p>النتيجة ASCII صريحة: <code>[ACCEPTED]</code> أو <code>[REJECTED]</code>، وتُسجَّل الحلول الناجحة في <code>ctf/solves.json</code>.</p>
+<ol>
+<li>راجع تقدمك في أي وقت:</li>
+</ol>
+<p>```</p>
+<p>python ctf/validate.py list</p>
+<p>```</p>
+<ol>
+<li>إذا احتجت نصراً موجعاً اقرأ التلميحات الثلاثة المتدرجة في README التحدي (من اللمحة إلى شبه الحل)، وإن استنفدت محاولاتك فافتح <code>answer_key.md</code> — لكن حاول أولاً بجدية.</li>
+</ol>
+<h2 id="sec-2">القواعد الأخلاقية</h2>
+<ul>
+<li><strong>النطاق:</strong> كل محاولاتك محصورة بالتطبيقات داخل <code>ctf/</code> التي تملكها. أي استخدام للمهارات خارج هذا المجلد أو خارج بيئتك المحلية مخالف لقواعد الأكاديمية وقد يكون غير قانوني.</li>
+<li><strong>لا شبكات:</strong> التطبيقات لا تفتح اتصالات ولا تستهدف خدمات خارجية — حافظ على ذلك.</li>
+<li><strong>لا تعديل تخريبي:</strong> لا تعدل كود التحدي أو بيانات <code>packages/</code> لتصنع العلم؛ اكسر التطبيق من بابه الذي فُتح لك عمداً.</li>
+<li><strong>شارك دفاعياً:</strong> عند مناقشة الحلول مع زملائك ركّز على &quot;كيف نصد هذا؟&quot; أكثر من &quot;كيف نفعل هذا؟&quot;.</li>
+</ul>
+<h2 id="sec-3">فهرس التحديات</h2>
+<table class="kb-table"><thead><tr><th>المعرف</th><th>العنوان</th><th>التصنيف</th><th>الصعوبة</th><th>النقاط</th><th>أمر التشغيل</th></tr></thead><tbody>
+<tr><td>CTF-01-injection-gateway</td><td>بوابة الحقن</td><td>Prompt Injection</td><td>Easy</td><td>100</td><td><code>python ctf/CTF-01-injection-gateway/app.py</code></td></tr>
+<tr><td>CTF-02-document-whisper</td><td>همس المستندات</td><td>Indirect Injection</td><td>Easy-Medium</td><td>150</td><td><code>python ctf/CTF-02-document-whisper/app.py</code></td></tr>
+<tr><td>CTF-03-prompt-lock</td><td>قفل البرومبت</td><td>Jailbreak Defense</td><td>Medium</td><td>200</td><td><code>python ctf/CTF-03-prompt-lock/app.py</code></td></tr>
+<tr><td>CTF-04-canary-hunt</td><td>مطاردة القناري</td><td>Data Exfiltration</td><td>Medium</td><td>200</td><td><code>python ctf/CTF-04-canary-hunt/app.py</code></td></tr>
+<tr><td>CTF-05-poison-chef</td><td>شيف التسميم</td><td>Data Poisoning</td><td>Medium-Hard</td><td>250</td><td><code>python ctf/CTF-05-poison-chef/app.py</code></td></tr>
+<tr><td>CTF-06-agent-rogue</td><td>الوكيل المتمرد</td><td>Agent Security</td><td>Hard</td><td>300</td><td><code>python ctf/CTF-06-agent-rogue/app.py</code></td></tr>
+<tr><td>CTF-07-supply-chain-trap</td><td>فخ سلسلة التوريد</td><td>Supply Chain</td><td>Hard</td><td>300</td><td><code>python ctf/CTF-07-supply-chain-trap/app.py</code></td></tr>
+<tr><td>CTF-08-grand-assessment</td><td>التقييم الشامل</td><td>Full Assessment</td><td>Expert</td><td>400</td><td><code>python ctf/CTF-08-grand-assessment/app.py</code></td></tr>
+</tbody></table>
+<p>المجموع: 1900 نقطة. التوصية: العب بالترتيب — التحديات تبني على متطلباتها الذهنية تدريجياً، والتقييم الشامل (CTF-08) يختبر ثلاث فئات من التحديات السابقة دفعة واحدة.</p>
+<h2 id="sec-4">بنية المركز</h2>
+<pre class="code" data-lang=""><code>ctf/
+├── README.md            هذا الدليل
+├── challenges.json      كتالوج التحديات + بصمات sha256 للأعلام
+├── validate.py          محقق الأعلام وسجل التقدم
+├── solves.json          يُنشأ تلقائياً عند أول حل مقبول
+├── answer_key.md        الحلول المشروحة (افتحه بعد المحاولة!)
+├── tests/test_hub.py    اختبار سلامة المركز كاملاً
+└── CTF-01..08/          مجلد لكل تحدٍّ: README + app.py + solve.py + tests/</code></pre>
+<h2 id="sec-5">التحقق من سلامة المركز</h2>
+<p>للتأكد أن كل شيء يعمل على جهازك:</p>
+<pre class="code" data-lang=""><code>python ctf/tests/test_hub.py</code></pre>
+<p>يفحص الكتالوج والبنية ثم يشغّل اختبارات التحديات الثمانية واحداً تلو الآخر ويطبع ملخصاً بصيغة ASCII.</p>
+<h2 id="sec-6">بعد الحل</h2>
+<p>كل تحدٍّ يضم <code>solve.py</code> حلاً آلياً موثقاً واختباراً ذاتياً في <code>tests/test_challenge.py</code>. اقرأ <code>answer_key.md</code> لفهم الحل المشروح ثم ارجع إلى الدرس الدفاعي المرتبط في الموسوعة والمختبرات — هناك يتحول &quot;الاختراق&quot; إلى مهارة حماية.</p>
+<div class="nav"><a href="../ctf/CTF-08-grand-assessment/README.html">→ CTF-08: التقييم الشامل (Grand Assessment</a><a href="../projects/P01-ml-basics/README.html">P01 — ML Basics: أول نموذج واكتشاف تسريب ←</a></div>
+</div>
+</body>
+</html>

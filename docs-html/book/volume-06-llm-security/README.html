@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>المجلد السادس — أمن النماذج اللغوية الكبيرة والذكاء التوليدي — AI Security Academy</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<header class="site">
+  <span class="brand">AI SECURITY ACADEMY</span>
+  <a href="../../index.html">📚 فهرس كل الملفات</a>
+  <a href="../../../index.html">🖥️ الأكاديمية التفاعلية</a>
+  <a href="../../../book/volume-06-llm-security/README.md" target="_blank" rel="noopener">📄 المصدر .md</a>
+</header>
+<div class="wrap">
+<div class="crumbs"><a href="../../index.html">موسوعة الأكاديمية</a> ← book/volume-06-llm-security/README.md</div>
+<details class="toc" open><summary>محتويات الملف</summary><ul><li><a href="#sec-0">LLM &amp; Generative AI Security</a></li><li><a href="#sec-1">عن هذا المجلد</a></li><li><a href="#sec-2">الجمهور المستهدف</a></li><li><a href="#sec-3">أهداف المجلد</a></li><li><a href="#sec-4">فهرس الفصول (بمواءمة OWASP Top 10 for LLM Applications 2025)</a></li><li><a href="#sec-5">منهجية المحتوى والتصنيف</a></li><li><a href="#sec-6">تنبيه مهم</a></li></ul></details>
+<h1>المجلد السادس — أمن النماذج اللغوية الكبيرة والذكاء التوليدي</h1>
+<h2 id="sec-0">LLM &amp; Generative AI Security</h2>
+<blockquote><strong>سلسلة: أكاديمية أمن الذكاء الاصطناعي (AI Security Academy)</strong> المرجع التنظيمي المعتمد: OWASP Top 10 for LLM Applications 2025 آخر تحديث: 2026-11-07</blockquote>
+<hr>
+<h2 id="sec-1">عن هذا المجلد</h2>
+<p>يوثّق هذا المجلد أمن <strong>النماذج اللغوية الكبيرة (Large Language Models — LLMs)</strong> والتطبيقات المبنية عليها، معتمداً منظومة <strong>OWASP Top 10 for LLM Applications (إصدار 2025)</strong> كمرجع تنظيمي يقسم فضاء المخاطر إلى عشرة بنود معيارية. المجلد لا يكتفي بسردها، بل يحلل السبب الجذري المشترك: النموذج اللغوي يستقبل التعليمات والبيانات في <strong>سياق نصي واحد</strong>، فتختفي الحدود الموثوقة التي بُني عليها أمن التطبيقات التقليدية. يغطي المجلد: حقن البرومبت (LLM01)، تجاوز السياسات وتسريب برومبت النظام (LLM07)، إفصاح المعلومات الحساسة والتعامل غير الآمن مع المخرجات (LLM02 وLLM05)، أمن RAG والتمثيلات المتجهية (LLM08)، الوكلاء والأدوات (LLM06)، ثم سلسلة التوريد والتسميم والمعلومات المضللة والاستهلاك غير المحدود (LLM03 وLLM04 وLLM09 وLLM10).</p>
+<p>كل فصل يتبع منهجية السلسلة: تعريف، خلفية علمية، آلية عمل، مكونات متأثرة، نموذج تهديد، تجربة محلية آمنة قابلة للتشغيل بلغة Python، وسائل كشف وحماية وحدودها، وإعادة اختبار، مع أسئلة محلولة ومصطلحات ومراجع.</p>
+<h2 id="sec-2">الجمهور المستهدف</h2>
+<ul>
+<li>مهندسو التطبيقات الذين يبنون منتجات فوق واجهات LLM (تطبيقات محادثة، RAG، وكلاء).</li>
+<li>فرق أمن التطبيقات (AppSec / Blue Team) المسؤولة عن تقييم هذه المنتجات.</li>
+<li>معماريو الحلول ومالكو المخاطر الذين يحتاجون تصنيفاً معيارياً للمخاطر.</li>
+<li>المختبرون المعتمدون الذين يجرون اختبارات حمراء ضمن تفويض مكتوب.</li>
+</ul>
+<p><strong>المتطلبات السابقة:</strong> المجلد الرابع (أسس أمن الذكاء الاصطناعي) والخامس (تعلّم الآلة الخصومي)، ومعرفة عملية بكيفية عمل سياق النموذج (Context) واستدعاء الأدوات (Tool Calling).</p>
+<h2 id="sec-3">أهداف المجلد</h2>
+<p>بعد إتمام هذا المجلد، يُتوقع من القارئ أن يكون قادراً على:</p>
+<ol>
+<li>شرح السبب الجذري لحقن البرومبت، والتمييز بين الحقن المباشر وغير المباشر.</li>
+<li>بناء دفاع طبقي واقعي: فصل الرسائل، المحددات، تحقق المخرجات — مع إدراك أنه لا دفاع مطلقاً.</li>
+<li>تقييم مخاطر تسريب برومبت النظام، وتصميم سلوك رفض منظم وفحص مخرجات (DLP).</li>
+<li>تأمين مخرجات LLM كمدخلات غير موثوقة: الترميز، التحقق من المخططات، فصل الصلاحيات.</li>
+<li>تحليل بنية RAG وأوجه هجومها: تسميم الفهرس، ضعف التشابه الدلالي، تسريب المستأجرين.</li>
+<li>ضبط صلاحيات الوكلاء والأدوات: أقل صلاحية، تأكيد بشري، تحقق وسائط، عزل.</li>
+<li>تطبيق ضوابط OWASP العشرة على خطة تقييم عملية لتطبيق LLM داخل المنظمة.</li>
+</ol>
+<h2 id="sec-4">فهرس الفصول (بمواءمة OWASP Top 10 for LLM Applications 2025)</h2>
+<table class="kb-table"><thead><tr><th>الفصل</th><th>الملف</th><th>بنود OWASP</th></tr></thead><tbody>
+<tr><td>الفصل الأول</td><td><a href="chapter-01-prompt-injection.md" target="_blank" rel="noopener noreferrer">chapter-01-prompt-injection.md</a></td><td>LLM01 — حقن البرومبت (مرجع المختبر: labs/LAB-01/02/12)</td></tr>
+<tr><td>الفصل الثاني</td><td><a href="chapter-02-jailbreak-system-prompt.md" target="_blank" rel="noopener noreferrer">chapter-02-jailbreak-system-prompt.md</a></td><td>LLM07 — تجاوز السياسات وتسريب برومبت النظام (labs/LAB-03/04)</td></tr>
+<tr><td>الفصل الثالث</td><td><a href="chapter-03-disclosure-output.md" target="_blank" rel="noopener noreferrer">chapter-03-disclosure-output.md</a></td><td>LLM02 + LLM05 — الإفصاح الحساس والتعامل غير الآمن مع المخرجات (labs/LAB-05/14/16)</td></tr>
+<tr><td>الفصل الرابع</td><td><a href="chapter-04-rag-vector.md" target="_blank" rel="noopener noreferrer">chapter-04-rag-vector.md</a></td><td>LLM08 — ضعف التمثيلات المتجهية وأمن RAG (labs/LAB-12/13)</td></tr>
+<tr><td>الفصل الخامس</td><td><a href="chapter-05-agents-tools.md" target="_blank" rel="noopener noreferrer">chapter-05-agents-tools.md</a></td><td>LLM06 — الوكالة الزائدة وأمن الأدوات وMCP (labs/LAB-15/16)</td></tr>
+<tr><td>الفصل السادس</td><td><a href="chapter-06-supplychain-consumption.md" target="_blank" rel="noopener noreferrer">chapter-06-supplychain-consumption.md</a></td><td>LLM03 + LLM04 + LLM09 + LLM10 — سلسلة التوريد والتسميم والمعلومات المضللة والاستهلاك (labs/LAB-17/18)</td></tr>
+</tbody></table>
+<ul>
+<li><a href="glossary.md" target="_blank" rel="noopener noreferrer">glossary.md</a> — قاموس مصطلحات المجلد.</li>
+<li><a href="references.md" target="_blank" rel="noopener noreferrer">references.md</a> — قائمة المراجع المعتمدة.</li>
+</ul>
+<h2 id="sec-5">منهجية المحتوى والتصنيف</h2>
+<p>نلتزم بثلاثة مستويات صراحة: <strong>ثغرة مثبتة</strong> (موثقة في مراجع معتمدة أو في توثيق OWASP)، <strong>تقنية بحثية</strong> (واعدة لكنها قيد التطور)، <strong>تجربة تعليمية محلية</strong> (كود يوضح المفهوم ولا يحاكي بيئة إنتاج). وسنكرر الرسالة الأهم بصدق: <strong>لا يوجد دفاع مطلق ضد حقن البرومبت</strong>؛ الدفاع طبقي يعتمد على تقليل الأثر أكثر من منع الحدوث.</p>
+<h2 id="sec-6">تنبيه مهم</h2>
+<p>جميع الأمثلة مخصصة للتعليم الدفاعي والاختبار <strong>المحلي والمصرّح به فقط</strong>. وصف أنماط التجاوز في الفصل الثاني يكون دائماً لأغراض الاختبار الدفاعي وبصياغة سلوكية عامة، لا وصفات تنفيذ. الاختبار على أنظمة الغير بلا تفويض مكتوب غير قانوني وغير أخلاقي.</p>
+<div class="nav"><a href="../../book/volume-05-adversarial-ml/references.html">→ مراجع المجلد الخامس — تعلّم الآلة الخصوم</a><a href="../../book/volume-06-llm-security/chapter-01-prompt-injection.html">الفصل الأول — حقن البرومبت (LLM01) ←</a></div>
+</div>
+</body>
+</html>

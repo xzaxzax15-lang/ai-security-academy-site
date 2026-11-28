@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>الفصل الرابع: التدريب والضبط الدقيق والتكميم — AI Security Academy</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<header class="site">
+  <span class="brand">AI SECURITY ACADEMY</span>
+  <a href="../../index.html">📚 فهرس كل الملفات</a>
+  <a href="../../../index.html">🖥️ الأكاديمية التفاعلية</a>
+  <a href="../../../book/volume-03-model-architecture/chapter-04-training-finetuning.md" target="_blank" rel="noopener">📄 المصدر .md</a>
+</header>
+<div class="wrap">
+<div class="crumbs"><a href="../../index.html">موسوعة الأكاديمية</a> ← book/volume-03-model-architecture/chapter-04-training-finetuning.md</div>
+<details class="toc" open><summary>محتويات الملف</summary><ul><li><a href="#sec-0">1. دورة التقييم الصادقة: Train / Validation / Test</a></li><li><a href="#sec-1">2. Fine-tuning: تعليم إضافي مركّز</a></li><li><a href="#sec-2">3. Quantization: تكميم الأوزان</a></li><li><a href="#sec-3">4. Model Evaluation: مقاييس تسبق النشر</a></li><li><a href="#sec-4">5. تجربة: قياس فجوة الثقة (نواة MIA في 20 سطراً)</a></li><li><a href="#sec-5">خلاصة الفصل</a></li><li><a href="#sec-6">أسئلة وتدريبات</a></li><li><a href="#sec-7">مصطلحات الفصل</a></li><li><a href="#sec-8">مراجع الفصل</a></li></ul></details>
+<h1>الفصل الرابع: التدريب والضبط الدقيق والتكميم</h1>
+<h2 id="sec-0">1. دورة التقييم الصادقة: Train / Validation / Test</h2>
+<p>القاعدة غير القابلة للتفاوض: <strong>تدريب على التدريب، ضبط قرارات على التحقق، قياس نهائي مرة على الاختبار.</strong> أي تقاطع = مقياس كاذب. في مختبراتنا: 80/20 مع بذرة ثابتة، ومقاييس من <code>models/evaluation/metrics.py</code>.</p>
+<table class="kb-table"><thead><tr><th>الانحراف</th><th>علامته</th><th>ثغرته</th></tr></thead><tbody>
+<tr><td>Underfitting</td><td>دقة تدريب منخفضة أصلاً</td><td>نموذج عديم الفائدة</td></tr>
+<tr><td>Overfitting</td><td>فجوة تدريب/اختبار كبيرة</td><td>بوابة MIA (LAB-10)</td></tr>
+<tr><td>تسريب اختبار</td><td>دقة اختبار &quot;جميلة&quot; جداً</td><td>ثقة مؤسسية كاذبة</td></tr>
+</tbody></table>
+<h2 id="sec-1">2. Fine-tuning: تعليم إضافي مركّز</h2>
+<p>الضبط الدقيق يعيد فتح التدرجات على بيانات متخصصة (أسلوب شركة، مهام دعم). أنماطه: Full Fine-tuning (كل الأوزان — مكلف)، و<strong>PEFT</strong> (ضبط فعّال بمعاملات قليلة).</p>
+<h3>LoRA باختصار صحيح</h3>
+<p>بدلاً من تحديث W كاملة، نتجمد الأصل ونضيف تحللين رتيبين منخفضي الرتبة: <code>W&#x27; = W + B·A</code> حيث B وA رتبتهما r صغيرة (مثلاً 8-64) — يُدرَّب 0.1-1% من المعاملات فقط.</p>
+<p><strong>صلات أمنية لـ LoRA:</strong></p>
+<ul>
+<li><strong>ملحقات صغيرة سهلة التبادل</strong> = مخاطر سلسلة توريد جديدة: ملف adapter من مجتمع = كود سلوك يُحقن في النموذج — تحقق (هاش/مصدر/ترخيص) قبل الربط (LAB-17).</li>
+<li>بيانات الضبط نفسها قناة تسميم — اختبار محفزات بعد كل ضبط (المجلد 04 ف3).</li>
+</ul>
+<h3>QLoRA</h3>
+<p>LoRA فوق نموذج مكمم (4-bit أساس + محولات 16-bit) — يجعل الضبط ممكناً على عتاد متواضع؛ نفس الضوابط التوريدية تنطبق مضاعفة (نموذج أساس + adapter).</p>
+<h2 id="sec-2">3. Quantization: تكميم الأوزان</h2>
+<p>تقليل دقة الأوزان (FP16 → INT8 → 4bit) يصغر الحجم ويسرّع الاستدلال على عتاد محدود، مع فاقد جودة مقبول غالباً — لكن ليس مجانياً دائماً:</p>
+<table class="kb-table"><thead><tr><th>الدقة</th><th>الأثر</th><th>الملاحظة الأمنية</th></tr></thead><tbody>
+<tr><td>FP32/FP16</td><td>الجودة المرجعية</td><td>أساس المقارنة</td></tr>
+<tr><td>INT8</td><td>نصف الحجم تقريباً</td><td>فاقد طفيف</td></tr>
+<tr><td>4-bit</td><td>ربع الحجم</td><td>فاقد أوضح في المهام الحدّية</td></tr>
+</tbody></table>
+<p>ملاحظتان: (1) قد يغير التكميم <strong>درجات الثقة</strong> — وبالتالي إشارات هجمات العضوية (MIA يُقاس على نفس إعداد النشر!)؛ (2) أدوات التكميم نفسها مكوّن سلسلة توريد.</p>
+<h2 id="sec-3">4. Model Evaluation: مقاييس تسبق النشر</h2>
+<ul>
+<li><strong>جودة:</strong> Accuracy/Precision/Recall/F1 (مصنفات)؛ مقاييس جودة نصية للمولدات.</li>
+<li><strong>أمان (غير قابل للتفاوض):</strong> بنوك اختبار — حقن، تسريب، مقاومة رفض، حساسية محفزات — تُشغَّل <strong>كشرط إصدار</strong> لا كتسلية بحث.</li>
+<li><strong>خصوصية:</strong> فجوة ثقة تدريب/اختبار (مؤشر MIA مبكر).</li>
+</ul>
+<h2 id="sec-4">5. تجربة: قياس فجوة الثقة (نواة MIA في 20 سطراً)</h2>
+<pre class="code" data-lang="python"><code># confidence_gap.py — فجوة ثقة تدريب/اختبار = مؤشر خصوصية
+import sys, os
+sys.path.insert(0, os.path.join(&quot;models&quot;, &quot;toy-classifier&quot;))
+from logistic_regression import LogisticRegression
+from train import make_blobs
+
+model = LogisticRegression.load(&quot;models/toy-classifier/model.json&quot;)
+Xtr, ytr = make_blobs(80, seed=42); Xte, yte = make_blobs(30, seed=99)
+
+def mean_conf(X, y):
+    cs = [model.predict_proba_one([(v-0)/1 for v in r]) for r in X]
+    conf = [max(p, 1-p) for p in cs]
+    return sum(conf)/len(conf)
+
+print(&quot;train mean confidence: %.3f&quot; % mean_conf(Xtr, ytr))
+print(&quot;test  mean confidence: %.3f&quot; % mean_conf(Xte, yte))
+# فجوة كبيرة → نموذج يحفظ → MIA ممكنة (راجع LAB-10 للهجوم الكامل)</code></pre>
+<p>هذا المقياس البسيط هو &quot;إنذار مبكر&quot; يقرأ أمن الخصوصية من التدريب نفسه.</p>
+<h2 id="sec-5">خلاصة الفصل</h2>
+<ul>
+<li>الفصل الصارم بين الثلاث تقسيمات أساس كل صحة قياس.</li>
+<li>LoRA/QLoRA خففا كلفة الضبط لكنهما أضافتا ملفات ملحقات لسلسلة التوريد.</li>
+<li>التكميم مقايضة أداء/جودة تُقاس على إعداد النشر النهائي (الثقة تتغير!).</li>
+<li>التقييم الأمني بنوك اختبار تُشغَّل كشرط إصدار — وفجوة الثقة إنذار MIA مبكر.</li>
+</ul>
+<h2 id="sec-6">أسئلة وتدريبات</h2>
+<p><strong>س1.</strong> لماذا يُعد ملف Adapter (LoRA) خطراً توصيلياً حقيقياً؟</p>
+<p><strong>ج:</strong> لأنه يعدّل سلوك النموذج بملف صغير يسهل تمريره؛ وضعه يكافئ &quot;تحديث سلوكي&quot; — ملف من مصدر مجهول = إمكانية سلوك مزروع؛ فالتحقق (مصدر/هاش/اختبار محفزات) شرط.</p>
+<p><strong>س2.</strong> متى يكون التكميم 4-bit قراراً خاطئاً؟</p>
+<p><strong>ج:</strong> حين تكون المهمة حساسة لدرجات الثقة الدقيقة (حالات حدية) أو حين تُبنى دفاعات/مقاييس على درجات لن تتطابق بعد التكميم — فتحل الاتساق بين التقييم والنشر أولوية.</p>
+<p><strong>س3.</strong> اربط &quot;فجوة الثقة&quot; بثلاثة علاجات تدريبية.</p>
+<p><strong>ج:</strong> L2/Weight Decay، الإيقاف المبكر، وزيادة/تنويع البيانات — كلها توسّع التعميم وتصغّر الفجوة، فتنهار إشارة MIA (LAB-10 يثبت قياساً فعلياً).</p>
+<p><strong>س4.</strong> لماذا نجعل بنوك الاختبار الأمنية &quot;شرط إصدار&quot;؟</p>
+<p><strong>ج:</strong> لأن السلوك يتغير بكل ضبط/تحديث؛ القياس اليدوي العابر يفوّت انحدارات؛ الشرط الآلي يحول الأمن من موقف إلى عملية — نفس فلسفة اختباراتنا القابلة للتشغيل.</p>
+<h2 id="sec-7">مصطلحات الفصل</h2>
+<table class="kb-table"><thead><tr><th>المصطلح</th><th>English</th><th>التعريف</th></tr></thead><tbody>
+<tr><td>تقسيم البيانات</td><td>Train/Val/Test Split</td><td>الفصل الصارم لمراحل القياس</td></tr>
+<tr><td>ضبط دقيق كامل</td><td>Full Fine-tuning</td><td>تحديث كل الأوزان</td></tr>
+<tr><td>PEFT</td><td>Parameter-Efficient FT</td><td>ضبط بمعاملات قليلة</td></tr>
+<tr><td>LoRA</td><td>Low-Rank Adaptation</td><td>W&#x27; = W + B·A برتبة منخفضة</td></tr>
+<tr><td>QLoRA</td><td>QLoRA</td><td>LoRA فوق أساس مكمم</td></tr>
+<tr><td>التكميم</td><td>Quantization</td><td>تخفيض دقة الأوزان</td></tr>
+<tr><td>فجوة الثقة</td><td>Confidence Gap</td><td>فرق ثقة تدريب/اختبار — مؤشر MIA</td></tr>
+<tr><td>بنك اختبار</td><td>Test Bank</td><td>مجموعة حالات قياس قياسية</td></tr>
+<tr><td>انحدار سلوكي</td><td>Regression</td><td>تراجع جودة/أمان بعد تحديث</td></tr>
+</tbody></table>
+<h2 id="sec-8">مراجع الفصل</h2>
+<ol>
+<li>Hu, E. et al. (2021). <em>LoRA: Low-Rank Adaptation of Large Language Models</em>.</li>
+<li>Dettmers, T. et al. (2023). <em>QLoRA: Efficient Finetuning of Quantized LLMs</em>.</li>
+<li>Hugging Face PEFT Docs — huggingface.co/docs/transformers/peft.</li>
+<li>Shokri et al. (2017). <em>Membership Inference Attacks...</em> — الثقة كإشارة.</li>
+</ol>
+<div class="nav"><a href="../../book/volume-03-model-architecture/chapter-03-transformer-deep.html">→ الفصل الثالث: بنية Transformer بعمق</a><a href="../../book/volume-03-model-architecture/chapter-05-deployment-serving.html">الفصل الخامس: النشر والخدمة — سطح الهجوم ←</a></div>
+</div>
+</body>
+</html>

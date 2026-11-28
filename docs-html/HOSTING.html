@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HOSTING.md — دليل النشر والوصول اليومي — AI Security Academy</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site">
+  <span class="brand">AI SECURITY ACADEMY</span>
+  <a href="index.html">📚 فهرس كل الملفات</a>
+  <a href="../index.html">🖥️ الأكاديمية التفاعلية</a>
+  <a href="../HOSTING.md" target="_blank" rel="noopener">📄 المصدر .md</a>
+</header>
+<div class="wrap">
+<div class="crumbs"><a href="index.html">جذر المشروع</a> ← HOSTING.md</div>
+<details class="toc" open><summary>محتويات الملف</summary><ul><li><a href="#sec-0">✅ ما تم تنفيذه فعلياً (2026-11-15)</a></li><li><a href="#sec-1">🔐 ملاحظة الخصوصية (مهمة وبصدق)</a></li><li><a href="#sec-2">🔄 تحديث الموقع مستقبلاً (بعد أي تعديل)</a></li><li><a href="#sec-3">🌐 مسارات الموقع الحي المفيدة يومياً</a></li><li><a href="#sec-4">🧰 ما تحتاج تنزيله من خارج المشروع (بمجرد واحد)</a></li><li><a href="#sec-5">🖥️ التشغيل الكامل محلياً (بدون إنترنت)</a></li><li><a href="#sec-6">⚠️ حالة التحقق من الوصول (بصدق)</a></li></ul></details>
+<h1>HOSTING.md — دليل النشر والوصول اليومي</h1>
+<blockquote>آخر تحديث: 2026-11-15 | الوضع الحالي: <strong>منشور فعلياً</strong> على GitHub Pages — الروابط الحية أدناه.</blockquote>
+<h2 id="sec-0">✅ ما تم تنفيذه فعلياً (2026-11-15)</h2>
+<table class="kb-table"><thead><tr><th>العنصر</th><th>الرابط/المسار</th><th>الحالة</th></tr></thead><tbody>
+<tr><td><strong>المستودع الخاص (المشروع كامل)</strong></td><td>https://github.com/xzaxzax15-lang/ai-security-academy</td><td>🔒 <strong>خاص (Private)</strong> — مرفوع عبر <code>scripts/github_publish.py</code></td></tr>
+<tr><td><strong>الموقع الحي (الاستضافة المجانية)</strong></td><td>https://xzaxzax15-lang.github.io/ai-security-academy-site/</td><td>🌐 <strong>GitHub Pages</strong> — مفتوح للقراءة (انظر ملاحظة الخصوصية)</td></tr>
+<tr><td>سكربت النشر</td><td><code>scripts/github_publish.py</code> + <code>scripts/publish_site.py</code></td><td>يعمل بأمر واحد من بيانات git المخزنة</td></tr>
+</tbody></table>
+<h2 id="sec-1">🔐 ملاحظة الخصوصية (مهمة وبصدق)</h2>
+<ul>
+<li><strong>المستودع الخاص</strong> يحوي المشروع كاملاً (بما فيه أكواد المختبرات والمشاريع).</li>
+<li><strong>الموقع المنشور</strong> نسخة قراءة فقط من <code>website/</code> فقط — <strong>بدون</strong> أكواد المختبرات، <strong>بدون</strong> مفتاح حلول CTF، <strong>بدون</strong> أي أسرار (كل الكناري وهمية أصلاً).</li>
+<li>صفحات GitHub على مستودع <strong>خاص</strong> تتطلب خطة Pro (جرّبناها فعلياً: خطأ 422) — لذلك النسخة الحية <strong>عامة</strong> عبر مستودع منفصل.</li>
+<li><strong>خياراتك لجعلها خاصة بالكامل:</strong></li>
+</ul>
+<ol>
+<li>الترقية لـ GitHub Pro (~4$/شهر) → صفحات خاصة على المستودع نفسه (نفّذ: Settings → Pages).</li>
+<li>Cloudflare Access أمام الموقع (مجاني حتى 50 مستخدماً).</li>
+<li>إبقاء الرابط سرياً — المحتوى تعليمي دفاعي بلا أسرار، فالخطر منخفض.</li>
+</ol>
+<h2 id="sec-2">🔄 تحديث الموقع مستقبلاً (بعد أي تعديل)</h2>
+<pre class="code" data-lang="bash"><code>cd &quot;C:/Users/ibb/Desktop/Ai Attacks&quot;
+python scripts/github_publish.py     # يدفع المشروع للمستودع الخاص
+python scripts/publish_site.py       # يحدّث الموقع الحي (يدفع website/ فقط)</code></pre>
+<p>أوامر النشر تعمل من بيانات GitHub المخزنة في جهازك — بلا إدخال كلمات مرور.</p>
+<h2 id="sec-3">🌐 مسارات الموقع الحي المفيدة يومياً</h2>
+<table class="kb-table"><thead><tr><th>الصفحة</th><th>الرابط</th></tr></thead><tbody>
+<tr><td>الرئيسية (ابدأ من هنا)</td><td>https://xzaxzax15-lang.github.io/ai-security-academy-site/</td></tr>
+<tr><td>★ خطة اليوم</td><td>.../index.html#/daily-study</td></tr>
+<tr><td>🗺️ خريطة الأيام</td><td>.../index.html#/roadmap</td></tr>
+<tr><td>📚 الكتاب الكامل</td><td>.../index.html#/book</td></tr>
+<tr><td>🧭 دليل المشروع</td><td>.../index.html#/guide</td></tr>
+<tr><td>📄 فهرس كل الملفات HTML</td><td>.../docs-html/index.html</td></tr>
+</tbody></table>
+<p>(استبدل <code>...</code> بـ <code>https://xzaxzax15-lang.github.io/ai-security-academy-site</code>)</p>
+<h2 id="sec-4">🧰 ما تحتاج تنزيله من خارج المشروع (بمجرد واحد)</h2>
+<ol>
+<li><strong>Ollama</strong> — https://ollama.com/download — لتشغيل نموذج حقيقي محلياً واختبار الدفاعات عليه (اختياري).</li>
+<li><strong>pandoc</strong> https://pandoc.org/installing.html + <strong>TeX Live</strong> https://tug.org/texlive/ — لتصدير PDF (متبقي).</li>
+<li><strong>Python 3.10+</strong> https://www.python.org/downloads/ و<strong>Git</strong> https://git-scm.com/downloads — إن جهاز جديد لا يملكهما.</li>
+<li>حسابات تدريب خارجية (اختياري): TryHackMe / HTB Academy — روابطها موثقة unverified في صفحة المنصات.</li>
+</ol>
+<h2 id="sec-5">🖥️ التشغيل الكامل محلياً (بدون إنترنت)</h2>
+<p>راجع <code>#/guide</code> داخل الموقع — جداول أوامر Windows وKali لكل مكون.</p>
+<h2 id="sec-6">⚠️ حالة التحقق من الوصول (بصدق)</h2>
+<ul>
+<li>GitHub API يؤكد: <strong>Pages status = built</strong> والموقع منشور رسمياً على https://xzaxzax15-lang.github.io/ai-security-academy-site/</li>
+<li>من شبكة هذا الجهاز: أول تحميل عبر curl/Mتصفح انتهى مهلة (بطاقة/قيود محتملة على github.io إقليمياً) — <strong>جرّبه من متصفحك/هاتفك</strong>؛ إن كان بطيئاً عندك فعلاً:</li>
+</ul>
+<ol>
+<li><strong>Cloudflare Pages</strong> (أسرع إقليمياً ومجاني): أنشئ حساباً → Connect to Git → اختر مستودع ai-security-academy-site → Deploy. نفس المحتوى بنطاق pages.dev.</li>
+<li><strong>Vercel</strong> مجاني بنفس الطريقة.</li>
+</ol>
+<ul>
+<li>ما تحقق فعلياً: رفع المستودعين + تفعيل Pages (تأكيد API) — ما لم يتحقق: زمن التحميل من شبكتك.</li>
+</ul>
+<div class="nav"><a href="GLOSSARY.html">→ قاموس سريع — أهم 40 مصطلحاً</a><a href="PROGRESS.html">PROGRESS.md — سجل التقدم الفعلي ←</a></div>
+</div>
+</body>
+</html>

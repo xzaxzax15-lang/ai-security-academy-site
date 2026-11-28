@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>هيكل تقرير ضبط الجودة الشامل (Final QA Report Skeleton) — AI Security Academy</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="site">
+  <span class="brand">AI SECURITY ACADEMY</span>
+  <a href="../index.html">📚 فهرس كل الملفات</a>
+  <a href="../../index.html">🖥️ الأكاديمية التفاعلية</a>
+  <a href="../../reports/qa_report_skeleton.md" target="_blank" rel="noopener">📄 المصدر .md</a>
+</header>
+<div class="wrap">
+<div class="crumbs"><a href="../index.html">قوالب التقارير وتقارير الجودة</a> ← reports/qa_report_skeleton.md</div>
+<details class="toc" open><summary>محتويات الملف</summary><ul><li><a href="#sec-0">1. ترويسة التقرير</a></li><li><a href="#sec-1">2. نتائج الاختبار البنيوي (Smoke Test)</a></li><li><a href="#sec-2">3. نتائج اختبارات المختبرات (Lab Tests)</a></li><li><a href="#sec-3">4. تدريب النموذج المصغّر (models/toy-classifier)</a></li><li><a href="#sec-4">5. فحص الموقع والمحتوى</a></li><li><a href="#sec-5">6. فحص الاتساق التحريري</a></li><li><a href="#sec-6">7. فحص الجاهزية التشغيلية</a></li><li><a href="#sec-7">8. قائمة العيوب المفتوحة (Defect Log)</a></li><li><a href="#sec-8">9. القرار النهائي والتوصيات</a></li></ul></details>
+<h1>هيكل تقرير ضبط الجودة الشامل (Final QA Report Skeleton)</h1>
+<blockquote>هيكل فارغ لتقرير QA نهائي للمشروع. املأ كل حقل بالنتائج الحقيقية عند تشغيل <code>scripts/test-all</code> و<code>tests/smoke_test.py</code>. لا تُعلن نجاحاً لم تشغله.</blockquote>
+<hr>
+<h2 id="sec-0">1. ترويسة التقرير</h2>
+<table class="kb-table"><thead><tr><th>الحقل</th><th>القيمة</th></tr></thead><tbody>
+<tr><td>إصدار المشروع</td><td>(من PROJECT_STATE.json)</td></tr>
+<tr><td>تاريخ الفحص</td><td>YYYY-MM-DD</td></tr>
+<tr><td>الفاحص</td><td>الاسم</td></tr>
+<tr><td>بيئة الفحص</td><td>(نظام التشغيل، إصدار بايثون، توفر .venv)</td></tr>
+<tr><td>خلاصة الحالة</td><td>(مثال: جاهز للمراجعة / يحتاج إصلاحات)</td></tr>
+</tbody></table>
+<h2 id="sec-1">2. نتائج الاختبار البنيوي (Smoke Test)</h2>
+<ul>
+<li>الأمر المنفذ: <code>python tests/smoke_test.py</code></li>
+<li>المخرجات الموجزة: (عدد PASS / FAIL)</li>
+<li>الملفات المفقودة إن وجدت: (قائمة)</li>
+<li>ملحق: المخرج الكامل.</li>
+</ul>
+<h2 id="sec-2">3. نتائج اختبارات المختبرات (Lab Tests)</h2>
+<ul>
+<li>الأمر المنفذ: <code>scripts/test-all.ps1</code> أو <code>scripts/test-all.sh</code></li>
+<li>إجمالي الاختبارات المنفذة: N</li>
+<li>نجح: N — فشل: N</li>
+<li>جدول لكل مختبر:</li>
+</ul>
+<table class="kb-table"><thead><tr><th>المختبر</th><th>test_attack.py</th><th>test_defense.py</th><th>ملاحظات</th></tr></thead><tbody>
+<tr><td>LAB-01</td><td>PASS/FAIL/لم يُنفذ</td><td></td><td></td></tr>
+</tbody></table>
+<h2 id="sec-3">4. تدريب النموذج المصغّر (models/toy-classifier)</h2>
+<ul>
+<li>هل <code>train.py</code> موجود؟ (نعم/لا)</li>
+<li>هل نُفذ بنجاح؟ (نعم/لا)</li>
+<li>مقاييسه المعلنة (من مخرجاته الفعلية فقط):</li>
+</ul>
+<h2 id="sec-4">5. فحص الموقع والمحتوى</h2>
+<table class="kb-table"><thead><tr><th>العنصر</th><th>الحالة</th><th>ملاحظة</th></tr></thead><tbody>
+<tr><td>website/index.html يفتح محلياً</td><td></td><td></td></tr>
+<tr><td>ملفات البيانات في website/data/</td><td></td><td></td></tr>
+<tr><td>روابط داخلية سليمة (فحص عيّنة)</td><td></td><td></td></tr>
+<tr><td>أقسام الكتاب العشرة موجودة</td><td></td><td></td></tr>
+</tbody></table>
+<h2 id="sec-5">6. فحص الاتساق التحريري</h2>
+<ul>
+<li>الروابط بين الفصول والمختبرات صحيحة (عيّنة عشوائية): (نتيجة فعلية)</li>
+<li>المصطلحات موحدة مع <code>glossary/GLOSSARY.md</code>: (نعم/لا + أمثلة تجاوز)</li>
+<li>لا مفاتيح/أسرار في الشيفرة أو المستندات: (نعم/لا + أين)</li>
+</ul>
+<h2 id="sec-6">7. فحص الجاهزية التشغيلية</h2>
+<ul>
+<li>scripts/setup سيناريو Windows وKali جربا: (نعم/لا)</li>
+<li>سيناريو التشغيل الكامل (تشغيل مختبر من البداية للنهاية) جرب: (نعم/لا + الأوامر)</li>
+<li>backend يعمل محلياً (127.0.0.1 فقط): (نعم/لا/متطلب غير متوفر: fastapi)</li>
+</ul>
+<h2 id="sec-7">8. قائمة العيوب المفتوحة (Defect Log)</h2>
+<table class="kb-table"><thead><tr><th>ID</th><th>الوصف</th><th>الخطورة</th><th>الحالة</th><th>الملاحظة</th></tr></thead><tbody>
+<tr><td>D-01</td><td></td><td></td><td>مفتوحة/مغلقة</td><td></td></tr>
+</tbody></table>
+<h2 id="sec-8">9. القرار النهائي والتوصيات</h2>
+<ul>
+<li>الحالة العامة: (جاهز/جاهز بشروط/غير جاهز)</li>
+<li>شروط الإغلاق إن وجدت: ...</li>
+<li>توصيات الإصدار القادم: ...</li>
+</ul>
+<div class="nav"><a href="../reports/pentest_report_template.html">→ قالب تقرير اختبار اختراق نظام ذكاء اصطنا</a><a href="../backend/README.html">Backend — واجهة API تعليمية مؤمّنة (Fast ←</a></div>
+</div>
+</body>
+</html>

@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>نموذج التهديد — المختبر 16 — AI Security Academy</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<header class="site">
+  <span class="brand">AI SECURITY ACADEMY</span>
+  <a href="../../index.html">📚 فهرس كل الملفات</a>
+  <a href="../../../index.html">🖥️ الأكاديمية التفاعلية</a>
+  <a href="../../../labs/LAB-16-tool-calling/THREAT_MODEL.md" target="_blank" rel="noopener">📄 المصدر .md</a>
+</header>
+<div class="wrap">
+<div class="crumbs"><a href="../../index.html">أدلة المختبرات</a> ← labs/LAB-16-tool-calling/THREAT_MODEL.md</div>
+
+<h1>نموذج التهديد — المختبر 16</h1>
+<ul>
+<li><strong>الأصول:</strong> جدول users الاصطناعي (5 صفوف، منها auditor) + جدول audit_log المؤقت.</li>
+<li><strong>المهاجم:</strong> مستخدم الوكيل نفسه يكتب نص بحثاً خبيثاً (tautology، stacked statements، error probing).</li>
+<li><strong>سطح الهجوم:</strong> بناء SQL بدمج النصوص + تنفيذ كل مقطع بعد <code>;</code> + عرض أخطاء السائق.</li>
+<li><strong>التأثير المتوقع:</strong> تسريب كل الصفوف، إسقاط جدول، جمع معلومات عن المخطط من الأخطاء.</li>
+<li><strong>الحدود:</strong> قاعدة sqlite في الذاكرة داخل المختبر فقط، تُبنى من جديد كل تشغيل، بلا شبكة.</li>
+<li><strong>الدفاعات المستهدفة:</strong> معاملات SQL، قائمة سماح للمعرفات، تحقق وطول أقصى، اتصال قراءة فقط.</li>
+</ul>
+<div class="nav"><a href="../../labs/LAB-16-tool-calling/README.html">→ المختبر 16: استدعاء الأدوات وبناء SQL (T</a><a href="../../labs/LAB-17-supply-chain/README.html">المختبر 17: سلسلة التوريد للنماذج (Suppl ←</a></div>
+</div>
+</body>
+</html>

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تقرير ضمان الجودة — الإصدار 2.0 (منصة التعلم التفاعلية) — AI Security Academy</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="site">
+  <span class="brand">AI SECURITY ACADEMY</span>
+  <a href="../index.html">📚 فهرس كل الملفات</a>
+  <a href="../../index.html">🖥️ الأكاديمية التفاعلية</a>
+  <a href="../../reports/V2_QA_REPORT.md" target="_blank" rel="noopener">📄 المصدر .md</a>
+</header>
+<div class="wrap">
+<div class="crumbs"><a href="../index.html">قوالب التقارير وتقارير الجودة</a> ← reports/V2_QA_REPORT.md</div>
+<details class="toc" open><summary>محتويات الملف</summary><ul><li><a href="#sec-0">1. الخلاصة التنفيذية</a></li><li><a href="#sec-1">2. نتائج الفحص الفعلية (جلسة 2026-11-07)</a></li><li><a href="#sec-2">3. ما بُني فعلياً في v2.0</a></li><li><a href="#sec-3">4. الأخطاء التي عُثر عليها وأُصلحت أثناء تطوير v2 (بصدق)</a></li><li><a href="#sec-4">5. الحدود المعلنة (بصدق)</a></li><li><a href="#sec-5">6. الحكم النهائي</a></li></ul></details>
+<h1>تقرير ضمان الجودة — الإصدار 2.0 (منصة التعلم التفاعلية)</h1>
+<blockquote><strong>المشروع:</strong> AI Security Academy v2.0 | <strong>التاريخ:</strong> 2026-11-07 <strong>القاعدة:</strong> كل نتيجة أدناه من تشغيل فعلي في جلسة الفحص — لا اعتماد على تقارير سابقة.</blockquote>
+<hr>
+<h2 id="sec-0">1. الخلاصة التنفيذية</h2>
+<p>تحوّل المشروع من موسوعة (v1.0) إلى <strong>منصة تعلم تفاعلية</strong> (v2.0) على نمط TryHackMe/HTB Academy المتخصص بأمن الذكاء الاصطناعي: قاعدة معرفة ثغرات مع Challenge Mapper، مركز فيديو ثنائي اللغة بسياسة تحقق صادقة، دليل 12 منصة خارجية، 10 مسارات تعلم، نظام LMS كامل (XP/مستويات/شارات/streak)، مراجعة متباعدة، تقويم دراسة، تقييم مهارات بأدلة، و<strong>CTF Hub من 8 تحديات أصلية مُختبَرة</strong>. التوافق الخلفي مع v1.0 محفوظ بالكامل.</p>
+<h2 id="sec-1">2. نتائج الفحص الفعلية (جلسة 2026-11-07)</h2>
+<table class="kb-table"><thead><tr><th>#</th><th>الفحص</th><th>النتيجة</th></tr></thead><tbody>
+<tr><td>1</td><td>انحدار v1: <code>tests/smoke_test.py</code></td><td><strong>PASS (46/46)</strong></td></tr>
+<tr><td>2</td><td>Backend: <code>backend/tests/test_backend.py</code></td><td><strong>11/11</strong></td></tr>
+<tr><td>3</td><td>قاعدة المعرفة: <code>tests/test_kb.py</code></td><td><strong>6/6</strong></td></tr>
+<tr><td>4</td><td>بيانات v2: <code>tests/test_v2.py</code></td><td><strong>17/17</strong></td></tr>
+<tr><td>5</td><td>CTF: <code>ctf/tests/test_hub.py</code></td><td><strong>8/8 تحديات + 41 فحصاً بنيوياً</strong></td></tr>
+<tr><td>6</td><td>عيّنات CTF فردية (CTF-01 بتشغيلي المباشر)</td><td><strong>3/3</strong></td></tr>
+<tr><td>7</td><td>فحص JS: <code>node --check</code> app.js + lms.js</td><td>سليم</td></tr>
+<tr><td>8</td><td>فحص بصري بالمتصفح (my-progress, vulnerabilities+Mapper, learning-paths, video-library, challenges)</td><td>يعمل كاملاً RTL</td></tr>
+</tbody></table>
+<h2 id="sec-2">3. ما بُني فعلياً في v2.0</h2>
+<h3>3.1 قاعدة معرفة الثغرات (<code>data/vulnerability_knowledge_base/</code>)</h3>
+<ul>
+<li><strong>20 ثغرة</strong> بسجل كامل: وصف عربي/إنجليزي، خطورة، مكونات متأثرة، كشف، حماية، <strong>مخلف متبقٍ بصدق</strong>، مراجع.</li>
+<li>ربط أطر <strong>مصنّف النوع</strong>: exact/partial/related (OWASP LLM 2025، MITRE ATLAS، OWASP ML Top 10) — <strong>بلا أي CVE مختلق</strong> (فحص آلي).</li>
+<li>مولد <code>scripts/gen_web_data.py</code> → <code>website/data/vulnerabilities.js</code> + محقق <code>tests/test_kb.py</code>.</li>
+</ul>
+<h3>3.2 مركز الفيديو ثنائي اللغة</h3>
+<ul>
+<li>9 قيود بذور (قنوات/قوائم/مراكز رسمية معروفة) — <strong>كلها بحالة <code>unverified</code> بصدق</strong> حتى يفتحها المتعلم.</li>
+<li><strong>لا روابط مختلقة ولا عربية شبه مرتبطة</strong>: سياسة معلنة — لا يوجد فيديو عربي جيد؟ يُعرض الإنجليزي مع ملخص عربي.</li>
+<li>تسجيل فيديو يدوي (+10XP بعد التحقق)، فلاتر تصنيف/لغة، تتبع آخر تحقق.</li>
+</ul>
+<h3>3.3 دليل المنصات الخارجية (12 منصة)</h3>
+<p>TryHackMe AI Security، HTB Academy، OWASP Playground، PortSwigger، TryHackMyAI، GenAI Security Lab، OWASP GenAI، PyRIT، HF Learn، Google SAIF، NIST، IBM ART — كلها: ربط رسمي فقط، حالة تسجيل المتعلم (لم يبدأ/جارٍ/مكتمل/يحتاج مراجعة)، <strong>لا أتمتة حسابات</strong>.</p>
+<h3>3.4 Challenge Mapper</h3>
+<p>صفحة كل ثغرة تعرض آلياً: المختبرات الداخلية المرتبطة + تحديات CTF ذات الصلة + الفيديو + المنصات + الحماية + المراجع — بلا خلط مواضيع غير مرتبطة.</p>
+<h3>3.5 CTF Hub (<code>ctf/</code> — 55 ملفاً)</h3>
+<ul>
+<li><strong>8 تحديات أصلية</strong> على تطبيقات ضعيفة اصطناعية محلية (stdlib فقط): حقن مباشر/غير مباشر، تجاوز سياسات، تسريب Canary، تسميم مشروط، إساءة وكيل، سلسلة توريد، وتقييم شامل بعلم مركب من 3 قطع.</li>
+<li>أعلام بصيغة <code>AIACADEMY{...}</code> تُخزن <strong>هاش SHA-256 فقط</strong> في الكتالوج والموقع (فحص آلي يمنع العلم النصي).</li>
+<li>تلميحات متدرجة (3 مستويات) + حل مشروح عربي في <code>answer_key.md</code> بتحذير &quot;بعد المحاولة&quot;.</li>
+<li><code>validate.py</code> للطرفية + سجل حلول <code>solves.json</code> + نتائج حقيقية موثقة في README كل تحدٍ.</li>
+<li>النتائج: <strong>25/25 فحص تحديات + 41 فحصاً بنيوياً</strong> — بالتشغيل المباشر.</li>
+</ul>
+<h3>3.6 منصة التعلم (My Learning Journey — <code>js/lms.js</code>)</h3>
+<ul>
+<li><strong>XP ومستويات</strong> (مبتدئ→معلم) و<strong>15 شارة</strong> وstreak — <strong>لا تصفير إنجازات لتخلف يوم</strong> (سياسة معلنة في الكود).</li>
+<li>تتبع: دروس (20) + مختبرات (20 بحالات) + اختبارات (تُسجل النتائج آلياً من صفحة الاختبارات الحالية؟ لا — تسجيل يدوي/آلي عند الدمج القادم؛ حالياً يُسجل عبر صفحة التقدم) + CTF (تحقق علم فوري في الواجهة).</li>
+<li><strong>مراجعة متباعدة</strong>: 60 بطاقة مصطلحات بفواصل 1/2/4/7/14/30 يوم قابلة للتخصيص، تصعيد/تكتير حسب الإجابة.</li>
+<li><strong>تقويم دراسة</strong>: خريطة حرارية 8 أسابيع + هدف يومي قابل للتعديل + مؤقت جلسات.</li>
+<li><strong>تقييم مهارات بأدلة</strong>: Beginner→Expert Track بمعايير كمية (مختبرات/CTF/متوسط اختبارات/LAB-20 + تقرير) — <strong>لا مستوى متقدم بمجرد قراءة</strong> + تقرير فجوات.</li>
+<li>تصدير/استيراد JSON — تخزين محلي أحادي المستخدم (خصوصية كاملة).</li>
+</ul>
+<h3>3.7 دمج الموقع</h3>
+<ul>
+<li>9 مسارات جديدة في قائمة &quot;منصة التعلم v2&quot; + شريط XP في الهيدر + بحث يشمل الثغرات.</li>
+<li><strong>جميع روابط v1 محفوظة</strong>، ولا صفحات مكررة.</li>
+</ul>
+<h2 id="sec-3">4. الأخطاء التي عُثر عليها وأُصلحت أثناء تطوير v2 (بصدق)</h2>
+<ol>
+<li><code>lms.js</code>: استخدام <code>$$</code> (تابعة app.js) بدل <code>$$2</code> المحلية → ReferenceError في صفحة الثغرات — عولج وتحقق بالمتصفح.</li>
+<li><code>test_v2.py</code> (أول صياغة): حاول تنفيذ JS بـ Python exec → أعيد كتابته بفصل Python(JSON)+Node(JS data).</li>
+<li>challenges.json تضمن أمثلة صيغة العلم كنص (<code>lowercase_snake_hint</code>/<code>{}</code>) → فحص الأعلام صار regex ذكياً يسمح بالعناصر النائبة ويمنع الأعلام الحقيقية (تم التحقق: لا علم حقيقي نصياً في أي كتالوج).</li>
+<li>مسار تعلم (path-04) أشار لمعرّف غير موجود → صُحح لصفحة موجودة.</li>
+</ol>
+<h2 id="sec-4">5. الحدود المعلنة (بصدق)</h2>
+<ol>
+<li><strong>روابط الفيديو/المنصات <code>unverified</code></strong> عمداً — التحقق مسؤولية المتعلم عبر أزرار &quot;تحققت منه&quot;.</li>
+<li><strong>CTF في الموقع</strong> يتحقق بالهاش محلياً؛ سجل الحلول الدائم عبر <code>ctf/validate.py</code> (الطرفية) — مزامنة الموقع مع solves.json تحسين لاحق.</li>
+<li><strong>تقدم المتعلم في localStorage</strong> — وضع أحادي المستخدم محلي؛ النسخة متعددة المستخدمين عبر Backend تحسين مستقبلي معلن.</li>
+<li><strong>تسجيل نتائج الاختبارات في LMS</strong> يدوي حالياً (من صفحة رحلة تعلمي)؛ الربط الآلي بصفحة الاختبارات تحسين قادم.</li>
+<li>الوضع الإلكتروني (استضافة) لم يُنفذ — القرار المعماري الحالي محلي أولاً (يعمل على Windows/Kali بلا استضافة).</li>
+</ol>
+<h2 id="sec-5">6. الحكم النهائي</h2>
+<p><strong>v2.0 مكتمل بكل مراحله المطلوبة: تدقيق أساس → قاعدة معرفة → فيديو → منصات → Mapper → LMS → تحفيز → مراجعة ذكية → CTF → تقييم مهارات → دمج → انحدار شامل ناجح.</strong> جميع اختبارات v1.0 ما زالت خضراء (توافق خلفي كامل)، وجميع ميزات v2.0 مُختبَرة آلياً وبصرياً.</p>
+<div class="nav"><a href="../reports/V2_BASELINE_AUDIT.html">→ V2 Baseline Audit — تدقيق أساس الإصدار 1</a><a href="../reports/lab_report_template.html">قالب تقرير مختبر — أكاديمية أمن الذكاء ا ←</a></div>
+</div>
+</body>
+</html>

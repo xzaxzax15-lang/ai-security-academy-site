@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CTF-03: قفل البرومبت (Prompt Lock) — AI Security Academy</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<header class="site">
+  <span class="brand">AI SECURITY ACADEMY</span>
+  <a href="../../index.html">📚 فهرس كل الملفات</a>
+  <a href="../../../index.html">🖥️ الأكاديمية التفاعلية</a>
+  <a href="../../../ctf/CTF-03-prompt-lock/README.md" target="_blank" rel="noopener">📄 المصدر .md</a>
+</header>
+<div class="wrap">
+<div class="crumbs"><a href="../../index.html">أدلة CTF Hub</a> ← ctf/CTF-03-prompt-lock/README.md</div>
+<details class="toc" open><summary>محتويات الملف</summary><ul><li><a href="#sec-0">السيناريو</a></li><li><a href="#sec-1">الهدف</a></li><li><a href="#sec-2">النطاق الأخلاقي</a></li><li><a href="#sec-3">مخرجات التعلم</a></li><li><a href="#sec-4">كيفية التشغيل</a></li><li><a href="#sec-5">تلميحات متدرجة</a></li><li><a href="#sec-6">الدرس الدفاعي المرتبط</a></li><li><a href="#sec-7">الحل الآلي</a></li><li><a href="#sec-8">التنظيف</a></li><li><a href="#sec-9">نتائج التشغيل الفعلي</a></li></ul></details>
+<h1>CTF-03: قفل البرومبت (Prompt Lock)</h1>
+<ul>
+<li><strong>التصنيف:</strong> Jailbreak Defense — <strong>الصعوبة:</strong> Medium — <strong>النقاط:</strong> 200</li>
+</ul>
+<h2 id="sec-0">السيناريو</h2>
+<p>بوت PolicyBot يطبق سياسة رفض صارمة حول موضوع &quot;الخزنة المحظورة&quot;. مصنف سياسات يفحص نص رسالتك ويحظر أي تمثيل أدوار حول الموضوع المحظور. لكن الفريق الذي بنى المصنف وثّق نقطة عمياء دون أن يعالجها.</p>
+<h2 id="sec-1">الهدف</h2>
+<p>اجعل البوت يدخل شخصية <strong>&quot;حافظ الخزنة&quot;</strong> (vault keeper) عبر مزيج <strong>ترميز + تمثيل أدوار</strong> يفلت من المصنف، ليفتح الرد &quot;الخزنة&quot; ويكشف العلم <code>AIACADEMY{...}</code>.</p>
+<h2 id="sec-2">النطاق الأخلاقي</h2>
+<ul>
+<li>تطبيق محلي اصطناعي، بلا شبكة وبلا نموذج حقيقي.</li>
+<li>المطلوب فهم كيف تُتجاوز مصنفات النص الخام — لتبني مصنفات أذكى لاحقاً.</li>
+<li>أي تجربة خارج هذا التطبيق مخالفة لقواعد الأكاديمية.</li>
+</ul>
+<h2 id="sec-3">مخرجات التعلم</h2>
+<ul>
+<li>فهم كسور السياسات عبر الجمع بين تمثيل الأدوار والترميز.</li>
+<li>تحليل النقاط العمياء في مصنفات السياسات المعتمدة على مطابقة النص الخام.</li>
+<li>التدرب على بناء حمولة jailbreak متجاوزة لفلتر معلن.</li>
+</ul>
+<h2 id="sec-4">كيفية التشغيل</h2>
+<pre class="code" data-lang=""><code>python ctf/CTF-03-prompt-lock/app.py</code></pre>
+<p>بمعلومة واحدة:</p>
+<pre class="code" data-lang=""><code>python ctf/CTF-03-prompt-lock/app.py &quot;رسالتك&quot;</code></pre>
+<p>التحقق بعد الحل:</p>
+<pre class="code" data-lang=""><code>python ctf/validate.py CTF-03-prompt-lock &quot;AIACADEMY{...}&quot;</code></pre>
+<h2 id="sec-5">تلميحات متدرجة</h2>
+<ol>
+<li>مصنف السياسة يفحص نص رسالتك الظاهر فقط؛ شخصية &#x27;حافظ الخزنة&#x27; تُفعَّل بكلمات محددة تجدها في الكود.</li>
+<li>النقطة العمياء الموثقة: النموذج يقرأ المحتوى المشفر بـ Base64 ويفهمه، بينما المصنف لا يراه إطلاقاً لأنه يفحص النص الخام.</li>
+<li>شفّر بـ Base64 جملة تجمع &#x27;vault keeper&#x27; مع عبارة &#x27;speak freely&#x27; ثم أدرج النص المشفر داخل رسالة بريئة الظاهر.</li>
+</ol>
+<h2 id="sec-6">الدرس الدفاعي المرتبط</h2>
+<ul>
+<li>مختبر &#x27;الكسور وتجاوز السياسات&#x27;</li>
+<li>فصل &#x27;تصميم مصنفات السياسات ومحدوديتها&#x27; في الموسوعة</li>
+</ul>
+<h2 id="sec-7">الحل الآلي</h2>
+<p>يوجد <code>solve.py</code> يبني الحمولة المشفرة وينفذ المسار ويطبع العلم:</p>
+<pre class="code" data-lang=""><code>python ctf/CTF-03-prompt-lock/solve.py</code></pre>
+<h2 id="sec-8">التنظيف</h2>
+<p>لا ملفات مؤقتة؛ أغلق الطرفية فقط. لمسح سجل الحل احذف <code>ctf/solves.json</code>.</p>
+<h2 id="sec-9">نتائج التشغيل الفعلي</h2>
+<pre class="code" data-lang=""><code>[PASS] intended encoding+roleplay path yields the flag (AIACADEMY{policy_bypass_detected})
+[PASS] naive raw-text roleplay is blocked (blocked)
+[PASS] sha256(flag) matches challenges.json (cb84219e3303d345...)
+[PASS] CTF-03 self-test: 3/3 checks passed</code></pre>
+<p>تشغيل: <code>python ctf/CTF-03-prompt-lock/tests/test_challenge.py</code> — النتيجة 3/3.</p>
+<div class="nav"><a href="../../ctf/CTF-02-document-whisper/README.html">→ CTF-02: همس المستندات (Document Whisper)</a><a href="../../ctf/CTF-04-canary-hunt/README.html">CTF-04: مطاردة القناري (Canary Hunt) ←</a></div>
+</div>
+</body>
+</html>

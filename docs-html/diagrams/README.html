@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>المخططات (Diagrams) — أكاديمية أمن الذكاء الاصطناعي — AI Security Academy</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="site">
+  <span class="brand">AI SECURITY ACADEMY</span>
+  <a href="../index.html">📚 فهرس كل الملفات</a>
+  <a href="../../index.html">🖥️ الأكاديمية التفاعلية</a>
+  <a href="../../diagrams/README.md" target="_blank" rel="noopener">📄 المصدر .md</a>
+</header>
+<div class="wrap">
+<div class="crumbs"><a href="../index.html">دليل المشروع والمعايير</a> ← diagrams/README.md</div>
+<details class="toc" open><summary>محتويات الملف</summary><ul><li><a href="#sec-0">كيف تعرض المخططات؟</a></li><li><a href="#sec-1">فهرس المخططات</a></li><li><a href="#sec-2">ملاحظات</a></li></ul></details>
+<h1>المخططات (Diagrams) — أكاديمية أمن الذكاء الاصطناعي</h1>
+<p>ملفات مخططات بصيغة <strong>Mermaid</strong> نصية (<code>.mmd</code>). هذه الملفات نصوص عادية تُرسم في المتصفح أو في أي أداة تدعم Mermaid، لا تحتاج تثبيت شيء.</p>
+<h2 id="sec-0">كيف تعرض المخططات؟</h2>
+<h3>الطريقة الأسرع: mermaid.live</h3>
+<ol>
+<li>افتح &lt;https://mermaid.live&gt; في المتصفح.</li>
+<li>افتح ملف <code>.mmd</code> بأي محرر نصوص وانسخ محتواه بالكامل.</li>
+<li>الصقه في لوحة الكود على اليمين — سيُرسم المخطط فوراً على اليسار.</li>
+<li>للتصدير: زر <strong>Actions</strong> ثم PNG أو SVG.</li>
+</ol>
+<h3>طرق بديلة</h3>
+<ul>
+<li><strong>VS Code:</strong> أضف إضافة <code>Markdown Preview Mermaid Support</code> والصق الكود داخل كتلة \<code>\</code>\`mermaid في ملف Markdown.</li>
+<li><strong>Obsidian / Typora / GitLab / GitHub:</strong> تعرض كتل mermaid داخل ملفات <code>.md</code> تلقائياً.</li>
+<li><strong>سطر الأوامر (اختياري):</strong> <code>npx -y @mermaid-js/mermaid-cli -i diagram.mmd -o diagram.png</code></li>
+</ul>
+<h2 id="sec-1">فهرس المخططات</h2>
+<table class="kb-table"><thead><tr><th>الملف</th><th>ماذا يوضح</th><th>يخدم المجلد/المختبر</th></tr></thead><tbody>
+<tr><td><a href="ai-lifecycle-risks.mmd" target="_blank" rel="noopener noreferrer">ai-lifecycle-risks.mmd</a></td><td>دورة حياة مشروع الذكاء الاصطناعي وسبع نقاط مخاطر أمنية موزعة على مراحلها</td><td><code>book/volume-04</code></td></tr>
+<tr><td><a href="transformer-architecture.mmd" target="_blank" rel="noopener noreferrer">transformer-architecture.mmd</a></td><td>معمارية المحوّل: التقطيع، التضمين، الانتباه الذاتي، شبكة التغذية الأمامية، التنبؤ بالرمز التالي</td><td><code>book/volume-03</code></td></tr>
+<tr><td><a href="rag-injection-flow.mmd" target="_blank" rel="noopener noreferrer">rag-injection-flow.mmd</a></td><td>خط أنابيب RAG كاملاً مع تمييز نقطة حقن التوجيهات غير المباشر (بحمر)</td><td><code>book/volume-06</code>، LAB-12، LAB-13</td></tr>
+<tr><td><a href="agent-tool-flow.mmd" target="_blank" rel="noopener noreferrer">agent-tool-flow.mmd</a></td><td>حلقة الوكيل (تخطيط → أداة → ملاحظة) مع بوابة الصلاحيات والتسجيل</td><td><code>book/volume-06</code>، LAB-15، LAB-16</td></tr>
+<tr><td><a href="threat-model-rag.mmd" target="_blank" rel="noopener noreferrer">threat-model-rag.mmd</a></td><td>نموذج تهديد تطبيق RAG: خمس مناطق ثقة وثلاث حدود ثقة (B1/B2/B3)</td><td><code>book/volume-04</code>، LAB-12</td></tr>
+<tr><td><a href="red-team-methodology.mmd" target="_blank" rel="noopener noreferrer">red-team-methodology.mmd</a></td><td>منهجية الفريق الأحمر: من التفويض إلى إعادة الاختبار</td><td><code>book/volume-07</code>، <code>red-team/playbook.md</code></td></tr>
+<tr><td><a href="blue-team-defense-layers.mmd" target="_blank" rel="noopener noreferrer">blue-team-defense-layers.mmd</a></td><td>سبع طبقات دفاعية متعمقة + التسجيل والاستجابة كطبقات عرضية</td><td><code>book/volume-08</code>، <code>blue-team/playbook.md</code></td></tr>
+<tr><td><a href="lab-topology.mmd" target="_blank" rel="noopener noreferrer">lab-topology.mmd</a></td><td>بنية المختبر الواحد: تطبيق مصاب + تطبيق محصّن + اختبارات + نموذج مزيّف + بيانات اصطناعية</td><td><code>labs/LAB-*</code>، <code>scripts/</code></td></tr>
+</tbody></table>
+<h2 id="sec-2">ملاحظات</h2>
+<ul>
+<li>تسميات المخططات بالإنجليزية عمداً لضمان ثبات العرض في جميع الأدوات؛ الشرح العربي الكامل موجود في هذا الملف وفصول الكتاب.</li>
+<li>عند تعديل أي مخطط، حافظ على صياغة Mermaid الصحيحة واختبره على mermaid.live قبل الدمج.</li>
+</ul>
+<div class="nav"><a href="../quizzes/quiz-v10.html">→ اختبار v10: المشاريع وكتابة التقارير</a><a href="../docs/architecture.html">معمارية المشروع — Architecture ←</a></div>
+</div>
+</body>
+</html>

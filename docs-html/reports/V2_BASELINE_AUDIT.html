@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>V2 Baseline Audit — تدقيق أساس الإصدار 1.0 قبل التطوير — AI Security Academy</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="site">
+  <span class="brand">AI SECURITY ACADEMY</span>
+  <a href="../index.html">📚 فهرس كل الملفات</a>
+  <a href="../../index.html">🖥️ الأكاديمية التفاعلية</a>
+  <a href="../../reports/V2_BASELINE_AUDIT.md" target="_blank" rel="noopener">📄 المصدر .md</a>
+</header>
+<div class="wrap">
+<div class="crumbs"><a href="../index.html">قوالب التقارير وتقارير الجودة</a> ← reports/V2_BASELINE_AUDIT.md</div>
+<details class="toc" open><summary>محتويات الملف</summary><ul><li><a href="#sec-0">1. إعادة تشغيل الاختبارات (نتائج اليوم الفعلية)</a></li><li><a href="#sec-1">2. البنية الموجودة فعلياً</a></li><li><a href="#sec-2">3. نقاط الالتزام لوكلاء v2.0</a></li><li><a href="#sec-3">4. القرار المعماري لـ v2.0</a></li><li><a href="#sec-4">5. الحكم</a></li></ul></details>
+<h1>V2 Baseline Audit — تدقيق أساس الإصدار 1.0 قبل التطوير</h1>
+<blockquote>التاريخ: 2026-11-07 | الهدف: توثيق حالة v1.0 فعلياً قبل بدء تطوير v2.0 — بإعادة تشغيل الاختبارات لا بالاعتماد على تقارير قديمة.</blockquote>
+<h2 id="sec-0">1. إعادة تشغيل الاختبارات (نتائج اليوم الفعلية)</h2>
+<table class="kb-table"><thead><tr><th>الفحص</th><th>النتيجة الفعلية</th></tr></thead><tbody>
+<tr><td><code>python tests/smoke_test.py</code></td><td><strong>46 passed, 0 failed — PASS</strong></td></tr>
+<tr><td><code>python backend/tests/test_backend.py</code></td><td><strong>11 passed, 0 failed</strong></td></tr>
+<tr><td>LAB-01 (عيّنة) attack + defense</td><td>PASS / PASS</td></tr>
+<tr><td>LAB-08 (عيّنة) attack + defense</td><td>3/3 + 3/3 PASS</td></tr>
+<tr><td>LAB-16 (عيّنة) attack + defense</td><td>4/4 + 7/7 PASS</td></tr>
+<tr><td>LAB-20 (عيّنة) attack + defense</td><td>7/7 + 10/10 PASS</td></tr>
+</tbody></table>
+<p><em>(المسح الكامل للمختبرات العشرين موثق سابقاً في FINAL_QA_REPORT.md بنفس المنهجية؛ عينة اليوم تؤكد استقرار الحالة.)</em></p>
+<h2 id="sec-1">2. البنية الموجودة فعلياً</h2>
+<table class="kb-table"><thead><tr><th>المجلد</th><th>المحتوى الفعلي</th></tr></thead><tbody>
+<tr><td><code>book/</code></td><td>86 ملف Markdown — 10 مجلدات مكتملة (~74,000 كلمة) + front-matter + appendices</td></tr>
+<tr><td><code>labs/</code></td><td>242 ملفاً — 20 مختبراً × (README/THREAT_MODEL/app/tests/data/scripts)</td></tr>
+<tr><td><code>website/</code></td><td>index.html + css/style.css + js/app.js + data/{pages,labs,glossary,quizzes}.js</td></tr>
+<tr><td><code>backend/</code></td><td>FastAPI كامل (auth/security/services/database/api) + tests — 18 ملفاً</td></tr>
+<tr><td><code>models/</code></td><td>toy-classifier (شغّال) + toy-llm (MockLLM/Ollama) + evaluation/metrics</td></tr>
+<tr><td><code>datasets/</code></td><td>مولدات شغّالة + ملفات CSV/JSON ناتجة فعلياً</td></tr>
+<tr><td><code>reports/</code></td><td>FINAL_QA_REPORT.md + قوالب التقارير</td></tr>
+<tr><td><code>quizzes/</code></td><td>50 سؤالاً (10 اختبارات × 5) بمفاتيح إجابات</td></tr>
+<tr><td><code>glossary/</code></td><td>106 مصطلحات + نسخة مختصرة بالجذر</td></tr>
+<tr><td><code>diagrams/</code></td><td>8 مخططات Mermaid</td></tr>
+<tr><td><code>scripts/</code></td><td>setup/run/test لـ Windows وKali</td></tr>
+<tr><td><code>tests/</code></td><td>smoke_test.py (هيكلي شامل)</td></tr>
+</tbody></table>
+<h2 id="sec-2">3. نقاط الالتزام لوكلاء v2.0</h2>
+<ol>
+<li><strong>لا حذف ولا إعادة كتابة</strong> للمجلدات أعلاه — التطوير إضافي.</li>
+<li><strong>عقود واجهة الموقع القائمة</strong>: router عبر <code>#/hash</code>، بيانات في <code>website/data/*.js</code> (globals عبر <code>&lt;script&gt;</code>)، لا <code>fetch</code> (file://).</li>
+<li><strong>عقد البيانات</strong>: أي بيانات جديدة تُخزن JS-data للعرض + JSON قياسي للمصدر عند الحاجة، مع مُحقق (validator).</li>
+<li><strong>الصدق الإلزامي</strong>: روابط فيديو/منصات تُسجَّل بحالة <code>unverified</code> إلا إذا تحقق شخص فعلياً من فتحها — لا روابط مختلقة، لا CVEs مختلقة.</li>
+<li><strong>عدم كسر المختبرات</strong>: مختبرات v1 تبقى كما هي؛ CTF الجديد منفصل في <code>ctf/</code>.</li>
+<li><strong>تقدم المتعلم محلي أحادي المستخدم</strong> (localStorage) — بلا كشف بيانات بين مستخدمين.</li>
+</ol>
+<h2 id="sec-3">4. القرار المعماري لـ v2.0</h2>
+<ul>
+<li><strong>طبقة البيانات</strong>: <code>data/</code> (JSON قياسي) + مولد إلى <code>website/data/*.js</code>.</li>
+<li><strong>طبقة المنصة في الموقع</strong>: <code>js/lms.js</code> (محرك التعلم: XP/مستويات/شارات/streak/مراجعة متباعدة/تقويم) — منفصل عن app.js القائم، وapp.js يضيف مسارات فقط.</li>
+<li><strong>CTF</strong>: <code>ctf/</code> — تحديات Python مستقلة قابلة للتشغيل + كتالوج في الموقع + تحقق علم (SHA-256) في الواجهة.</li>
+<li><strong>الخلفية</strong>: تبقى كما هي (localhost) — النسخة الحالية محلية أولاً؛ ربط تقدم الخلفية مستقبلي اختياري.</li>
+</ul>
+<h2 id="sec-4">5. الحكم</h2>
+<p>v1.0 <strong>سليم ومستقر وقابل للتوسعة</strong> — يبدأ تطوير v2.0 على هذه الأساس.</p>
+<div class="nav"><a href="../reports/V25_QA_REPORT.html">→ تقرير ضمان الجودة — الإصدار 2.5 (غرف Try</a><a href="../reports/V2_QA_REPORT.html">تقرير ضمان الجودة — الإصدار 2.0 (منصة ال ←</a></div>
+</div>
+</body>
+</html>

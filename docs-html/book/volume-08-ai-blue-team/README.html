@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>المجلد 08 — فريق الدفاع الأزرق للذكاء الاصطناعي (AI Blue Team) — AI Security Academy</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<header class="site">
+  <span class="brand">AI SECURITY ACADEMY</span>
+  <a href="../../index.html">📚 فهرس كل الملفات</a>
+  <a href="../../../index.html">🖥️ الأكاديمية التفاعلية</a>
+  <a href="../../../book/volume-08-ai-blue-team/README.md" target="_blank" rel="noopener">📄 المصدر .md</a>
+</header>
+<div class="wrap">
+<div class="crumbs"><a href="../../index.html">موسوعة الأكاديمية</a> ← book/volume-08-ai-blue-team/README.md</div>
+<details class="toc" open><summary>محتويات الملف</summary><ul><li><a href="#sec-0">عن هذا المجلد</a></li><li><a href="#sec-1">الجمهور المستهدف</a></li><li><a href="#sec-2">الأهداف التعليمية</a></li><li><a href="#sec-3">المتطلبات السابقة</a></li><li><a href="#sec-4">جدول المحتويات</a></li><li><a href="#sec-5">الاختبارات العملية المصاحبة</a></li><li><a href="#sec-6">المراجع المعتمدة</a></li></ul></details>
+<h1>المجلد 08 — فريق الدفاع الأزرق للذكاء الاصطناعي (AI Blue Team)</h1>
+<blockquote>سلسلة: <strong>أكاديمية أمن الذكاء الاصطناعي (AI Security Academy)</strong> — المجلد الثامن  آخر تحديث: 2026-11-07</blockquote>
+<hr>
+<h2 id="sec-0">عن هذا المجلد</h2>
+<p>إذا كان المجلد السابع يقيس الثغرات، فهذا المجلد يغلقها ويحرسها ويستجيب للحوادث: مسار <strong>فريق الدفاع الأزرق</strong> (AI Blue Team) في تأمين التطبيقات الذكية عبر خمس طبقات: التحقق والعزل، التحكم بالوصول، ضوابط الحركة والاستهلاك، المراقبة والكشف، ثم الاستجابة للحوادث والنشر الآمن. كل ضابط مذكور هنا مُثبت بمثال Python قياسي قابل للتشغيل (stdlib)، ومرتبط بكود المشروع الحي — <code>backend/app/security/</code> و<code>backend/app/auth/</code> و<code>backend/app/database/audit.py</code> — وبمختبرات المشروع LAB-01 إلى LAB-20 التي تُظهر أثر كل ضابط بالقياس قبل/بعد.</p>
+<p>يستند المجلد إلى المراجع المعتمدة: إطار OWASP لأشهر عشرة مخاطر في تطبيقات النماذج اللغوية 2025 (OWASP Top 10 for LLM Applications)، وقاعدة MITRE ATLAS، وإطار NIST AI RMF، ومبادئ Google SAIF — ويوازن دائماً بين فعالية الضابط وحدوده الصادقة: الفلاتر تُدار بالأنماط، والرصد ليس حصاناً، والدفاع طبقات لا سطر واحد.</p>
+<h2 id="sec-1">الجمهور المستهدف</h2>
+<ul>
+<li>مهندسو Backend ومهندسو المنصة الذين يشغّلون تطبيقات تعتمد نماذج لغوية.</li>
+<li>مهندسو أمن التطبيقات المكلفون بحماية أنظمة الذكاء الاصطناعي في إنتاجهم.</li>
+<li>فرق SOC والاستجابة للحوادث التي تتلقى تنبيهات من أنظمة ذكية لأول مرة.</li>
+<li>مطورو المنتجات الذكية الراغبون في بناء الضوابط منذ اليوم الأول (Secure by Design).</li>
+</ul>
+<h2 id="sec-2">الأهداف التعليمية</h2>
+<p>بنهاية هذا المجلد يكون القارئ قادراً على:</p>
+<ol>
+<li><strong>بناء التحقق من المدخلات والمخرجات</strong> وعزل البرومبت (Prompt Isolation) برموز كناري للكشف عن التسريب، مع إدراك حدود الأنماط الصادقة.</li>
+<li><strong>ضبط الوصول للوكلاء</strong>: مبدأ الحد الأدنى من الصلاحيات، RBAC على النموذج/الأدوات/المصادر، العزل (Sandboxing)، وإدارة الأسرار بلا لمس للبرومبت أبداً.</li>
+<li><strong>فرض ضوابط الحركة</strong>: محدّد معدل بخزان التوكنات، وميزانيات توكنات ضد LLM10، وDLP على المدخل والمخرج، وأمن الاسترجاع وبوابات الأدوات مع الموافقة البشرية.</li>
+<li><strong>رصد الانتحال</strong>: سجلات قرارات لا محتوى، كشف شذوذ الاستعلامات، مؤشرات اختراق للهجمات الذكية، ولوحة مراقبة بسيطة بـ counters وJSONL.</li>
+<li><strong>إدارة الحادث والنشر الآمن</strong>: دورة استجابة كاملة، نشر بتظليل كناري وتراجع بـ Manifest، وقراءة ثلاث مقارنات قبل/بعد حقيقية من مختبرات المشروع.</li>
+</ol>
+<h2 id="sec-3">المتطلبات السابقة</h2>
+<ul>
+<li>إتقان Python (أصناف، وحدات قياسية، خيوط أساسية).</li>
+<li>أساسيات أمن التطبيقات (مصادقة/تصريح، حدود معدل، سجلات).</li>
+<li>يُفيد قراءة المجلد 07 أولاً: الدفاع يُبنى بوعي بما يقيسه الهجوم.</li>
+</ul>
+<h2 id="sec-4">جدول المحتويات</h2>
+<table class="kb-table"><thead><tr><th>#</th><th>الفصل</th><th>الملف</th></tr></thead><tbody>
+<tr><td>1</td><td>التحقق من المدخلات والمخرجات، عزل البرومبت، ورموز الكناري</td><td><a href="chapter-01-validation-isolation.md" target="_blank" rel="noopener noreferrer">chapter-01-validation-isolation.md</a></td></tr>
+<tr><td>2</td><td>التحكم بالوصول: الحد الأدنى، RBAC، العزل، وإدارة الأسرار</td><td><a href="chapter-02-access-control.md" target="_blank" rel="noopener noreferrer">chapter-02-access-control.md</a></td></tr>
+<tr><td>3</td><td>ضوابط الحركة: حدود المعدل والميزانية وDLP وأمن الاسترجاع والأدوات</td><td><a href="chapter-03-traffic-controls.md" target="_blank" rel="noopener noreferrer">chapter-03-traffic-controls.md</a></td></tr>
+<tr><td>4</td><td>المراقبة والكشف: السجلات، الشذوذ، مؤشرات الاختراق، واللوحة</td><td><a href="chapter-04-monitoring-detection.md" target="_blank" rel="noopener noreferrer">chapter-04-monitoring-detection.md</a></td></tr>
+<tr><td>5</td><td>الاستجابة للحوادث والنشر الآمن: احتواء، تظليل، تراجع، ودروس مقاسة</td><td><a href="chapter-05-ir-deployment.md" target="_blank" rel="noopener noreferrer">chapter-05-ir-deployment.md</a></td></tr>
+</tbody></table>
+<p><strong>ملحقات المجلد:</strong> <a href="glossary.md" target="_blank" rel="noopener noreferrer">قاموس مصطلحات المجلد</a> | <a href="references.md" target="_blank" rel="noopener noreferrer">مراجع المجلد</a></p>
+<h2 id="sec-5">الاختبارات العملية المصاحبة</h2>
+<table class="kb-table"><thead><tr><th>المختبر</th><th>الموضوع</th><th>يرتبط بـ</th></tr></thead><tbody>
+<tr><td>LAB-05</td><td>تسريب البيانات وأثر الكناري والفلتر</td><td>الفصل 1 و5</td></tr>
+<tr><td>LAB-12 / LAB-02</td><td>أمن RAG والحقن غير المباشر</td><td>الفصل 1 و3</td></tr>
+<tr><td>LAB-13 / LAB-14</td><td>قاعدة المتجهات والتعامل مع المخرجات</td><td>الفصل 1 و3</td></tr>
+<tr><td>LAB-15 / LAB-16</td><td>صلاحيات الوكلاء واستدعاء الأدوات</td><td>الفصل 2 و3</td></tr>
+<tr><td>LAB-18</td><td>الإجهاد وحدود المعدل</td><td>الفصل 3 و5</td></tr>
+<tr><td>LAB-20</td><td>التقييم الشامل الذي يتحقق الضابط نتيجته</td><td>الفصل 5</td></tr>
+</tbody></table>
+<h2 id="sec-6">المراجع المعتمدة</h2>
+<p>القائمة الكاملة في <a href="references.md" target="_blank" rel="noopener noreferrer">references.md</a>: OWASP GenAI 2025، MITRE ATLAS، NIST AI RMF، Google SAIF، توثيق الأدوات، وكود المشروع الحي (backend/، labs/، reports/).</p>
+<div class="nav"><a href="../../book/volume-07-ai-red-team/references.html">→ مراجع المجلد 07 — AI Red Team</a><a href="../../book/volume-08-ai-blue-team/chapter-01-validation-isolation.html">الفصل 1 — التحقق والعزل: فلترة المدخلات  ←</a></div>
+</div>
+</body>
+</html>

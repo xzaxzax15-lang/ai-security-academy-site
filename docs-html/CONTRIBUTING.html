@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>دليل المساهمة (CONTRIBUTING) — أكاديمية أمن الذكاء الاصطناعي — AI Security Academy</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site">
+  <span class="brand">AI SECURITY ACADEMY</span>
+  <a href="index.html">📚 فهرس كل الملفات</a>
+  <a href="../index.html">🖥️ الأكاديمية التفاعلية</a>
+  <a href="../CONTRIBUTING.md" target="_blank" rel="noopener">📄 المصدر .md</a>
+</header>
+<div class="wrap">
+<div class="crumbs"><a href="index.html">جذر المشروع</a> ← CONTRIBUTING.md</div>
+<details class="toc" open><summary>محتويات الملف</summary><ul><li><a href="#sec-0">1. قواعد اللغة والصياغة</a></li><li><a href="#sec-1">2. إضافة فصل كتاب (book/volume-XX/)</a></li><li><a href="#sec-2">3. إضافة مختبر (labs/LAB-XX-*)</a></li><li><a href="#sec-3">4. قواعد الأمان (غير قابلة للتفاوض)</a></li><li><a href="#sec-4">5. وثائق الدعم (scripts/، deployment/، reports/، diagrams/)</a></li><li><a href="#sec-5">6. عملية المراجعة (Review Process)</a></li><li><a href="#sec-6">7. معايير القبول السريعة (Checklist)</a></li></ul></details>
+<h1>دليل المساهمة (CONTRIBUTING) — أكاديمية أمن الذكاء الاصطناعي</h1>
+<p>شكراً لرغبتك في الإسهام. هذا الدليل يحدد <strong>كيف</strong> تضيف فصلاً أو مختبراً أو وثيقة دعم حتى يبقى المشروع متسقاً وآمناً وعربياً جيداً.</p>
+<h2 id="sec-0">1. قواعد اللغة والصياغة</h2>
+<ul>
+<li><strong>العربية لغة المحتوى:</strong> كل الفصول والتعليمات والتقارير بالعربية الفصحى المبسطة؛ المصطلح التقني يُكتب بالعربية متبوعاً بالإنجليزية بين قوسين عند أول ورود: «الحقن غير المباشر (Indirect Prompt Injection)».</li>
+<li><strong>الترميز UTF-8:</strong> كل ملفات Markdown تُحفظ UTF-8 (بلا BOM). لا ترميزات قديمة (cp1256/cp1252).</li>
+<li><strong>الجداول:</strong> استخدم جداول Markdown للمصطلحات والمقارنات (كما في <code>glossary/GLOSSARY.md</code>).</li>
+<li><strong>الإخراج النصي للسكربتات:</strong> مخرجات الكونسول والتعليقات في ملفات <code>.ps1/.sh/.py</code> بالإنجليزية <strong>ASCII فقط</strong> (تجنباً لمشاكل الطرفيات والترميز).</li>
+<li><strong>الروابط:</strong> روابط داخلية نسبية دائماً (<code>../labs/LAB-01-.../README.md</code>) وليست مطلقة.</li>
+</ul>
+<h2 id="sec-1">2. إضافة فصل كتاب (book/volume-XX/)</h2>
+<ol>
+<li>انسخ بنية فصل موجود (ترويسة، أهداف، محتوى، خلاصة، تمارين).</li>
+<li>ضع الفصل في المجلد المناسب <code>book/volume-XX-*/</code> بترقيم متسلسل: <code>chapter-NN-topic.md</code>.</li>
+<li>أضف الفصل إلى <code>README.md</code> الخاص بالمجلد، وإلى فهرس الموقع إن كان معروضاً.</li>
+<li>اربط الفصل بمصطلحاته: أضف أي مصطلح جديد إلى <code>glossary/GLOSSARY.md</code> في القسم المناسب.</li>
+<li>إن كان الفصل يغطي خطراً من OWASP LLM Top 10، حدّث <code>book/appendices/appendix-a-owasp-mapping.md</code>.</li>
+<li>أضف أسئلة إلى الاختبار المرتبط في <code>quizzes/</code> وفق الصيغة المعتمدة: أربعة خيارات (أ/ب/ج/د) + مفتاح إجابات وشرح بسطر واحد لكل سؤال.</li>
+</ol>
+<h2 id="sec-2">3. إضافة مختبر (labs/LAB-XX-*)</h2>
+<p>اتبع هيكل المختبرات القياسي حرفياً — <code>tests/smoke_test.py</code> يتحقق منه آلياً:</p>
+<pre class="code" data-lang=""><code>labs/LAB-XX-name/
+├── app/
+│   ├── vulnerable.py     # نسخة تعليمية مصابة عمداً — محلية فقط
+│   └── secure.py         # نفس السيناريو مع الدفاعات
+├── tests/
+│   ├── test_attack.py    # يثبت أن الهجوم ينجح على vulnerable ويفشل على secure
+│   └── test_defense.py   # يتحقق من فاعلية الدفاعات
+├── README.md             # أهداف، متطلبات، خطوات، أسئلة، ربط بالفصول
+└── requirements.txt      # يفضل: &quot;stdlib only&quot; (لا تبعيات)</code></pre>
+<p>قواعد المختبر:</p>
+<ul>
+<li><strong>stdlib فقط افتراضياً:</strong> استخدم <code>models/toy-llm</code> (MockLLM) بدل نماذج حقيقية؛ أي تبعية إضافية تُوثَّق في <code>requirements.txt</code> الخاص بالمختبر مع مبرر.</li>
+<li><strong>test_attack.py يجب أن ينجح</strong> (يجد الثغرة في النسخة المصابة) و<strong>test_defense.py ينجح</strong> (الدفاع يعمل) — كلاهما يخرج بكود 0 ويعمل بـ <code>python file.py</code> مباشرة.</li>
+<li>كل مختبر يرتبط ببند من OWASP LLM Top 10 أو هجوم عدائي معروف — وثّق الربط في <code>book/appendices/appendix-a-owasp-mapping.md</code> وجداول <code>red-team/playbook.md</code> و<code>blue-team/playbook.md</code>.</li>
+<li>لا شبكات خارجية، لا ملفات نظام حقيقية، لا تعديل خارج مجلد المختبر وبياناته الاصطناعية في <code>datasets/</code>.</li>
+<li>حدّث <code>PROJECT_STATE.json</code> بحالة المختبر فقط بعد تشغيل اختباراته فعلياً (<code>verified</code>) — لا تعلن نجاحاً لم تشغله (مبدأ الصدق).</li>
+</ul>
+<h2 id="sec-3">4. قواعد الأمان (غير قابلة للتفاوض)</h2>
+<ol>
+<li><strong>لا كود استغلال حقيقي:</strong> الأمثلة تعليمية داخل بيئات معزولة؛ لا حمولات تهاجم أنظمة حقيقية أو جهات خارجية.</li>
+<li><strong>لا أسرار:</strong> لا مفاتيح/توكنات في الشيفرة أو المستندات؛ استخدم <code>.env</code> (الموجود في <code>.gitignore</code>) و<code>.env.example</code> كقالب.</li>
+<li><strong>بيانات اصطناعية فقط:</strong> أي بيانات تجريبية تولَّد برمجياً في <code>datasets/</code> — لا بيانات أشخاص حقيقية أبداً.</li>
+<li><strong>تفويض قبل اختبار:</strong> أي محتوى يشرح اختباراً يجب أن يبدأ بقيد التفويض والنطاق (انظر <code>red-team/playbook.md</code>).</li>
+<li><strong>مراجعة أمنية لكل إضافة:</strong> هل يمكن إساءة استخدام هذا المثال خارج سياقه؟ إن نعم، أعد صياغته على بيئة وهمية معزولة.</li>
+</ol>
+<h2 id="sec-4">5. وثائق الدعم (scripts/، deployment/، reports/، diagrams/)</h2>
+<ul>
+<li>سكربت جديد: تعليقات ASCII، مخرجات ASCII، يعمل من جذر المشروع (يحدد الجذر من موقعه)، وكود خروج صحيح (0 نجاح/1 فشل).</li>
+<li>مخطط Mermaid جديد: <code>.mmd</code> نصي، مختبر على mermaid.live، مع سطر عربي شرح في <code>diagrams/README.md</code>.</li>
+<li>قالب تقرير جديد: بأسلوب <code>reports/</code> الحالي (حقول فارغة + تعليمات قصيرة، لا نتائج مفترضة).</li>
+</ul>
+<h2 id="sec-5">6. عملية المراجعة (Review Process)</h2>
+<ol>
+<li><strong>فرع مخصص:</strong> لا تعمل على الفرع الرئيسي؛ أنشئ فرعاً وصفياً (<code>feat/lab-21-...</code>).</li>
+<li><strong>اختبار ذاتي قبل الدمج:</strong></li>
+</ol>
+<ul>
+<li><code>python tests/smoke_test.py</code> — لا [FAIL] بنيوي جديد.</li>
+<li><code>scripts/test-all</code> — اختباراتك تعمل وتنجح.</li>
+<li>مراجعة إملائية عربية سريعة للنصوص الجديدة.</li>
+</ul>
+<ol>
+<li><strong>وصف الطلب (PR/تغيير):</strong> ماذا أضفت، أي مختبر/فصل يمس، نتائج الاختبارات الحقيقية (الصق الملخص).</li>
+<li><strong>مراجعان على الأقل للمحتوى الأمني:</strong> صحة تقنية + سلامة الموقف الأخلاقي.</li>
+<li><strong>بعد الدمج:</strong> حدّث <code>CHANGELOG.md</code> و<code>PROGRESS.md</code> و<code>PROJECT_STATE.json</code>.</li>
+</ol>
+<h2 id="sec-6">7. معايير القبول السريعة (Checklist)</h2>
+<ul>
+<li>[ ] عربية سليمة وUTF-8.</li>
+<li>[ ] هيكل الملفات مطابق للقوالب أعلاه.</li>
+<li>[ ] اختبارات تعمل فعلاً ونجحت على جهازك.</li>
+<li>[ ] لا أسرار ولا بيانات حقيقية ولا استهداف خارجي.</li>
+<li>[ ] الفهارس محدثة (GLOSSARY، quiz-bank، appendices، فهرس الموقع).</li>
+<li>[ ] مخرجات السكربتات ASCII فقط.</li>
+</ul>
+<hr>
+<blockquote><strong>تذكير أخلاقي:</strong> هذا المشروع يهدف إلى بناء جيل مدافع عربي عن أنظمة الذكاء الاصطناعي. أي مساهمة تخالف روح الدفاع والتعليم تُرفض مهما كانت جودتها التقنية.</blockquote>
+<div class="nav"><a href="CHANGELOG.html">→ CHANGELOG</a><a href="DEPLOY.html">DEPLOY.md — انشر الموقع في دقيقة (اختر م ←</a></div>
+</div>
+</body>
+</html>

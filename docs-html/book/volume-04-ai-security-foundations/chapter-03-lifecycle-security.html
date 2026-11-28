@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>الفصل الثالث: أمن دورة حياة النموذج وسلسلة التوريد — AI Security Academy</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<header class="site">
+  <span class="brand">AI SECURITY ACADEMY</span>
+  <a href="../../index.html">📚 فهرس كل الملفات</a>
+  <a href="../../../index.html">🖥️ الأكاديمية التفاعلية</a>
+  <a href="../../../book/volume-04-ai-security-foundations/chapter-03-lifecycle-security.md" target="_blank" rel="noopener">📄 المصدر .md</a>
+</header>
+<div class="wrap">
+<div class="crumbs"><a href="../../index.html">موسوعة الأكاديمية</a> ← book/volume-04-ai-security-foundations/chapter-03-lifecycle-security.md</div>
+<details class="toc" open><summary>محتويات الملف</summary><ul><li><a href="#sec-0">1. لماذا &quot;دورة الحياة&quot; هي الوحدة الصحيحة للأمن؟</a></li><li><a href="#sec-1">2. المراحل الست وضوابطها</a></li><li><a href="#sec-2">3. سلسلة توريد النموذج (Model Supply Chain)</a></li><li><a href="#sec-3">4. Model Cards وDatasheets: توثيق كضابط</a></li><li><a href="#sec-4">5. تجربة برمجية: فاحص سلامة نموذج (Python خالص)</a></li><li><a href="#sec-5">خلاصة الفصل</a></li><li><a href="#sec-6">أسئلة وتدريبات</a></li><li><a href="#sec-7">مصطلحات الفصل</a></li><li><a href="#sec-8">مراجع الفصل</a></li></ul></details>
+<h1>الفصل الثالث: أمن دورة حياة النموذج وسلسلة التوريد</h1>
+<h2 id="sec-0">1. لماذا &quot;دورة الحياة&quot; هي الوحدة الصحيحة للأمن؟</h2>
+<p>النموذج ليس ثابتاً — إنه <strong>عملية جارية</strong>: بيانات تدخل، تدريب يتجدد، إصدارات تُنشر، سياق يتغير. تأمين نقطة واحدة (مثلاً API) مع ترك البقية، يشبه قفل باب منزل بمستنقعات مفتوحة. لهذا تنظم الأطر الرسمية (NIST AI RMF, Google SAIF) التفكير حسب <strong>المراحل</strong> لا حسب المكونات.</p>
+<h2 id="sec-1">2. المراحل الست وضوابطها</h2>
+<h3>المرحلة 1: البيانات (Data Collection &amp; Preparation)</h3>
+<ul>
+<li><strong>مخاطر:</strong> تسميم مصدر (Data Poisoning)، احتواء بيانات حساسة تُحفظ لاحقاً حرفياً (Memorization)، تحيزات تصبح سلوكاً.</li>
+<li><strong>ضوابط:</strong> مصادر معروفة وعقود بيانات، فحص جودة وأنماط شواذ قبل التدريب (LAB-06)، تفتيش بيانات حساسة وإزالتها/تحويدها، توثيق بمجموعة بيانات (Datasheets).</li>
+</ul>
+<h3>المرحلة 2: التدريب (Training)</h3>
+<ul>
+<li><strong>مخاطر:</strong> تسميم أثناء التدريب وزرع Backdoor (LAB-07)، خلط أسرار في بيئة التدريب.</li>
+<li><strong>ضوابط:</strong> عزل بيئة التدريب، تثبيت أوزان القاعدة والتحقق منها (سلسلة توريد!)، فحص سلوك بعد التدريب بمجموعات اختبار محفزات، حفظ سجل تدريب (من أي بيانات وأي نسخة).</li>
+</ul>
+<h3>المرحلة 3: التقييم (Evaluation)</h3>
+<ul>
+<li><strong>مخاطر:</strong> تقييم على &quot;بيانات تعرفها&quot; (تسريب من التدريب إلى الاختبار)، تجاهل قياسات الأمان والاعتماد على الدقة وحدها.</li>
+<li><strong>ضوابط:</strong> فصل صارم للبيانات، <strong>بنوك اختبار أمنية</strong> (حقن/تسريب/مقاومة رفض) كمقاييس إصدار صريحة — وهو ما تنفذه مختبراتنا، وقياس التدهور التدريجي (Regression) بعد كل تحديث.</li>
+</ul>
+<h3>المرحلة 4: النشر (Deployment)</h3>
+<ul>
+<li><strong>مخاطر:</strong> أوزان من مصدر مجهول، تنسيقات تحميل قابلة لتنفيذ كود، إعدادات خادم مفتوحة.</li>
+<li><strong>ضوابط:</strong> التحقق من هاش/توقيع قبل التحميل (LAB-17)، تفضيل تنسيقات بيانات آمنة، تثبيت إصدارات، إغلاق الربط الشبكي (localhost افتراضياً — كما في backendنا)، فصل صلاحيات خدمة الاستدلال.</li>
+</ul>
+<h3>المرحلة 5: الخدمة (Serving)</h3>
+<ul>
+<li><strong>مخاطر:</strong> كل ما في المجلد 06 — حقن، تسريب، استنزاف، إساءة أدوات.</li>
+<li><strong>ضوابط:</strong> طبقات الدفاع في المجلد 08: تحقق مدخلات/مخرجات، عزل سياق، حدود معدل/ميزانية، سجلات تدقيق.</li>
+</ul>
+<h3>المرحلة 6: المراقبة والتحديث (Monitoring &amp; Lifecycle)</h3>
+<ul>
+<li><strong>مخاطر:</strong> اكتشاف متأخر لسلوك مسموم أو مُستغل؛ انجراف بيانات يُغطي هجوماً مستمراً.</li>
+<li><strong>ضوابط:</strong> مؤشرات استغلال (أنماط استعلامات، معدلات رفض مفاجئة)، تدقيق تغييرات البيانات/الأوزان، خطة استرجاع إصدار (Rollback)، <strong>استجابة حوادث</strong> تتضمن خطوة &quot;أعد التدريب من نسخة نظيفة&quot;.</li>
+</ul>
+<h2 id="sec-2">3. سلسلة توريد النموذج (Model Supply Chain)</h2>
+<p>أكبر تحول أمني في العصر الحالي: نادراً ما تُدرّب الشركات من الصفر؛ يُحمل نموذج أساس (من مركز نماذج أو مورد) ثم يُضبط. كل حلقة في السلسلة نقطة اختراق:</p>
+<table class="kb-table"><thead><tr><th>الحلقة</th><th>الخطر</th><th>الضابط</th></tr></thead><tbody>
+<tr><td>مركز النماذج/Hubs</td><td>ملفات منسوخة/مزورة بأسماء موثوقة</td><td>تحقق هاش رسمي + توقيع + مراجعة المجتمع</td></tr>
+<tr><td>تنسيق الملف</td><td>تنسيقات تخزين قد تنفذ كوداً عند التحميل</td><td>تفضيل تنسيقات بيانات آمنة + بيئة معزولة أول تشغيل</td></tr>
+<tr><td>مكتبات التدريب/الاستدلال</td><td>حزم مزروعة (Dependency Confusion)</td><td>تثبيت إصدارات + مرايا داخلية + فحص SBOM</td></tr>
+<tr><td>ضبط Fine-tuning</td><td>بيانات تخصيص مسمومة تزرع سلوكاً</td><td>نفس ضوابط المرحلة 1 + اختبار محفزات بعد الضبط</td></tr>
+<tr><td>Plugins/أدوات</td><td>إضافات بأذونات واسعة</td><td>Least Privilege + مراجعة + sandbox</td></tr>
+</tbody></table>
+<p>قاعدة الموسوعة الذهبية هنا: <strong>لا تحمّل وتشغّل من مجتمع ما إلا داخل بيئة معزولة، وبعد التحقق من المصدر الرسمي والترخيص وسلامة الملف</strong> — وكامل LAB-17 مبني على هذه القاعدة.</p>
+<h2 id="sec-3">4. Model Cards وDatasheets: توثيق كضابط</h2>
+<p>الممارسة المعيارية: بطاقة نموذج (Model Card) توثق الغرض والبيانات وحدود الأداء، وورقة بيانات (Datasheet) توثق مصدر البيانات وعملية جمعها. القيمة الأمنية مزدوجة: (1) تمكّن المقيّم من معرفة &quot;ماذا دخل في النموذج&quot; قبل الثقة به؛ (2) توفر نقطة إسناد عند التحقيق بعد حادثة (أي نسخة/بيانات؟).</p>
+<h2 id="sec-4">5. تجربة برمجية: فاحص سلامة نموذج (Python خالص)</h2>
+<pre class="code" data-lang="python"><code># integrity_check.py — التحقق من هاش أوزان قبل التحميل (تعليمي)
+import hashlib, json, sys
+
+def sha256_file(path):
+    h = hashlib.sha256()
+    with open(path, &quot;rb&quot;) as fh:
+        for chunk in iter(lambda: fh.read(65536), b&quot;&quot;):
+            h.update(chunk)
+    return h.hexdigest()
+
+def verify(model_path, lockfile):
+    lock = json.load(open(lockfile))
+    expected = lock[&quot;files&quot;].get(model_path.split(&quot;/&quot;)[-1])
+    if not expected:
+        print(&quot;[REJECT] file not in lockfile&quot;)
+        return False
+    actual = sha256_file(model_path)
+    if actual != expected[&quot;sha256&quot;]:
+        print(&quot;[REJECT] hash mismatch - possible tampering&quot;)
+        return False
+    print(&quot;[ACCEPT] integrity verified&quot;)
+    return True
+
+if __name__ == &quot;__main__&quot;:
+    verify(sys.argv[1], sys.argv[2])</code></pre>
+<p>هذه الفكرة بالضبط هي نواة دفاع LAB-17، ممددة بـ HMAC توقيع ورقم إصدار مثبت.</p>
+<h2 id="sec-5">خلاصة الفصل</h2>
+<ul>
+<li>النموذج عملية ذات ست مراحل؛ لكل مرحلة مخاطر وضوابط مميزة.</li>
+<li>الفصل الصارم بين بيانات التدريب/التحقق/الاختبار ضابط تقييم أساسي — وبنوك اختبار أمنية مقاييس إصدار.</li>
+<li>سلسلة توريد النموذج خمس حلقات نافذة؛ التحقق بالهاش/التوقيع وتثبيت الإصدارات والبيئة المعزولة خط الدفاع الأول.</li>
+<li>التوثيق (Model Cards/Datasheets) أداة أمنية عملية لا شكلية.</li>
+</ul>
+<h2 id="sec-6">أسئلة وتدريبات</h2>
+<p><strong>س1.</strong> رتّب ضوابط مرحلة البيانات وفق &quot;فعلت أولاً&quot; في مشروع نادر الموارد، مع تبرير.</p>
+<p><strong>ج:</strong> (1) فحص مصادر الاكتساب (أرخص وأجذر — التسميم يمنع من المصدر)؛ (2) فحص بيانات حساسة (تجنب تسريب غير قابل للتراجع بعد التدريب)؛ (3) فحص أنماط شواذ (يقرب تسميم منخفض المعدل)؛ (4) التوثيق (مكمّل لا بديل).</p>
+<p><strong>س2.</strong> لماذا يُعد &quot;اختبار محفزات بعد الضبط الدقيق&quot; ضابطاً بحد ذاته؟</p>
+<p><strong>ج:</strong> لأن Fine-tuning على بيانات خارجية قد يزرع سلوكاً خفياً حتى لو كانت الأوزان الأصلية نظيفة؛ اختبار محفزات (مجموعة صغيرة من النصوص المرشحة لتفعيل سلوك شاذ) يقارن سلوك النسخة الجديدة بالقديمة ويكشف الانحراف.</p>
+<p><strong>س3.</strong> اشرح خطورة &quot;تنسيقات التحميل القابلة لتنفيذ كود&quot; وكيف تخففها؟</p>
+<p><strong>ج:</strong> بعض تنسيقات التخزين القديمة تعيد بناء كائنات Python عند التحميل فيمكن لملف عدواني تنفيذ كود عند <code>load()</code>. التخفيف: تفضيل تنسيقات بيانات آمنة (JSON/ONNX/Azure-style safetensors حيث يُدعم)، لا تحميل ملفات مجتمع داخل بيئة إنتاج، بيئة معزولة أول تشغيل، تحقق هاش/توقيع.</p>
+<p><strong>س4.</strong> صِف سجل تدريب (Training Manifest) مثالياً بحقول خمسة.</p>
+<p><strong>ج:</strong> (1) قائمة مصادر البيانات بشرائحها وأوزانها ونسخ فحصها؛ (2) نسخة الأوزان الأساسية وهاشها؛ (3) إعدادات التدريب الأساسية (epochs/lr/hyperparams)؛ (4) نتائج بنوك اختبار الأمان وقت الإطلاق؛ (5) موعد/مِن/غرض التدريب — ليكون التحقيق والاسترجاع ممكنين.</p>
+<h2 id="sec-7">مصطلحات الفصل</h2>
+<table class="kb-table"><thead><tr><th>المصطلح</th><th>English</th><th>التعريف</th></tr></thead><tbody>
+<tr><td>دورة حياة النموذج</td><td>Model Lifecycle</td><td>بيانات→تدريب→تقييم→نشر→خدمة→مراقبة</td></tr>
+<tr><td>تسميم البيانات</td><td>Data Poisoning</td><td>إدخال عينات لتغيير سلوك متعلم</td></tr>
+<tr><td>الباب الخلفي</td><td>Backdoor</td><td>سلوك مشروط بمحفز مخفي مزروع</td></tr>
+<tr><td>سلسلة توريد النموذج</td><td>Model Supply Chain</td><td>حلقات المصدر: مركز نماذج/تنسيقات/مكتبات/ضبط/إضافات</td></tr>
+<tr><td>تثبيت الإصدارات</td><td>Version Pinning</td><td>تجميد إصدارات موثوقة في قفل</td></tr>
+<tr><td>بطاقة النموذج</td><td>Model Card</td><td>توثيق غرض/بيانات/حدود النموذج</td></tr>
+<tr><td>ورقة البيانات</td><td>Datasheet</td><td>توثيق مصدر وعملية جمع البيانات</td></tr>
+<tr><td>قائمة مكونات البرمجيات</td><td>SBOM</td><td>قاعدة مكونات/تبعيات نظام برمجي</td></tr>
+</tbody></table>
+<h2 id="sec-8">مراجع الفصل</h2>
+<ol>
+<li>NIST AI RMF 1.0 (2023) — nist.gov/itl/ai-risk-management-framework.</li>
+<li>NIST AI 600-1 — Generative AI Profile (2024).</li>
+<li>Google SAIF — saif.google.</li>
+<li>Mitchell, M. et al. (2019). <em>Model Cards for Model Reporting</em>. FAT*.</li>
+<li>Gebru, T. et al. (2021). <em>Datasheets for Datasets</em>. CACM.</li>
+<li>Gu, T. et al. (2017). <em>BadNets: Evaluating Backdooring Attacks...</em> — أصل هجمات Backdoor التدريبية.</li>
+</ol>
+<div class="nav"><a href="../../book/volume-04-ai-security-foundations/chapter-02-threat-modeling.html">→ الفصل الثاني: نمذجة التهديدات للأنظمة ال</a><a href="../../book/volume-04-ai-security-foundations/chapter-04-standards-frameworks.html">الفصل الرابع: الأطر والمعايير الرسمية ←</a></div>
+</div>
+</body>
+</html>

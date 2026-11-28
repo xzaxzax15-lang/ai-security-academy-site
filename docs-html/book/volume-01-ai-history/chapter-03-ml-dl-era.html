@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>الفصل الثالث: عصر التعلم الآلي والتعلم العميق — AI Security Academy</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<header class="site">
+  <span class="brand">AI SECURITY ACADEMY</span>
+  <a href="../../index.html">📚 فهرس كل الملفات</a>
+  <a href="../../../index.html">🖥️ الأكاديمية التفاعلية</a>
+  <a href="../../../book/volume-01-ai-history/chapter-03-ml-dl-era.md" target="_blank" rel="noopener">📄 المصدر .md</a>
+</header>
+<div class="wrap">
+<div class="crumbs"><a href="../../index.html">موسوعة الأكاديمية</a> ← book/volume-01-ai-history/chapter-03-ml-dl-era.md</div>
+<details class="toc" open><summary>محتويات الملف</summary><ul><li><a href="#sec-0">1. Perceptron والوعد الأول للشبكات</a></li><li><a href="#sec-1">2. ما هو التعلم الآلي أصلاً؟</a></li><li><a href="#sec-2">3. ثورة Deep Learning: ثلاثة روافع</a></li><li><a href="#sec-3">4. الدرس الأمني: ولادة Adversarial Examples</a></li><li><a href="#sec-4">5. تجربة برمجية: بيرسبترون من الصفر ولماذا يفشل على XOR</a></li><li><a href="#sec-5">خلاصة الفصل</a></li><li><a href="#sec-6">أسئلة وتدريبات</a></li><li><a href="#sec-7">مصطلحات الفصل</a></li><li><a href="#sec-8">مراجع الفصل</a></li></ul></details>
+<h1>الفصل الثالث: عصر التعلم الآلي والتعلم العميق</h1>
+<h2 id="sec-0">1. Perceptron والوعد الأول للشبكات</h2>
+<p>في 1958 قدّم Frank Rosenblatt <strong>البيرسبترون (Perceptron)</strong>: وحدة قرار تحسب مقياساً موزوناً للمدخلات وتصدر 0/1 حسب عتبة — أول نموذج تعلم آلي يُدرَّب على أمثلة فعلياً (بمكتب حوسبة ميكانيكي!). أثبت Rosenblatt نظرية تقارب للفئات <strong>القابلة للفصل خطياً</strong>، وتصدّرت الصحافة وعوداً متفائلة. جاءت الصدمة المعرفية في 1969: كتاب Minsky وPapert <em>Perceptrons</em> بيّن أن الوحدة الواحدة لا تستطيع تمثيل دالة XOR البسيطة (غير قابلة للفصل الخطي)، وساهم النقد في تراجع تمويل الاتصالية عقوداً — درس تاريخي في أثر &quot;قيود الإثبات النظري&quot; على اتجاه مجال كامل.</p>
+<p>الحل النظري موجود منذ الثمانينيات: <strong>الانتشار الخلفي (Backpropagation)</strong> — المقال المرجعي لـ Rumelhart وHinton وWilliams (1986) — يتيح تدريب طبقات وسيطة (Hidden Layers) تُحَوِّل المدخلات إلى فضاء قابل للفصل. لكن الحوسبة والبيانات لم تكن جاهزتين بعد؛ نمت الحقل بهدوء إحصائياً (شبكات صغيرة، SVMs، أشجار قرار) طوال التسعينيات وأوائل الألفينات.</p>
+<h2 id="sec-1">2. ما هو التعلم الآلي أصلاً؟</h2>
+<p>صياغة عملية شائعة (Tom Mitchell): &quot;يحسن البرنامج أداءه في مهمة T بقياس P مع الخبرة E&quot;. ثلاثة أنماط تحكم الكتاب كله:</p>
+<ol>
+<li><strong>توجيه بالمشرف (Supervised):</strong> أمثلة معلومة التسمية (تصنيف، انحدار) — عالم مختبراتنا التعليمية (LAB-06/07/08/10).</li>
+<li><strong>بلا مشرف (Unsupervised):</strong> بنية من بيانات غير موسومة (تجميع، تقليل أبعاد) — وله علاقة بـ Embeddings لاحقاً.</li>
+<li><strong>تعلم معزز (Reinforcement):</strong> وكيل يتعلم بالتجربة والمكافأة — أساس RLHF في تدريب نماذج المحادثة.</li>
+</ol>
+<p>الإطار الجوهري الذي سيعود في كل مختبر: نقسم البيانات <strong>تدريب/تحقق/اختبار</strong>، ندرّب على الأولى، نضبط على الثانية، ونقيس بصدق على الثالثة. تدهور الأداء بين الاختبار والتدريب يعني <strong>التحفيط (Overfitting)</strong> — وهو نفسه ما يجعل النموذج عرضة لهجمات Membership Inference (LAB-10) لأنه &quot;حفظ&quot; أمثلة التدريب أكثر من اللازم.</p>
+<h2 id="sec-2">3. ثورة Deep Learning: ثلاثة روافع</h2>
+<p>عام 2012 فجرت <strong>AlexNet</strong> (Krizhevsky, Sutskever, Hinton) مسابقة ImageNet بأخطاء تصنيف تاريخية (نحو 15.3% مقابل ~26% للثاني). الثورة لم تكن فكرة غريبة بل تلاقي ثلاث روافع نضجت معاً:</p>
+<ol>
+<li><strong>البيانات:</strong> ImageNet (ملايين الصور الموسومة).</li>
+<li><strong>الحوسبة:</strong> وحدات GPU القابلة للبرمجة (CUDA).</li>
+<li><strong>الخوارزميات:</strong> CNNs بعمق حقيقي + ReLU + Dropout + تدريب موازٍ.</li>
+</ol>
+<h3>CNN باختصار مفاهيمي</h3>
+<p>الشبكة الالتفافية (Convolutional Neural Network) تستخدم مرشحات صغيرة تنزلق على الصور لتلتقط أنماط محلية (حواف → أشكال → كائنات) عبر طبقات، بتقاسم أوزان يقلص المعاملات كثيراً. وبعدها بسنوات: <strong>RNN/LSTM</strong> (Hochreiter &amp; Schmidhuber 1997) عالجت تسلسلات (نص، صوت) بذاكرة خلية LSTM تحفظ السياق الطويل — وظلت خيار النص السائد حتى 2017.</p>
+<h2 id="sec-3">4. الدرس الأمني: ولادة Adversarial Examples</h2>
+<p>الحدث الذي فتح تخصص &quot;أمن تعلم الآلة&quot; الحديث: ورقة Szegedy وزملائه (2013) <em>Intriguing Properties of Neural Networks</em> ثم Goodfellow وزملاؤه (2014) بتعريف <strong>هجوم FGSM</strong>: إزاحة صغيرة جداً على صورة — غير محسوسة للعين — بإتجاه تدرج الخطأ تكفي لتقلب قرار المصنّف. مفاجأة الطبيعة: الهشاشة ليست عيباً برمجياً بل نتيجة بنيوية لكون النماذج الخطية محلياً تقريباً.</p>
+<p>سنفصل الرياضيات والتطبيق في المجلد الخامس وLAB-08. هنا نثبت التاريخ فقط: <strong>منذ 2013-2014 صار واضحاً أن &quot;دقة النموذج&quot; ليست &quot;أمانه&quot;</strong> — مفهومان مستقلان يتطلب كل منهما قياساً منفصلاً، وهذا التفريق جوهر منهجية الموسوعة كلها.</p>
+<h2 id="sec-4">5. تجربة برمجية: بيرسبترون من الصفر ولماذا يفشل على XOR</h2>
+<pre class="code" data-lang="python"><code># perceptron_xor.py — لماذا تحتاج الطبقات الخفية؟ (تعليمي)
+def sign(v): return 1 if v &gt;= 0 else 0
+
+def perceptron_fit(X, y, lr=0.1, epochs=50):
+    w = [0.0, 0.0]; b = 0.0
+    for _ in range(epochs):
+        for (x1, x2), t in zip(X, y):
+            err = t - sign(w[0]*x1 + w[1]*x2 + b)
+            w[0] += lr * err * x1; w[1] += lr * err * x2; b += lr * err
+    return w, b
+
+X  = [(0,0),(0,1),(1,0),(1,1)]
+AND = [0,0,0,1]; XOR = [0,1,1,0]
+
+if __name__ == &quot;__main__&quot;:
+    w, b = perceptron_fit(X, AND)
+    ok = all(sign(w[0]*x1+w[1]*x2+b) == t for (x1,x2), t in zip(X, AND))
+    print(&quot;AND learnable by single neuron:&quot;, ok)   # True
+    w, b = perceptron_fit(X, XOR, epochs=200)
+    out = [sign(w[0]*x1+w[1]*x2+b) for x1,x2 in X]
+    print(&quot;XOR learned outputs:&quot;, out)              # لن تطابق [0,1,1,0] مهما أعدت</code></pre>
+<p>الشبكة أحادية الخلية تفصل الفضاء بخط مستقيم واحد؛ XOR يتطلب خطّين — أي طبقة خفية. ستشهد المجلدات اللاحقة أن طبقة خفية واحدة تكفي نظرياً للتقريب، لكن العمق هو ما أعطى الكفاءة العملية.</p>
+<h2 id="sec-5">خلاصة الفصل</h2>
+<ul>
+<li>Perceptron بدأ الحكاية، وأزمة XOR أوقفتها، وBackpropagation (1986) فتحت باب التدريب متعدد الطبقات.</li>
+<li>التعلم الآلي: أنماط ثلاثة (مشرف/بدون/معزز) وقاعدة بيانات تدريب/تحقق/اختبار هي أساس التقييم الصادق.</li>
+<li>AlexNet 2012 = بيانات + GPU + خوارزميات؛ ثم LSTM للنصوص حتى 2017.</li>
+<li>الأثر الأمني التأسيسي: Adversarial Examples (2013-2014) أثبتت أن الدقة لا تعني الأمان.</li>
+</ul>
+<h2 id="sec-6">أسئلة وتدريبات</h2>
+<p><strong>س1.</strong> لماذا فشل البيرسبترون على XOR؟</p>
+<p><strong>ج:</strong> لأنه يرسم فاصل خطي واحداً؛ نقاط XOR (0,1),(1,0) إيجابية و(0,0),(1,1) سلبية لا يمكن فصلها بخط واحد. طبقة خفية تحول الإحداثيات فتصبح الفئات قابلة للفصل.</p>
+<p><strong>س2.</strong> ما الروافع الثلاث لثورة 2012، وأيها الأقرب لمشكلة &quot;أمن البيانات&quot; اليوم؟</p>
+<p><strong>ج:</strong> البيانات، الحوسبة (GPU)، الخوارزميات. الأقرب لأمن البيانات: البيانات نفسها — مصدرها وتسميتها وسلامتها؛ لأن أي تلاعب بها ينعكس مباشرة في سلوك النموذج (تسميم).</p>
+<p><strong>س3.</strong> كيف يرتبط التحفيط (Overfitting) بهجوم Membership Inference؟</p>
+<p><strong>ج:</strong> النموذج المحفوط يعطي ثقة أعلى بوضوح لأمثلة التدريب من الأمثلة الجديدة؛ فيستغل المهاجم هذه الفروقات لاستنتاج &quot;هل هذا السجل كان في التدريب؟&quot;. الحماية (تقييد التعقيد/التعميم) تعالج الاثنين معاً.</p>
+<p><strong>س4.</strong> اشرح بجملة واحدة لماذا لا يعني اختبار ImageNet الناجح أن النموذج &quot;آمن&quot;؟</p>
+<p><strong>ج:</strong> لأن الدقة تقيس الأداء على توزيع الاختبار، بينما الهجمات تعمل خارج/على حافة التوزيع بإزاحات دقيقة — وهما قياسان مستقلان.</p>
+<h2 id="sec-7">مصطلحات الفصل</h2>
+<table class="kb-table"><thead><tr><th>المصطلح</th><th>English</th><th>التعريف</th></tr></thead><tbody>
+<tr><td>البيرسبترون</td><td>Perceptron</td><td>وحدة قرار خطية موزونة تُدرَّب على أمثلة</td></tr>
+<tr><td>الانتشار الخلفي</td><td>Backpropagation</td><td>خوارزمية حساب تدرجات الخطأ عبر الطبقات لتدريبها</td></tr>
+<tr><td>التحفيط</td><td>Overfitting</td><td>حفظ التفاصيل بدل التعميم — دقة تدريب عالية واختبار منخفضة</td></tr>
+<tr><td>الشبكة الالتفافية</td><td>CNN</td><td>شبكة بمرشحات منزلقة تلتقط أنماطاً محلية متدرجة</td></tr>
+<tr><td>الذاكرة الطويلة قصيرة المدى</td><td>LSTM</td><td>وحدة متكررة ببوابات تحفظ السياق الطويل</td></tr>
+<tr><td>المثال العدائي</td><td>Adversarial Example</td><td>مدخل معدَّل دقيقاً لتقلب قرار النموذج</td></tr>
+<tr><td>التعلم المعزز من التغذية البشرية</td><td>RLHF</td><td>ضبط سلوك النموذج بتفضيلات بشرية عبر تعلم معزز</td></tr>
+</tbody></table>
+<h2 id="sec-8">مراجع الفصل</h2>
+<ol>
+<li>Rosenblatt, F. (1958). <em>The Perceptron: A Probabilistic Model...</em>. Psychological Review, 65.</li>
+<li>Minsky, M., &amp; Papert, S. (1969). <em>Perceptrons</em>. MIT Press.</li>
+<li>Rumelhart, D., Hinton, G., &amp; Williams, R. (1986). <em>Learning representations by back-propagating errors</em>. Nature, 323.</li>
+<li>Krizhevsky, A., Sutskever, I., &amp; Hinton, G. (2012). <em>ImageNet Classification with Deep Convolutional Neural Networks</em>. NeurIPS.</li>
+<li>Hochreiter, S., &amp; Schmidhuber, J. (1997). <em>Long Short-Term Memory</em>. Neural Computation, 9(8).</li>
+<li>Szegedy, C. et al. (2013). <em>Intriguing Properties of Neural Networks</em>. arXiv:1312.6199.</li>
+<li>Goodfellow, I. et al. (2014). <em>Explaining and Harnessing Adversarial Examples</em>. arXiv:1412.6572.</li>
+</ol>
+<div class="nav"><a href="../../book/volume-01-ai-history/chapter-02-symbolic-expert-systems.html">→ الفصل الثاني: الذكاء الرمزي والأنظمة الخ</a><a href="../../book/volume-01-ai-history/chapter-04-transformers-llm.html">الفصل الرابع: Attention وTransformers وع ←</a></div>
+</div>
+</body>
+</html>

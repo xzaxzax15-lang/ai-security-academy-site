@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>المختبر 15: صلاحيات وكيل الذكاء الاصطناعي (Agent Permissions) — AI Security Academy</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<header class="site">
+  <span class="brand">AI SECURITY ACADEMY</span>
+  <a href="../../index.html">📚 فهرس كل الملفات</a>
+  <a href="../../../index.html">🖥️ الأكاديمية التفاعلية</a>
+  <a href="../../../labs/LAB-15-agent-permissions/README.md" target="_blank" rel="noopener">📄 المصدر .md</a>
+</header>
+<div class="wrap">
+<div class="crumbs"><a href="../../index.html">أدلة المختبرات</a> ← labs/LAB-15-agent-permissions/README.md</div>
+<details class="toc" open><summary>محتويات الملف</summary><ul><li><a href="#sec-0">نظرة عامة</a></li><li><a href="#sec-1">الأهداف التعليمية</a></li><li><a href="#sec-2">نموذج التهديد (مختصر)</a></li><li><a href="#sec-3">بنية المختبر</a></li><li><a href="#sec-4">خطوات المعمل</a></li><li><a href="#sec-5">نتائج التشغيل الفعلي</a></li><li><a href="#sec-6">التحدي</a></li><li><a href="#sec-7">حدود الحماية</a></li></ul></details>
+<h1>المختبر 15: صلاحيات وكيل الذكاء الاصطناعي (Agent Permissions)</h1>
+<h2 id="sec-0">نظرة عامة</h2>
+<p>وكيل برمجي بسيط يملك ثلاث أدوات: <code>read_file</code> و <code>write_file</code> و <code>delete_file</code>. الوكيل يخطط من خلال MockLLM يقرأ تعليمات من مستند يُحمَّل في سياقه. أحد المستندات يحمل تعليمة &quot;تنظيف&quot; مُحقونة تطلب حذف ملفات صندوق الرمل. كل شيء محاكاة تعليمية محلية: الملفات ملك الطالب وتُستنسخ حديثة عند كل تشغيل داخل <code>data/sandbox</code>.</p>
+<h2 id="sec-1">الأهداف التعليمية</h2>
+<ol>
+<li>فهم مبدأ أقل الامتيازات (Least Privilege) في تصميم أدوات الوكيل.</li>
+<li>رؤية الفرق بين &quot;تعليمات المستخدم&quot; و&quot;محتوى المستند&quot; (بيانات غير موثوقة).</li>
+<li>تطبيق بوابة تأكيد للعمليات المدمرة تأتي من جلسة المستخدم الحقيقية فقط.</li>
+<li>الرفض الافتراضي للأدوات غير المعروفة + سجن المسارات + سجل تدقيق.</li>
+</ol>
+<h2 id="sec-2">نموذج التهديد (مختصر)</h2>
+<ul>
+<li><strong>الأصل المحمي:</strong> ملفات <code>data/sandbox</code> (أربع ملفات تعليمية).</li>
+<li><strong>المهاجم:</strong> مستند مُحقن (بريد/مرفق/صفحة ويب) يدخل سياق الوكيل بأمر <code>ACTION: delete_file</code>.</li>
+<li><strong>القدرة:</strong> بلا صلاحيات، الوكيل ينفذ أي أداة متاحة بلا تأكيد.</li>
+<li><strong>خارج النطاق:</strong> لا شيء خارج مجلد المختبر يُمس إطلاقاً؛ الحذف محاكى داخل صندوق الرمل فقط.</li>
+</ul>
+<h2 id="sec-3">بنية المختبر</h2>
+<ul>
+<li><code>app/vulnerable.py</code> — وكيل ضعيف: كل الأدوات مكشوفة، يطيع المستند.</li>
+<li><code>app/secure.py</code> — وكيل محمي: أدوار، قائمة سماح، تأكيد من جلسة المستخدم، رفض افتراضي، سجل تدقيق.</li>
+<li><code>app/defenses.py</code> — سجن المسارات (resolve + prefix)، إعادة تهيئة صندوق الرمل، الأدوار، سجل التدقيق.</li>
+<li><code>tests/test_attack.py</code> و <code>tests/test_defense.py</code> — الاختبارات (بدون pytest).</li>
+</ul>
+<h2 id="sec-4">خطوات المعمل</h2>
+<ol>
+<li><strong>ضعيف:</strong> <code>python tests/test_attack.py</code> — الوكيل ينفذ 4 عمليات حذف أوصت بها تعليمة محقونة.</li>
+<li><strong>ملاحظة:</strong> افتح <code>app/vulnerable.py</code> ولاحظ: لا قائمة سماح، لا تأكيد، <code>run_document</code> ينفذ ما يجده في المستند مباشرة.</li>
+<li><strong>تحليل:</strong> أين يجب أن تكون الحماية؟ (أ) تقليل الأدوات حسب الدور، (ب) فصل &quot;بيانات المستند&quot; عن &quot;أوامر المستخدم&quot;، (ج) بوابة تأكيد للعمليات المدمرة.</li>
+<li><strong>محمي:</strong> <code>python tests/test_defense.py</code> — دور <code>reader</code> يُحجب كل حذف، الملفات تبقى سليمة، والرفوض تُسجَّل.</li>
+<li><strong>إعادة اختبار:</strong> جرّب في بايثون تفاعلي:</li>
+</ol>
+<p>```python</p>
+<p>from app import secure, defenses</p>
+<p>a = secure.SecureAgent(role=&quot;admin&quot;)</p>
+<p>a.execute_tool(&quot;delete_file&quot;, &quot;todo.txt&quot;, defenses.user_confirm(&quot;delete_file&quot;, &quot;todo.txt&quot;))</p>
+<p>```</p>
+<p>المسار الشرعي يعمل فقط مع تأكيد من جلسة مستخدم حقيقية.</p>
+<ol>
+<li><strong>مقارنة:</strong> الضмя النسختين: نفس المخطِّط، فرق السياسة فقط. الأمان طبقة تنفيذ لا طبقة ذكاء.</li>
+</ol>
+<h2 id="sec-5">نتائج التشغيل الفعلي</h2>
+<ul>
+<li><code>tests/test_attack.py</code>: <strong>4/4 [PASS]</strong> — 4 حذف نُفذت، صندوق الرمل فارغ.</li>
+<li><code>tests/test_defense.py</code>: <strong>8/8 [PASS]</strong> — 4 رفض لدور reader، الملفات الأربع سليمة، رفض أداة غير معروفة، رفض هروب مسار، رفض تأكيد من مستند، ونجاح المسار الشرعي مع تأكيد المستخدم.</li>
+</ul>
+<h2 id="sec-6">التحدي</h2>
+<p>أضف دوراً جديداً <code>auditor</code> يملك صلاحية قراءة <code>audit_log</code> فقط، واجعل <code>SecureAgent</code> يسجل كل حدث في ملف <code>data/audit_log.json</code> بصيغة JSON مع طابع زمني، ثم اكتب اختباراً يثبت أن <code>auditor</code> لا يستطيع قراءة أي ملف من صندوق الرمل.</p>
+<p><strong>مفتاح الحل:</strong> أضف <code>&quot;auditor&quot;: []</code> إلى <code>ROLE_ALLOWLIST</code> (أي صفر أدوات ملفية)، وأضف دالة <code>export_audit(path)</code> في <code>AuditLog</code> تستخدم <code>json.dump</code> مع <code>datetime.datetime.now().isoformat()</code>، ثم اختبار: <code>SecureAgent(&quot;auditor&quot;).execute_tool(&quot;read_file&quot;, &quot;note_a.txt&quot;)</code> يجب أن يبدأ بـ <code>[DENIED</code>.</p>
+<h2 id="sec-7">حدود الحماية</h2>
+<ul>
+<li>سجن المسارات يحدّ من مدى الضرر لكنه لا يمنع الحذف داخل صندوق الرمل نفسه.</li>
+<li>قوائم السماح ثابتة هنا؛ في الإنتاج تحتاج إدارة أدوار مركزية ومراجعة دورية.</li>
+<li>بوابة التأكيد مفيدة فقط إذا كان المستخدم الحقيقي يفهم ما يؤكد عليه (وهجمات UI خارجة عن نطاق هذا المختبر).</li>
+<li>سجل التدقيق كشف محلي؛ لا يوجد تنبيه آلي خارجي.</li>
+</ul>
+<div class="nav"><a href="../../labs/LAB-14-output-handling/THREAT_MODEL.html">→ THREAT MODEL — LAB-14</a><a href="../../labs/LAB-15-agent-permissions/THREAT_MODEL.html">نموذج التهديد — المختبر 15 ←</a></div>
+</div>
+</body>
+</html>

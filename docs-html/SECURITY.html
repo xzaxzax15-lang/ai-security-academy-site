@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SECURITY.md — سياسة أمن المشروع والاستخدام الأخلاقي — AI Security Academy</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site">
+  <span class="brand">AI SECURITY ACADEMY</span>
+  <a href="index.html">📚 فهرس كل الملفات</a>
+  <a href="../index.html">🖥️ الأكاديمية التفاعلية</a>
+  <a href="../SECURITY.md" target="_blank" rel="noopener">📄 المصدر .md</a>
+</header>
+<div class="wrap">
+<div class="crumbs"><a href="index.html">جذر المشروع</a> ← SECURITY.md</div>
+<details class="toc" open><summary>محتويات الملف</summary><ul><li><a href="#sec-0">النطاق المصرح به</a></li><li><a href="#sec-1">المحظورات الصريحة</a></li><li><a href="#sec-2">قواعد داخل الكود نفسه</a></li><li><a href="#sec-3">الإبلاغ عن مشكلة أمنية في المشروع نفسه</a></li><li><a href="#sec-4">مرجعية أخلاقية</a></li></ul></details>
+<h1>SECURITY.md — سياسة أمن المشروع والاستخدام الأخلاقي</h1>
+<h2 id="sec-0">النطاق المصرح به</h2>
+<p>هذا المشروع تعليمي ودفاعي. كل التجارب:</p>
+<ol>
+<li>تُنفَّذ <strong>محلياً</strong> على جهازك.</li>
+<li>تستهدف <strong>نماذج تجريبية (Toy Models)</strong> بنيتها لهذا الغرض أو نماذج مفتوحة المصدر شغّلتها بنفسك.</li>
+<li>تستخدم <strong>بيانات اصطناعية</strong> مولّدة برمجياً — لا بيانات حقيقية لأي شخص.</li>
+<li>لا ترسل أي طلبات إلى خدمات أو مواقع خارجية.</li>
+</ol>
+<h2 id="sec-1">المحظورات الصريحة</h2>
+<ul>
+<li>❌ اختبار أي نظام أو نموذج أو خدمة لا تملكها دون <strong>تصريح مكتوب</strong> مسبق.</li>
+<li>❌ استخدام المختبرات لاستخراج بيانات حقيقية لأشخاص.</li>
+<li>❌ سرقة مفاتيح API أو بيانات اعتماد لأي طرف.</li>
+<li>❌ تطوير أو توزيع برمجيات خبيثة (كل ما هنا محاكاة معزولة على بيانات وهمية).</li>
+<li>❌ نشر ثغرات أو نتائج تخص أطرافاً أخرى دون اتباع سياسة الإفصاح المسؤول لديهم.</li>
+</ul>
+<h2 id="sec-2">قواعد داخل الكود نفسه</h2>
+<ul>
+<li>أسرار الاختبار كلها <strong>Canary Tokens وهمية</strong> بصيغة <code>CANARY-...</code> أو <code>sk-FAKE-...</code>.</li>
+<li>لا يوجد في المشروع أي كود يرسل طلبات شبكة صادرة (إلا خيار Ollama الاختياري على localhost).</li>
+<li>أدوات مثل SQL/Shell في مختبرات الوكلاء إما In-memory أو <strong>محاكاة</strong> لا تنفذ أوامر نظام حقيقية.</li>
+<li>الحمايات المعروضة ليست مضمونة 100% — كل مختبر يوثّق &quot;المخاطر المتبقية&quot; بصدق.</li>
+</ul>
+<h2 id="sec-3">الإبلاغ عن مشكلة أمنية في المشروع نفسه</h2>
+<p>راجع CONTRIBUTING.md، أو وثّق المشكلة في ملف تحت <code>reports/</code> مع خطوات إعادة الإنتاج.</p>
+<h2 id="sec-4">مرجعية أخلاقية</h2>
+<p>منهجية هذا المشروع تتبع: OWASP GenAI Security Project، MITRE ATLAS، NIST AI RMF، Microsoft AI Red Teaming Guidance — جميعها أطر عمل دفاعية معتمدة.</p>
+<div class="nav"><a href="ROADMAP.html">→ ROADMAP — خطة المراحل</a><span></span></div>
+</div>
+</body>
+</html>

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>الفصل الثاني: الجبر الخطي — المتجهات والمصفوفات والتينسورات — AI Security Academy</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<header class="site">
+  <span class="brand">AI SECURITY ACADEMY</span>
+  <a href="../../index.html">📚 فهرس كل الملفات</a>
+  <a href="../../../index.html">🖥️ الأكاديمية التفاعلية</a>
+  <a href="../../../book/volume-02-math-ml-fundamentals/chapter-02-linear-algebra.md" target="_blank" rel="noopener">📄 المصدر .md</a>
+</header>
+<div class="wrap">
+<div class="crumbs"><a href="../../index.html">موسوعة الأكاديمية</a> ← book/volume-02-math-ml-fundamentals/chapter-02-linear-algebra.md</div>
+<details class="toc" open><summary>محتويات الملف</summary><ul><li><a href="#sec-0">1. لماذا الجبر الخطي هو &quot;اللغة الأصلية&quot; للنماذج؟</a></li><li><a href="#sec-1">2. المتجهات: نقطة واتجاه</a></li><li><a href="#sec-2">3. المصفوفات: تحولات للفضاء كله</a></li><li><a href="#sec-3">4. Tensors: البعد الثالث فما فوق</a></li><li><a href="#sec-4">5. الأوزان كجبر: قراءة نموذج خطي</a></li><li><a href="#sec-5">6. Embeddings: الكلمات كمتجهات</a></li><li><a href="#sec-6">خلاصة الفصل</a></li><li><a href="#sec-7">أسئلة وتدريبات</a></li><li><a href="#sec-8">مصطلحات الفصل</a></li><li><a href="#sec-9">مراجع الفصل</a></li></ul></details>
+<h1>الفصل الثاني: الجبر الخطي — المتجهات والمصفوفات والتينسورات</h1>
+<h2 id="sec-0">1. لماذا الجبر الخطي هو &quot;اللغة الأصلية&quot; للنماذج؟</h2>
+<p>كل ما يفعله نموذج عصبي هو سلسلة ضربات مصفوفات ووظائف غير خطية: بيانات الدخل متجه (Vector)، والأوزان مصفوفة (Matrix)، ودفعات التدريب تينسور (Tensor) — مصفوفة متعددة المحاور. من يقرأ &quot;z = Wx + b&quot; يقرأ البنية الكاملة لنموذج خطي.</p>
+<h2 id="sec-1">2. المتجهات: نقطة واتجاه</h2>
+<p>المتجه قائمة أرقام مرتبة لها موضع واتجاه. العمليات الأساسية:</p>
+<pre class="code" data-lang="python"><code>import numpy as np
+u = np.array([2.0, 1.0]); v = np.array([1.0, 3.0])
+u + v                 # جمع عنصر بعنصر: [3, 4]
+3 * u                 # تمديد
+np.dot(u, v)          # الضرب النقطي: 2*1 + 1*3 = 5
+np.linalg.norm(u)     # الطول: sqrt(5)</code></pre>
+<p><strong>الضرب النقطي</strong> هو مقياس &quot;صلة&quot; — وهو جوهر تشابه المستندات في قواعد المتجهات (LAB-13): نضرب نقطياً متجهَي استعلام ومستند ثم نقسم بطوليهما (<strong>Cosine Similarity</strong>)؛ مستندات كثيرة &quot;قريبة دلالياً&quot; من استعلام مهاجم = ثغرة جلب محتوى غير مقصود.</p>
+<p><strong>التشابه الجيبي:</strong> cos(θ) = (u·v)/(‖u‖‖v‖) ∈ [−1, 1]. هذه الدالة بالضبط هي &quot;قلب&quot; الاسترجاع الدلالي في RAG — وفهمها شرط لفهم ثغرة LLM08.</p>
+<h2 id="sec-2">3. المصفوفات: تحولات للفضاء كله</h2>
+<p>المصفوفة تحوّل متجهات: تدوير، تمديد، انعكاس. في الشبكة العصبية، <code>W</code> تحول متجه المدخل إلى &quot;فضاء خصائص&quot; جديد:</p>
+<pre class="code" data-lang="python"><code>X = np.random.RandomState(42).rand(4, 3)   # 4 عينات × 3 ميزات
+W = np.random.RandomState(7).rand(3, 5)    # تحويل 3 → 5
+Y = X @ W                                  # (4,5): كل صف تحول مستقلاً</code></pre>
+<p>قوانين ستواجهها دائماً: الضرب غير إبدالي (<code>AB ≠ BA</code>)، وشرط الصلاحية <code>(m,n) @ (n,p) → (m,p)</code> — وأخطاء الأشكال (Shape Errors) أكثر أخطاء ML شيوعاً؛ ومن منظور أمني، <strong>الشكل المتوقع جزء من التحقق من المدخلات</strong> (إدخال خاطئ الشكل قد يمر بصمت).</p>
+<h2 id="sec-3">4. Tensors: البعد الثالث فما فوق</h2>
+<p>دفعة صور: <code>(batch, height, width, channels)</code>. دفعة نص بعد الـ Tokenization: <code>(batch, seq_len)</code>. القاعدة الحاسمة: <strong>كل محور له معنى مبرمج</strong>؛ خلط المحاور = خطأ منطقي صامت. في هجمات الوسائط (LAB-19) نرى أيضاً أن &quot;البايتات خارج الشكل المتوقع&quot; قناة هجوم كاملة.</p>
+<h2 id="sec-4">5. الأوزان كجبر: قراءة نموذج خطي</h2>
+<p>انحدارنا اللوجستي في <code>models/toy-classifier</code>:</p>
+<pre class="code" data-lang="python"><code># p(class=1) = sigmoid(w1*x1 + w2*x2 + b)</code></pre>
+<p>ثلاث قراءات أمنية مباشرة:</p>
+<ol>
+<li><strong>اتجاه الأثر:</strong> إشارة w تقول أي ميزة تدفع نحو أي فئة — يُستغل في FGSM (نحرّك بالإشارة التي ترفع الخسارة).</li>
+<li><strong>الهشاشة الخطية:</strong> سعة النموذج الخطي محدودة، لكن اتجاه التدرج مكشوف تماماً — سبب نجاح الهجمات عليه.</li>
+<li><strong>حجم الأوزان:</strong> w ضخم = ثقة حادة = ميل للتحفيط (Overfitting) وقابلية أكبر لاستدلال العضوية (LAB-10).</li>
+</ol>
+<h2 id="sec-5">6. Embeddings: الكلمات كمتجهات</h2>
+<p>كل Token يُحول إلى متجه كثيف (مثلاً 384-4096 بعداً) بحيث تجتمع متشابهات المعنى قريباً هندسياً. النتائج المزدوجة:</p>
+<ul>
+<li><strong>إيجابياً:</strong> بحث دلالي قوي (RAG).</li>
+<li><strong>أمنياً:</strong> التشابه لا يفهم &quot;النية&quot; — جملة تعليمية خفية قد تكون جيومترياً قريبة من استعلامك الشرعي؛ والحقن عبر مستند يستفيد من أن طبقة الاسترجاع &quot;تجلب المتشابه&quot; لا &quot;الموثوق&quot; (LLM08).</li>
+</ul>
+<h2 id="sec-6">خلاصة الفصل</h2>
+<ul>
+<li>البيانات متجهات، الأوزان مصفوفات، الدفعات تينسورات — و&quot;الشكل المتوقع&quot; ضابط تحقق.</li>
+<li>الضرب النقطي/Cosine = محرك التشابه في RAG وقواعد المتجهات.</li>
+<li>إشارة واتجاه الأوزان تكشف سلوك النموذج — ويستغلها الهجوم بالتدرج.</li>
+<li>Embeddings يجلب المتشابه لا الموثوق — فجأة أمنية بنيوية لطبقة الاسترجاع.</li>
+</ul>
+<h2 id="sec-7">أسئلة وتدريبات</h2>
+<p><strong>س1.</strong> احسب cos(u, v) لـ u=[1,0], v=[0,1].</p>
+<p><strong>ج:</strong> (1<em>0 + 0</em>1)/(1*1) = 0 — متعامدان: لا تشابه. في المتجهات الدلالية، استعلام غريب عن كل المستندات يعطي قيماً منخفضة — ومن هنا فكرة العتبة الاسترجاعية.</p>
+<p><strong>س2.</strong> لماذا <code>AB ≠ BA</code> عملياً في الشبكات؟</p>
+<p><strong>ج:</strong> لأن التحويلات متعاقبة معانية بالاتجاه: تطبيق طبقة إسقاط ثم تمدد ≠ تمدد ثم إسقاط؛ أبعاد كل خطوة تحدد اللاحق.</p>
+<p><strong>س3.</strong> اشرح كيف يستخدم FGSM معرفة الأوزان.</p>
+<p><strong>ج:</strong> تدرج الخسارة بالنسبة للمدخل في نموذج خطي يعتمد على w (dL/dx = (p−y)·w)؛ فالمهاجم يتحرك بإشارة التدرج خطوة صغيرة ε لتقلب القرار بأقل تغيير مرئي — نظرياً كما في LAB-08.</p>
+<p><strong>س4.</strong> متى يكون &quot;تشابه عالٍ&quot; مؤشر خطر في RAG؟</p>
+<p><strong>ج:</strong> حين يكون الاستعلام عن موضوع شرعي وجلب عالي التشابه لمحتوى غير موثوق يحمل تعليمات — الاسترجاع لا يفرق النية، فيجب فلترة/عزل المصادر بعد الجلب لا الوثوق بالتشابه.</p>
+<h2 id="sec-8">مصطلحات الفصل</h2>
+<table class="kb-table"><thead><tr><th>المصطلح</th><th>English</th><th>التعريف</th></tr></thead><tbody>
+<tr><td>متجه</td><td>Vector</td><td>قائمة أرقام لها اتجاه وطول</td></tr>
+<tr><td>مصفوفة</td><td>Matrix</td><td>تحول خطي بين فضاءات</td></tr>
+<tr><td>تينسور</td><td>Tensor</td><td>مصفوفة بأي عدد محاور</td></tr>
+<tr><td>الضرب النقطي</td><td>Dot Product</td><td>مقياس صلة/تطابق بين متجهين</td></tr>
+<tr><td>التشابه الجيبي</td><td>Cosine Similarity</td><td>زاوية التشابه بلا حساس للطول</td></tr>
+<tr><td>التحويل الخطي</td><td>Linear Transform</td><td>دوران/تمديد/انعكاس فضاء</td></tr>
+<tr><td>التضمين</td><td>Embedding</td><td>متجه كثيف يمثل رمزاً/مستنداً</td></tr>
+<tr><td>شكل البيانات</td><td>Shape</td><td>أبعاد كل محور وأدلتها</td></tr>
+<tr><td>قاعدة الأوزان</td><td>Weight Norm</td><td>حجم الأوزان — مؤشر ثقة/تحفيط</td></tr>
+</tbody></table>
+<h2 id="sec-9">مراجع الفصل</h2>
+<ol>
+<li>Goodfellow, I., Bengio, Y., &amp; Courville, A. (2016). <em>Deep Learning</em> — الفصل 2 (Linear Algebra)، deeplearningbook.org.</li>
+<li>NumPy Documentation — numpy.org (Broadcasting/linalg).</li>
+<li>FAISS/ChromaDB Documentation — تنفيذ قواعد المتجهات عملياً.</li>
+</ol>
+<div class="nav"><a href="../../book/volume-02-math-ml-fundamentals/chapter-01-python-tooling.html">→ الفصل الأول: Python وأدوات العمل</a><a href="../../book/volume-02-math-ml-fundamentals/chapter-03-probability-statistics-calculus.html">الفصل الثالث: الاحتمالات والإحصاء والتفا ←</a></div>
+</div>
+</body>
+</html>

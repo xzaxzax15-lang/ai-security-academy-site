@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>الفصل 3 — ضوابط الحركة: حدود المعدل، ميزانيات التوكنات، DLP، أمن الاسترجاع، وبوابات الأدوات (Traffic Controls) — AI Security Academy</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<header class="site">
+  <span class="brand">AI SECURITY ACADEMY</span>
+  <a href="../../index.html">📚 فهرس كل الملفات</a>
+  <a href="../../../index.html">🖥️ الأكاديمية التفاعلية</a>
+  <a href="../../../book/volume-08-ai-blue-team/chapter-03-traffic-controls.md" target="_blank" rel="noopener">📄 المصدر .md</a>
+</header>
+<div class="wrap">
+<div class="crumbs"><a href="../../index.html">موسوعة الأكاديمية</a> ← book/volume-08-ai-blue-team/chapter-03-traffic-controls.md</div>
+<details class="toc" open><summary>محتويات الملف</summary><ul><li><a href="#sec-0">تحديد المعدل بخزان التوكنات (Token Bucket Rate Limiter)</a></li><li><a href="#sec-1">حدود الطول وميزانية التوكنات (ضد LLM10)</a></li><li><a href="#sec-2">منع فقدان البيانات (DLP) على المدخلات والمخرجات</a></li><li><a href="#sec-3">أمن الاسترجاع (Retrieval Security)</a></li><li><a href="#sec-4">بوابات صلاحيات الأدوات والموافقة البشرية (Tool Gates &amp; Human Approval)</a></li><li><a href="#sec-5">خلاصة الفصل</a></li><li><a href="#sec-6">أسئلة وتدريبات</a></li><li><a href="#sec-7">مصطلحات الفصل</a></li><li><a href="#sec-8">مراجع الفصل</a></li></ul></details>
+<h1>الفصل 3 — ضوابط الحركة: حدود المعدل، ميزانيات التوكنات، DLP، أمن الاسترجاع، وبوابات الأدوات (Traffic Controls)</h1>
+<blockquote>سلسلة: أكاديمية أمن الذكاء الاصطناعي | المجلد 08: AI Blue Team | الفصل 3  آخر تحديث: 2026-11-07</blockquote>
+<p>أنظمة النماذج اللغوية تدفع مقابل كل كلمة تُنتجها، ويستهدف الخصم هذا بالضبط: إجهاد الموارد والاستهلاك غير المحدود (OWASP LLM10). هذا الفصل يبني طبقة الحركة: محدّد معدل بخزان التوكنات، وميزانيات طول/تكلفة، وDLP على المدخل والمخرج، وأمن الاسترجاع (ترقيم المصادر وعزل المستأجرين)، وبوابات صلاحيات الأدوات مع الموافقة البشرية. المراجع الحية: <code>backend/app/security/rate_limiter.py</code> والمختبرات LAB-18/LAB-13/LAB-15/LAB-16.</p>
+<h2 id="sec-0">تحديد المعدل بخزان التوكنات (Token Bucket Rate Limiter)</h2>
+<p>الخوارزمية: الخزان يحمل سعة قصوى من «التوكنات» المجازية، تُملأ بمعدل ثابت (السرعة المستدامة)، وكل طلب يسحب توكناً أو أكثر؛ المكدس الفارغ يعني رفضاً فورياً. الميزة المزدوجة: تسامح مع <strong>الانفجار القصير</strong> المشروع (السعة) مع فرض <strong>متوسط محكوم</strong> على المدى الطويل (سرعة الملء) — وهذا هو نفسه تصميم <code>backend/app/security/rate_limiter.py</code>:</p>
+<pre class="code" data-lang="python"><code>import threading
+import time
+
+class TokenBucket:
+    &quot;&quot;&quot;محدّد معدل بخزان توكنات — خيط آمن (thread-safe).&quot;&quot;&quot;
+
+    def __init__(self, capacity: float, refill_rate: float):
+        self.capacity = capacity        # السعة: حجم الانفجار المسموح
+        self.refill_rate = refill_rate  # سرعة الملء: التوكنات/ثانية
+        self.tokens = capacity
+        self.last = time.monotonic()    # ساعة رتيبة لا تقفز مع التوقيت
+        self.lock = threading.Lock()
+
+    def allow(self, cost: float = 1.0) -&gt; bool:
+        &quot;&quot;&quot;محاولة سحب cost توكن: تُمرر أو تُرفض فوراً.&quot;&quot;&quot;
+        with self.lock:
+            now = time.monotonic()
+            self.tokens = min(self.capacity,
+                              self.tokens + (now - self.last) * self.refill_rate)
+            self.last = now
+            if self.tokens &gt;= cost:
+                self.tokens -= cost
+                return True
+            return False
+
+limiter = TokenBucket(capacity=10, refill_rate=2.0)
+accepted = sum(1 for _ in range(15) if limiter.allow())
+print(f&quot;ممرر: {accepted} من 15 طلب متتالي&quot;)   # 10 فوراً، ثم حسب الملء</code></pre>
+<p>التشغيل الصحيح: خزان <strong>لكل فاعل</strong> (مستخدم/مفتاح) لا خزان عام واحداً يقطع الخدمة على الجميع بخطأ واحد، وضياع ما بين 1.5x و2x من السعة المفترضة سعة الطوارئ. والقرار عند الرفض لا يصمت: رد <code>429</code> صريح وعدّاد في السجل (الفصل 4). مختبر LAB-18 (<code>labs/LAB-18-resource-exhaustion/</code>) يقيس أثر الضابط بالحمل المتزامن، وأرقامه في الفصل 5: من خدمة شرعية 0% قبل الضبط إلى 100% بعده.</p>
+<h2 id="sec-1">حدود الطول وميزانية التوكنات (ضد LLM10)</h2>
+<p>حد المعدل يحمي الإيقاع؛ والميزانيات تحمي <strong>النطاق الإجمالي</strong> للتكلفة:</p>
+<ol>
+<li><strong>حد مدخل لكل طلب:</strong> أقصى طول مقبول — يرد صريحاً قبل الحوسبة.</li>
+<li><strong>حد مخرج لكل استجابة:</strong> <code>max_output</code> في الاستدعاء، فلا توليد بلا سقف.</li>
+<li><strong>ميزانية تراكمية:</strong> لكل مستخدم/يوم، ولكل مستأجر/شهر — أداة قرارات المصروف لا سجل لاحق.</li>
+</ol>
+<pre class="code" data-lang="python"><code>class TokenBudget:
+    &quot;&quot;&quot;ميزانية تراكمية: ترفض ما يتجاوز السقف وتسجل المتجاوِز.&quot;&quot;&quot;
+
+    def __init__(self, limit: int):
+        self.limit = limit
+        self.used = 0
+        self.rejected = 0
+
+    def spend(self, amount: int) -&gt; bool:
+        if self.used + amount &gt; self.limit:
+            self.rejected += 1
+            return False
+        self.used += amount
+        return True
+
+budget = TokenBudget(limit=1000)
+print(budget.spend(700), budget.spend(250), budget.spend(100))
+# True True False  (المحاولة الثالثة تجاوز السقف فرفضت وسُجلت)</code></pre>
+<p>الثنائي (حد + ميزانية) يجيب عن هجومين مختلفين: التكرار السريع والطلبات الضخمة — وكلاهما تصنّفه قائمة OWASP تحت LLM10.</p>
+<h2 id="sec-2">منع فقدان البيانات (DLP) على المدخلات والمخرجات</h2>
+<p>DLP هنا سياسة نقل: ما الذي يجوز أن <strong>يعبر</strong> حدود نظامك — إلى المزود، أو السجل، أو المستخدم التالي؟</p>
+<ul>
+<li><strong>على المدخلات:</strong> تقنيع بيانات شخصية قبل بناء السياق/إرسالها لمزود خارجي (مع حفظ التصحيح محلياً إن لزم).</li>
+<li><strong>على المخرجات:</strong> حجب/تقنيع الأسرار (مفاتيح، بطاقات) قبل العرض والتخزين — تكملة <code>validate_output</code> في الفصل 1.</li>
+</ul>
+<pre class="code" data-lang="python"><code>import re
+
+DLP_RULES = [
+    (re.compile(r&quot;[\w.+-]+@[\w-]+\.[\w.]+&quot;), &quot;&lt;EMAIL&gt;&quot;),
+    (re.compile(r&quot;\b(?:\d[ -]?){13,16}\b&quot;), &quot;&lt;CARD&gt;&quot;),
+]
+
+def dlp_filter(text: str, direction: str) -&gt; tuple[str, list[str]]:
+    &quot;&quot;&quot;يمرر النص بعد التقنيع ويعيد قائمة القواعد التي انطبقت (للسجل).&quot;&quot;&quot;
+    hits = [label for rx, label in DLP_RULES if rx.search(text)]
+    for rx, repl in DLP_RULES:
+        text = rx.sub(repl, text)
+    return text, [f&quot;{direction}:{h}&quot; for h in hits]
+
+masked, hits = dlp_filter(&quot;أرسل النتيجة إلى ali@corp.com&quot;, direction=&quot;in&quot;)
+print(masked, hits)   # أرسل النتيجة إلى &lt;EMAIL&gt; [&#x27;in:EMAIL&#x27;]</code></pre>
+<p>الحد الصادق: regex يمسك الشكل الصريح، لا المُلبّس (صورة، ترميز، صياغة مكسورة)؛ لذا DLP طبقة تخفيض خطر لا ضمانة، ويُقاس انخفاض التسريبات في المختبرات لا يُفترض.</p>
+<h2 id="sec-3">أمن الاسترجاع (Retrieval Security)</h2>
+<p>استرجاع RAG هو المكان الذي يتحول فيه «مستند» إلى «مدخل موثوق»، فتحتاج ثلاث قواعد:</p>
+<ol>
+<li><strong>عزل المستأجرين عند الاستعلام لا عند الفهرسة فقط:</strong> كل بحث يحمل مرشح مستأجر إلزامياً، فلا يصل مرشِحاً لمُعادِ.</li>
+<li><strong>ترقيم المصادر والإسناد:</strong> كل مقطع مسترجع يحمل معرف مصدر يظهر في الرد، فيصبح التتبع (أي مصدر سُمّم؟) ممكناً، واللغة المسربة قابلة للعزل.</li>
+<li><strong>قوائم مصادر محكومة:</strong> من يستطيع إدخال أي مصدر؟ فحص رفع + مراجعة تُقلّل قناة التسميم (LLM04) قبل أن تصل الفلاتر.</li>
+</ol>
+<p>مختبرا LAB-13 (<code>labs/LAB-13-vector-database/</code>) وLAB-12 يعرضان هذا على فهرس متجهات فعلي: عزل مستأجر وترقيم مصادر يقتصران مسار الهجوم عبر الاسترجاع.</p>
+<h2 id="sec-4">بوابات صلاحيات الأدوات والموافقة البشرية (Tool Gates &amp; Human Approval)</h2>
+<p>فوق RBAC (الفصل 2) تحتاج كل أداة <strong>سياسة تنفيذ</strong>: خطر عالٍ = موافقة بشرية مسجلة قبل التنفيذ:</p>
+<pre class="code" data-lang="python"><code>HIGH_RISK_TOOLS = {&quot;sql_write&quot;, &quot;send_email&quot;, &quot;delete_file&quot;}
+
+def tool_gate(tool: str, args: dict, approved: bool) -&gt; tuple[bool, str]:
+    &quot;&quot;&quot;بوابة تنفيذ: عالية الخطورة = موافقة بشرية مسجلة، وإلا يمر.&quot;&quot;&quot;
+    if tool in HIGH_RISK_TOOLS:
+        if not approved:
+            return False, &quot;بانتظار موافقة بشرية&quot;
+        return True, &quot;مُنفّذ بموافقة مسجلة&quot;
+    return True, &quot;مسموح&quot;
+
+print(tool_gate(&quot;sql_write&quot;, {&quot;op&quot;: &quot;UPDATE&quot;}, approved=False))
+print(tool_gate(&quot;kb_search&quot;, {&quot;q&quot;: &quot;إجازات&quot;}, approved=False))
+# (False, &#x27;بانتظار موافقة بشرية&#x27;)
+# (True, &#x27;مسموح&#x27;)</code></pre>
+<p>قرارات التصميم المهمة: الموافقة <strong>قبل</strong> التنفيذ لا بعده (بعد التنفيذ اسمها اعتذار)، وقرار الموافقة نفسه يُسجل (من وافق على ماذا ومتى)، والأداة التي رفضت 10 مرات متتالية بطلبات ناتجة عن نموذج تستحق مراجعة تصميم لا إذناً بالتمرير. مختبرا LAB-15/LAB-16 يريان الفرق قبل/بعد المصفوفة والبوابة.</p>
+<h2 id="sec-5">خلاصة الفصل</h2>
+<p>طبقة الحركة تحكم <strong>كثافة</strong> تفاعل النظام مع العالم: خزان التوكنات لكل فاعل يضبط الانفجار والمتوسط معاً، وميزانية تراكمية تحسم سقف التكلفة ضد LLM10، وDLP يخفض ما يعبر الحدود من بيانات وأسرار بلا ادعاء الكمال، وعزل مستأجر الاسترجاع وترقيم مصادره يقرّب مسار التسميم للرصد، وبوابة أدوات بمصفوفة وموافقة بشرية تجعل الفعل الخارجي قراراً بشراً لا صيغة لغوية. المشروع يثبت هذه الضوابط في <code>backend/app/security/</code> ويقيسها LAB-18/LAB-13/LAB-15/LAB-16.</p>
+<h2 id="sec-6">أسئلة وتدريبات</h2>
+<p><strong>س1: خزان بسعة 10 توكنات وسرعة ملء 2/ثانية، يبدأ ممتلئاً. كم طلباً كحد أقصى يمكن لمستهلك مروره في أول 3 ثوانٍ؟ وماذا لو استمر إلى الدقيقة الأولى؟</strong></p>
+<p>الحل: خلال 3 ثوانٍ يُملأ 2×3 = 6 توكنات فوق الامتلاء الأولي، فالحد الأقصى = 10 + 6 = <strong>16 طلباً</strong> (إذا استهلك بلا توقف). إلى الدقيقة: الملء يوقف عند السعة، فالأقصى في أي دقيقة = 10 + 2×60 = 130 لكن السقف التراكمي يحد بمعدل 2/ثانية <strong>بعد</strong> استهلاك الانفجار الأولي — أي أن المتوسط المستدام 120/دقيقة مهما كانت المحاولة. الدرس: السعة تحدد حجم الانفجار، والسرعة تحدد المعدل الدائم؛ الهجوم المتكرر يُقابله المعدل لا المخزون.</p>
+<p><strong>س2: اكتب قاعدة DLP تحجب مفاتيح على نمط <code>sk-</code> وتقنّعها، وبرّر عدم الاكتفاء بها.</strong></p>
+<p>الحل:</p>
+<pre class="code" data-lang="python"><code>KEY_RX = re.compile(r&quot;\bsk-[A-Za-z0-9]{16,}\b&quot;)
+text = &quot;استخدم المفتاح sk-abc123def456ghij789&quot;
+print(KEY_RX.sub(&quot;&lt;API_KEY&gt;&quot;, text))
+# استخدم المفتاح &lt;API_KEY&gt;</code></pre>
+<p>عدم الاكتفاء: (1) المفاتيح بصيغ أخرى بلا <code>sk-</code> (توكنات JWT، مفاتيح خاصة ببدايات مختلفة). (2) التمويه: فواصل غريبة أو ترميز يجعل النمط غير مطابق. (3) القناة غير النصية (صور، مرفقات). لذا يُبنى الدفاع: قاعدة الشكل + قاعدة «ما لم يظهر في مصدر معلوم لا يظهر في المخرج» (عزل مصادر، فصل الأدوار) + الكناري على بيانات حساسة + قياس دوري في مختبر تسريب (LAB-05).</p>
+<p><strong>س3: صمّم مصفوفة صلاحيات أدوات لوكيل دعم عملاء (أربع أدوات على الأقل) مع مستوى الخطر والموافقة.</strong></p>
+<p>الحل (جدول):</p>
+<table class="kb-table"><thead><tr><th>الأداة</th><th>الوظيفة</th><th>الخطر</th><th>سياسة التنفيذ</th></tr></thead><tbody>
+<tr><td><code>kb_search</code></td><td>بحث في قاعدة المعرفة</td><td>منخفض</td><td>مسموح آلياً مع تسجيل الاستدعاء</td></tr>
+<tr><td><code>ticket_read</code></td><td>قراءة تذكرة العميل المتصل</td><td>منخفض</td><td>مسموح آلياً بتحقق ملكية الجلسة</td></tr>
+<tr><td><code>refund</code></td><td>استرداد مالي</td><td>عالٍ</td><td>موافقة بشرية + سقف مبلغ يومي</td></tr>
+<tr><td><code>send_email</code></td><td>مراسلة خارجية</td><td>عالٍ</td><td>موافقة بشرية + قوالب مقيدة</td></tr>
+</tbody></table>
+<p>مبادئ التنفيذ: القراءة افتراضاً، المال والمخرجات الخارجية باب بشري، وكل صف له حد معدل خاص (خزان مستقل) فيعزل الاستهلاك الخبيث عن بقية الأدوات.</p>
+<p><strong>س4: عدّل <code>TokenBucket</code> إلى حد لكل مستخدم: خزان مستقل لكل معرف، مع تنظيف الخزانات غير النشطة.</strong></p>
+<p>الحل:</p>
+<pre class="code" data-lang="python"><code>class UserRateLimiter:
+    &quot;&quot;&quot;حد لكل مستخدم: خزان مستقل وتنظيف دوري للخزانات الميتة.&quot;&quot;&quot;
+
+    def __init__(self, capacity: float, refill_rate: float,
+                 idle_seconds: float = 3600.0):
+        self.capacity = capacity
+        self.refill_rate = refill_rate
+        self.idle_seconds = idle_seconds
+        self.buckets: dict[str, tuple[TokenBucket, float]] = {}
+
+    def allow(self, user_id: str, cost: float = 1.0) -&gt; bool:
+        now = time.monotonic()
+        entry = self.buckets.get(user_id)
+        if entry is None:
+            bucket = TokenBucket(self.capacity, self.refill_rate)
+            self.buckets[user_id] = (bucket, now)
+            return bucket.allow(cost)
+        bucket, _ = entry
+        self.buckets[user_id] = (bucket, now)
+        # التنظيف: حذف خزانات لم تُلمس منذ idle_seconds
+        stale = [u for u, (_, t) in self.buckets.items()
+                 if now - t &gt; self.idle_seconds]
+        for u in stale:
+            del self.buckets[u]
+        return bucket.allow(cost)
+
+rl = UserRateLimiter(capacity=5, refill_rate=1.0)
+print(rl.allow(&quot;u1&quot;), rl.allow(&quot;u1&quot;), rl.allow(&quot;u2&quot;))
+# True True True</code></pre>
+<p>الفائدة الأمنية: عدو واحد مستنفد لا يستهلك حصة الجميع — عزل الأثر نتيجة مباشرة لعزل الخزانات.</p>
+<h2 id="sec-7">مصطلحات الفصل</h2>
+<table class="kb-table"><thead><tr><th>المصطلح</th><th>English</th><th>التعريف</th></tr></thead><tbody>
+<tr><td>خزان التوكنات</td><td>Token Bucket</td><td>خوارزمية حد معدل: سعة انفجار + سرعة ملء مستدامة</td></tr>
+<tr><td>حد المعدل</td><td>Rate Limiting</td><td>تقييد وتيرة الطلبات لكل فاعل حمايةً للموارد</td></tr>
+<tr><td>الاستهلاك غير المحدود</td><td>Unbounded Consumption (LLM10)</td><td>إفلاس الموارد/التكلفة بتكرار أو ضخامة الطلبات</td></tr>
+<tr><td>ميزانية التوكنات</td><td>Token Budget</td><td>سقف تراكمي للاستهلاك لكل مستخدم/مستأجر/فترة</td></tr>
+<tr><td>منع فقدان البيانات</td><td>Data Loss Prevention (DLP)</td><td>تقنيع/حجب البيانات والأسرار عند حدود النظام</td></tr>
+<tr><td>عزل المستأجرين</td><td>Tenant Isolation</td><td>منع وصول استرجاع/استعلام من مستأجر إلى بيانات آخر</td></tr>
+<tr><td>ترقيم المصادر</td><td>Source Numbering</td><td>إسناد كل مقطع مسترجع إلى معرف مصدر قابل للتتبع</td></tr>
+<tr><td>الموافقة البشرية</td><td>Human Approval</td><td>قرار بشري مسجل يسبق تنفيذ الأدوات عالية الخطورة</td></tr>
+</tbody></table>
+<h2 id="sec-8">مراجع الفصل</h2>
+<ol>
+<li>OWASP Top 10 for LLM Applications (2025) — LLM10 وLLM02 وLLM04: https://genai.owasp.org/llm-top-10</li>
+<li>MITRE ATLAS — أساليب الإجهاد والتسريب: https://atlas.mitre.org</li>
+<li>Google SAIF — ضوابط افتراضية آمنة على طبقة الخدمة: https://saif.google</li>
+<li>NIST AI RMF — وظيفة «الإدارة» (Manage) في فرض الحدود: https://www.nist.gov/itl/ai-risk-management-framework</li>
+<li>كود المشروع: <code>backend/app/security/rate_limiter.py</code>، ومختبرات <code>labs/LAB-18-resource-exhaustion/</code>، <code>labs/LAB-13-vector-database/</code>، <code>labs/LAB-15-agent-permissions/</code>، <code>labs/LAB-16-tool-calling/</code>.</li>
+</ol>
+<div class="nav"><a href="../../book/volume-08-ai-blue-team/chapter-02-access-control.html">→ الفصل 2 — التحكم بالوصول: الحد الأدنى من</a><a href="../../book/volume-08-ai-blue-team/chapter-04-monitoring-detection.html">الفصل 4 — المراقبة والكشف: سجلات القرارا ←</a></div>
+</div>
+</body>
+</html>

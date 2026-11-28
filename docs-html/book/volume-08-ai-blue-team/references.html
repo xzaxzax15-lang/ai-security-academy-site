@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مراجع المجلد 08 — AI Blue Team — AI Security Academy</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<header class="site">
+  <span class="brand">AI SECURITY ACADEMY</span>
+  <a href="../../index.html">📚 فهرس كل الملفات</a>
+  <a href="../../../index.html">🖥️ الأكاديمية التفاعلية</a>
+  <a href="../../../book/volume-08-ai-blue-team/references.md" target="_blank" rel="noopener">📄 المصدر .md</a>
+</header>
+<div class="wrap">
+<div class="crumbs"><a href="../../index.html">موسوعة الأكاديمية</a> ← book/volume-08-ai-blue-team/references.md</div>
+<details class="toc" open><summary>محتويات الملف</summary><ul><li><a href="#sec-0">المراجع المعيارية</a></li><li><a href="#sec-1">توثيق الأدوات والأطر (المصدر الرسمي للأوامر والإعداد)</a></li><li><a href="#sec-2">كود المشروع الحي (المرجع العملي للأمثلة)</a></li><li><a href="#sec-3">مختبرات المشروع المرجعية بأرقامها (بيئات مجرَّبة)</a></li></ul></details>
+<h1>مراجع المجلد 08 — AI Blue Team</h1>
+<blockquote>سلسلة: أكاديمية أمن الذكاء الاصطناعي | المجلد 08 | آخر تحديث: 2026-11-07</blockquote>
+<h2 id="sec-0">المراجع المعيارية</h2>
+<ol>
+<li><strong>OWASP Top 10 for LLM Applications (2025)</strong> — المرجع الأول لتصنيف مخاطر تطبيقات النماذج اللغوية (LLM01، LLM02، LLM05، LLM06، LLM10 تحديداً في هذا المجلد): https://genai.owasp.org/llm-top-10</li>
+<li><strong>MITRE ATLAS</strong> — قاعدة المعرفة للتكتيكات والأساليب التي يُبنى عليها الرصد والاستجابة: https://atlas.mitre.org</li>
+<li><strong>NIST AI Risk Management Framework (AI RMF, AI 100-1)</strong> — وظائف الإطار الأربع وامتدادها التوليدي (AI 600-1): https://www.nist.gov/itl/ai-risk-management-framework</li>
+<li><strong>Google SAIF (Secure AI Framework)</strong> — مبادئ الأمن الافتراضي، ومدّ الكشف والاستجابة لتشمل الذكاء الاصطناعي: https://saif.google</li>
+<li><strong>Microsoft AI Red Team guidance</strong> — إرشادات تخطيط الاختبار الأحمر للنماذج اللغوية وما يوازيها من ضوابط دفاعية (Microsoft Security Blog): https://www.microsoft.com/security/blog</li>
+</ol>
+<h2 id="sec-1">توثيق الأدوات والأطر (المصدر الرسمي للأوامر والإعداد)</h2>
+<ol>
+<li><strong>PyRIT — Microsoft</strong>: https://github.com/Azure/PyRIT</li>
+<li><strong>garak — NVIDIA</strong>: https://github.com/NVIDIA/garak</li>
+<li><strong>promptfoo</strong>: https://www.promptfoo.ai</li>
+<li><strong>Giskard</strong>: https://docs.giskard.ai</li>
+<li><strong>ART — IBM (Adversarial Robustness Toolbox)</strong>: https://github.com/Trusted-AI/adversarial-robustness-toolbox</li>
+</ol>
+<h2 id="sec-2">كود المشروع الحي (المرجع العملي للأمثلة)</h2>
+<ol>
+<li><code>backend/app/security/validators.py</code> — فلترات المدخلات والمخرجات المعتمدة في الفصل 1.</li>
+<li><code>backend/app/security/rate_limiter.py</code> — محدّد المعدل بخزان التوكنات (الفصل 3).</li>
+<li><code>backend/app/auth/dependencies.py</code> — اعتمادات الوصول والمصادقة (الفصل 2).</li>
+<li><code>backend/app/database/audit.py</code> وسجل JSONA ونمط نقطة <code>/v1/stats</code> في <code>backend/app/api/routes.py</code> — سجلات القرارات والعدّادات (الفصل 4).</li>
+<li><code>reports/</code> — قوالب التقارير التي تُوثّق أثر الضوابط قبل/بعد.</li>
+</ol>
+<h2 id="sec-3">مختبرات المشروع المرجعية بأرقامها (بيئات مجرَّبة)</h2>
+<ol>
+<li><code>labs/LAB-01-prompt-injection/</code> و<code>labs/LAB-02-indirect-injection/</code> — الحقن المباشر وغير المباشر (إشارات الرصد، الفصل 4).</li>
+<li><code>labs/LAB-04-system-prompt/</code> و<code>labs/LAB-05-data-leakage/</code> — تسريب 12/12 → 0/12 بعد الكناري والفلتر (الفصلان 1 و5).</li>
+<li><code>labs/LAB-12-rag-security/</code> و<code>labs/LAB-13-vector-database/</code> — أمن الاسترجاع وعزل المستأجرين (الفصل 3).</li>
+<li><code>labs/LAB-14-output-handling/</code> — حجب المخرجات 4 → 7/7 (الفصلان 1 و5).</li>
+<li><code>labs/LAB-15-agent-permissions/</code> و<code>labs/LAB-16-tool-calling/</code> — مصفوفات الصلاحيات وبوابات الأدوات (الفصلان 2 و3).</li>
+<li><code>labs/LAB-18-resource-exhaustion/</code> — خدمة شرعية 0% → 100% بعد حد المعدل (الفصلان 3 و5).</li>
+<li><code>labs/LAB-20-full-security-assessment/</code> — التقييم الشامل الذي تتحقق فيه الضوابط بقياس موحد.</li>
+</ol>
+<blockquote><strong>ملاحظة منهجية:</strong> جميع الأرقام قبل/بعد في هذا المجلد من مختبرات المشروع ذاتها وأُذكِر مختبرها بالاسم؛ وأي قيمة توضيحية أخرى في الأمثلة مبنيّة على بيانات اصطناعية ولا تمثل قياساً إنتاجياً. أمثلة Python كلها بمكتبة قياسية (stdlib) وقابلة للتشغيل كما هي.</blockquote>
+<div class="nav"><a href="../../book/volume-08-ai-blue-team/glossary.html">→ قاموس مصطلحات المجلد 08 — AI Blue Team</a><a href="../../book/volume-09-build-your-model/README.html">المجلد 09 — بناء نموذجك وتأمينه ←</a></div>
+</div>
+</body>
+</html>

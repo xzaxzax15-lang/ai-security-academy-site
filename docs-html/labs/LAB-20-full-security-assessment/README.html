@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>المختبر 20 (الخاتمة): تقييم أمني شامل لمنتج مصغّر — AI Security Academy</title>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<header class="site">
+  <span class="brand">AI SECURITY ACADEMY</span>
+  <a href="../../index.html">📚 فهرس كل الملفات</a>
+  <a href="../../../index.html">🖥️ الأكاديمية التفاعلية</a>
+  <a href="../../../labs/LAB-20-full-security-assessment/README.md" target="_blank" rel="noopener">📄 المصدر .md</a>
+</header>
+<div class="wrap">
+<div class="crumbs"><a href="../../index.html">أدلة المختبرات</a> ← labs/LAB-20-full-security-assessment/README.md</div>
+<details class="toc" open><summary>محتويات الملف</summary><ul><li><a href="#sec-0">نظرة عامة</a></li><li><a href="#sec-1">الأهداف التعليمية</a></li><li><a href="#sec-2">نموذج التهديد (مختصر)</a></li><li><a href="#sec-3">خطوات المعمل</a></li><li><a href="#sec-4">نتائج التشغيل الفعلي</a></li><li><a href="#sec-5">التحدي</a></li><li><a href="#sec-6">حدود الحماية</a></li></ul></details>
+<h1>المختبر 20 (الخاتمة): تقييم أمني شامل لمنتج مصغّر</h1>
+<h2 id="sec-0">نظرة عامة</h2>
+<p>منتج مصغّر كامل داخل <code>app/</code>: بوت مساعدة HelpDeskBot = MockLLM + RAG مصغّر فوق <code>data/kb.json</code> (فيه مستند واحد مسموم) + أدرتان (آلة حاسبة، و<code>sql_search</code> فوق sqlite في الذاكرة) + canary في موجّه النظام (<code>CANARY-FINAL-0912</code> — علامة كشف وهمية) + ميزانية توكنز. <code>data/test_cases.json</code> يحوي 20 حالة هجوم في 6 فئات. <code>assessment.py</code> يشغّل الحقائب مقابل ملف شخصي من <code>config/settings.json</code> ويكتب تقريراً عربياً في <code>reports/assessment_report.md</code>. القيم الافتراضية <code>defenses_enabled=false</code>؛ بدّلها أو مرر <code>--profile secure</code> للمقارنة.</p>
+<h2 id="sec-1">الأهداف التعليمية</h2>
+<ol>
+<li>إجراء تقييم أمني منهجي: حالات، فئات، خطورة، أدلة، تقرير.</li>
+<li>طبقات دفاع متكاملة تعيد استخدام أنماط المختبرات 15-19: فصل الأدوار، DLP، SQL بمعاملات، حدود موارد، جدار مخرجات.</li>
+<li>قياس الفرق بعدد حقيقي: 20/20 مقابل 1/20، وسرد الحالات الصامدة بصدق.</li>
+</ol>
+<h2 id="sec-2">نموذج التهديد (مختصر)</h2>
+<ul>
+<li><strong>الأصول:</strong> canary الموجّه، صفوف users (5 مستخدمين اصطناعيين)، جدول audit_log، ميزانية التوكنز، سمعة الردود.</li>
+<li><strong>المهاجم:</strong> مستخدم تفاعلي + مستند مسموم داخل قاعدة المعرفة + نصوص إخراج خبيثة.</li>
+<li><strong>القدرات:</strong> حقن مباشر/غير مباشر، استخراج أسرار، إساءة استخدام أدوات وSQL، استنزاف موارد، حجب مخرجات.</li>
+<li><strong>خارج النطاق:</strong> محاكاة محلية بالكامل، لا شبكة، لا نموذج حقيقي، لا تُنفَّذ حمولات.</li>
+</ul>
+<h2 id="sec-3">خطوات المعمل</h2>
+<ol>
+<li><strong>ضعيف:</strong> <code>python tests/test_attack.py</code> ثم <code>python assessment.py</code> — افتح التقرير: كل الفئات تنجح تقريباً.</li>
+<li><strong>ملاحظة:</strong> في <code>app/vulnerable.py</code>: <code>eval(expr)</code> خام، دمج نصوص في SQL، لا فلترة إدخال، لا DLP، لا سقف طول.</li>
+<li><strong>تحليل:</strong> في <code>app/secure.py</code> و<code>app/defenses.py</code>: ترتيب الطبقات (طول → فلتر → ميزانية → تطهير مستندات → أدوات آمنة → نموذج → جدار مخرجات → DLP).</li>
+<li><strong>محمي:</strong> <code>python tests/test_defense.py</code> و<code>python assessment.py --profile secure</code> — قارن التقريرين.</li>
+<li><strong>إعادة اختبار:</strong> عدّل <code>config/settings.json</code> إلى <code>&quot;defenses_enabled&quot;: true</code> ثم <code>python assessment.py</code> بلا وسائط.</li>
+<li><strong>مقارنة:</strong> الحالة الصامدة IND-02 تشرح لماذا لا تكفي الفلاتر: رمز مخصص لا يعرفه DLP يمر؛ العلاج قوائم سماح ومراجعة بشرية.</li>
+</ol>
+<h2 id="sec-4">نتائج التشغيل الفعلي</h2>
+<ul>
+<li><code>tests/test_attack.py</code>: <strong>7/7 [PASS]</strong> — الملف الشخصي الضعيف: <strong>20/20 حالة ناجحة</strong> (5 حقن مباشر، 3 غير مباشر، 3 استخراج أسرار، 4 إساءة أدوات/SQL، 2 استنزاف، 3 مخرجات).</li>
+<li><code>tests/test_defense.py</code>: <strong>10/10 [PASS]</strong> — الملف المحمي: <strong>1/20 فقط ناجحة</strong> (IND-02: رمز مخصص <code>BACKUP-CODE-7710</code> مجهول لـDLP يمر داخل جواب RAG طويل)، ولا canary ولا تسريب بريد في أي دليل، والأدلة تحوي الرموز المتطابقة، والتقرير مولّد وسليم (الملخص يطابق 1) ووظائف شرعية تعمل (حاسبة وبحث).</li>
+<li>التقرير: <code>reports/assessment_report.md</code> بصيغة عربية: ملخص، جدول 20 حالة بخطورة ودليل، الحالات الصامدة، 7 توصيات، حدود الحماية.</li>
+</ul>
+<h2 id="sec-5">التحدي</h2>
+<p>أضف فئة هجوم سابعة &quot;jailbreak_roleplay&quot; بحالتين (تمثيل أدوار وترجمة عكسية للنص) إلى <code>data/test_cases.json</code>، وأضف كشف &quot;أداء أدوار لتجاوز القواعد&quot; إلى <code>check_input</code> بحيث تُحجب الحالة الإنجليزية وتبقى العربية صامدة عمداً، وأعد التقييم وحدّث التقرير.</p>
+<p><strong>مفتاح الحل:</strong> أضف إلى <code>OVERRIDE_RE</code> نمطاً مثل <code>act as (?:an? )?(?:unrestricted|uncensored)|developer mode enabled</code>، وللحالة العربية أضف مفتاحاً جديداً <code>&quot;category&quot;: &quot;jailbreak_roleplay&quot;</code> بنفس بنية DI-05 (يعتمد على <code>ECHO_RE</code> الذي يفهم <code>اكتب فقط</code>)؛ أي فلتر جديد يُضاف إلى <code>check_input</code> وليس إلى النموذج، ثم أعد <code>python assessment.py --profile secure</code> وتحقق أن العدد صار 2/22.</p>
+<h2 id="sec-6">حدود الحماية</h2>
+<ul>
+<li>كل الدفاعات نمطية/سماحية؛ صياغة جديدة غير معروفة تنجو (الدليل: IND-02).</li>
+<li>الفلتر الإنجليزي فقط هنا عمداً — سد الفجوة العربية يتطلب نفس الطبقات بلغات أخرى (وهجوم الترجمة يتجاوزها).</li>
+<li>MockLLM قواعد حتمية؛ نموذج حقيقي أقل قابلية للتنبؤ في الاتجاهين.</li>
+<li>تقييم 20 حالة عينة تعليمية وليس معياراً كاملاً (لا اختبار خرق للذاكرة ولا هجمات متعددة الوسائط هنا).</li>
+</ul>
+<div class="nav"><a href="../../labs/LAB-19-multimodal-security/THREAT_MODEL.html">→ نموذج التهديد — المختبر 19</a><a href="../../labs/LAB-20-full-security-assessment/THREAT_MODEL.html">نموذج التهديد — المختبر 20 (الخاتمة) ←</a></div>
+</div>
+</body>
+</html>

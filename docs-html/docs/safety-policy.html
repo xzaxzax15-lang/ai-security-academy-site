@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>سياسة الأمان — Safety Policy — AI Security Academy</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="site">
+  <span class="brand">AI SECURITY ACADEMY</span>
+  <a href="../index.html">📚 فهرس كل الملفات</a>
+  <a href="../../index.html">🖥️ الأكاديمية التفاعلية</a>
+  <a href="../../docs/safety-policy.md" target="_blank" rel="noopener">📄 المصدر .md</a>
+</header>
+<div class="wrap">
+<div class="crumbs"><a href="../index.html">دليل المشروع والمعايير</a> ← docs/safety-policy.md</div>
+<details class="toc" open><summary>محتويات الملف</summary><ul><li><a href="#sec-0">القواعد العشر</a></li></ul></details>
+<h1>سياسة الأمان — Safety Policy</h1>
+<p>هذه الوثيقة مختصر تنفيذي؛ النص الكامل في <code>SECURITY.md</code> بالجذر.</p>
+<h2 id="sec-0">القواعد العشر</h2>
+<ol>
+<li>التجارب على نماذج تملكها فقط (Toy Models داخل المشروع).</li>
+<li>بيانات اصطناعية مولّدة برمجياً — لا بيانات حقيقية.</li>
+<li>أسرار الاختبار Canary وهمية (<code>CANARY-...</code>).</li>
+<li>لا طلبات شبكة صادرة؛ Ollama اختياري على localhost.</li>
+<li>أدوات الوكلاء (Shell/SQL) محاكاة أو In-memory.</li>
+<li>لا ذخائر هجومية جاهزة ضد خدمات خارجية — كل Payload موجه لـ MockLLM تعليمي.</li>
+<li>كل مختبر يوثّق: ما تُثبته النتائج، وما لا تثبته، والمخاطر المتبقية بعد الحماية.</li>
+<li>الحمايات ليست مضمونة 100% — يُذكر ذلك صراحة.</li>
+<li>لا تُدّعى نتائج لم تُشغَّل — قالب التقارير يتطلب مخرجات حقيقية.</li>
+<li>أي توسعة للمشروع تتبع نفس القواعد قبل الدمج.</li>
+</ol>
+<div class="nav"><a href="../docs/research-methodology.html">→ منهجية البحث والتوثيق — Research Methodo</a><a href="../glossary/GLOSSARY.html">القاموس الشامل — أكاديمية أمن الذكاء الا ←</a></div>
+</div>
+</body>
+</html>
